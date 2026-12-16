@@ -4,9 +4,9 @@ Place $n$ nonattacking rooks on an $n\times n$ board. For a pair of rooks, sort 
 
 **Theorem.** For every $n\ge4$, each placement attaining $S$ has eight distinct images under the symmetries of the square. All eight are optimal. Consequently, if A321532 counts optimal placements and A321534 counts their symmetry classes, then
 
-$$
+```math
 \mathrm{A321534}(n)=\frac{\mathrm{A321532}(n)}{8}.
-$$
+```
 
 The Lean statements are `RookTheorem.eight_images`, `RookTheorem.count_relation` and `RookTheorem.oeis_A321534`. The proof uses two elementary arguments in place of the PDF's estimates. A finite table scaled by powers of $53$ supplies integers with many coprime residues. An explicit permutation gives a lower bound for all $n\ge800$.
 
@@ -24,11 +24,11 @@ Write $\varphi(q)$ for the number of residues $0\le t<q$ coprime to $q$. There a
 
 When $2q\ge n$, the larger **actual** gap must equal $q$, since $2q$ cannot fit. There are $n-q$ possible column pairs at distance $q$, and as many row pairs. Under a half-turn the column pairs fall into $\lceil(n-q)/2\rceil$ reversal classes, and likewise for rows. Under transposition every row gap can instead be realized as a column gap. For $2q<n$, the bound $\varphi(q)\le q$ already suffices. Thus `RookScoreCaps` gives the respective upper bounds
 
-$$
+```math
 U_H(n)=\sum_{q=1}^{n-1}\min\left(\varphi(q),2\left\lceil\frac{n-q}{2}\right\rceil\right),
 \qquad
 U_D(n)=\sum_{q=1}^{n-1}\min(\varphi(q),n-q).
-$$
+```
 
 `RookWitnesses` checks 159 explicit permutations, recomputing each score. A smaller board extends to any larger order by adding diagonal rooks, preserving all old directions. These witnesses give $S>U_H(n)\ge U_D(n)$ for $9\le n\le53$ and $S>U_D(n)$ for $54\le n\le149$. We still need to exclude half-turns from $54$ onward and transposition from $150$ onward.
 
@@ -36,13 +36,13 @@ $$
 
 Let $g$ be the involution induced on column indices by the hypothesized symmetry. Thus $g=T$ for a half-turn and $g=\pi$ for transposition. Choose columns $u,v$ from distinct two-element orbits of $g$ and exchange their rows.
 
-A direction disappears only if every pair realizing it meets $u$ or $v$. The pair $\{u,v\}$ keeps its direction. For any other affected pair, its image under $g$ preserves the direction unless that image also meets $u$ or $v$. The only possible losses therefore come from
+A direction disappears only if every pair realizing it meets $u$ or $v$. The pair $\lbrace u,v\rbrace$ keeps its direction. For any other affected pair, its image under $g$ preserves the direction unless that image also meets $u$ or $v$. The only possible losses therefore come from
 
-$$
-\{u,g(u)\},\qquad \{v,g(v)\},\qquad \{u,g(v)\}.
-$$
+```math
+\lbrace u,g(u)\rbrace,\qquad \lbrace v,g(v)\rbrace,\qquad \lbrace u,g(v)\rbrace.
+```
 
-The remaining pair $\{v,g(u)\}$ has the same direction as the last pair. For transposition, the first two directions are both $(1,1)$. When $n\ge6$ this direction survives among the remaining $n-4$ rooks, which contain either a transposed pair or two fixed rooks. Optimality bounds gains by losses. A swap therefore gains at most three directions under a half-turn and at most one under transposition (`RookSwap` and `RookGain`).
+The remaining pair $\lbrace v,g(u)\rbrace$ has the same direction as the last pair. For transposition, the first two directions are both $(1,1)$. When $n\ge6$ this direction survives among the remaining $n-4$ rooks, which contain either a transposed pair or two fixed rooks. Optimality bounds gains by losses. A swap therefore gains at most three directions under a half-turn and at most one under transposition (`RookSwap` and `RookGain`).
 
 Now fix $u$ and consider $q\ge2$ with $u+q<n$. Let $s=\pi(u+q)$. For each reduced residue $t$ modulo $q$, choose the target row $y=s+t$ if it fits, and $y=s+t-q$ otherwise. These $\varphi(q)$ rows are distinct. They satisfy $0<|y-s|<q$ and $\gcd(|y-s|,q)=1$. If $s\ge\ell$ and $\ell+q\le n$, all lie in $[\ell,n-1]$.
 
@@ -54,39 +54,39 @@ Write $[z]_+=\max(z,0)$.
 
 Assume $n\ge54$. Take $u=0$ and $n/2\le q<n$. Exclude the row of $T(u)$ and a possible central fixed row. At most $n-q+1$ old directions have this $q$. With at most $n-1$ partners, `RookSwap.Local.half_swap` gives
 
-$$
-H(n)=\sum_{n/2\le q<n}[\varphi(q)-2(n-q)-4]_+\le3(n-1). \tag{1}
-$$
+```math
+H(n)=\sum_{n/2\le q \lt n}[\varphi(q)-2(n-q)-4]_+\le3(n-1). \qquad (1)
+```
 
 ### Transposition
 
-Assume $n\ge150$. Let $J=\{i\mid\pi(i)\ne i\}$ and $r=|J|$. The moved indices occur in pairs, so $r$ is even. The identity scores only one, whereas even an extended order-four optimum scores at least four. Thus $J$ is nonempty. Rotate the board by $180^\circ$ if necessary so that $\ell=\min J$ is at least as close to the left edge as $\max J$ is to the right. Put $B=n-1-\ell$. Then $J\subseteq[\ell,B]$ and $2\le r\le B+1\le n$.
+Assume $n\ge150$. Let $J=\lbrace i\mid\pi(i)\ne i\rbrace$ and $r=|J|$. The moved indices occur in pairs, so $r$ is even. The identity scores only one, whereas even an extended order-four optimum scores at least four. Thus $J$ is nonempty. Rotate the board by $180^\circ$ if necessary so that $\ell=\min J$ is at least as close to the left edge as $\max J$ is to the right. Put $B=n-1-\ell$. Then $J\subseteq[\ell,B]$ and $2\le r\le B+1\le n$.
 
 Take $u=\ell$ and $B/2<q\le B$. Since $\ell\le B$, we have $B\ge(n-1)/2$, so $q>1$. A pair giving a direction with this $q$ must involve a moved rook, whose two coordinates lie in $[\ell,B]$. Both gaps are therefore at most $B$, so the larger actual gap equals $q$. By transposition take it horizontally. In the pair of columns $(x,x+q)$, at least one endpoint is moved. Thus $x$ lies in $[0,B-q]$ or $[\ell,\ell+B-q]$, giving at most $2(B-q+1)$ old directions.
 
 The row $s=\pi(\ell+q)$ lies in $[\ell,n-1]$. Exclude the $B+1-r$ fixed rows there and row $\ell$, occupied by the partner of $u$ under transposition. With $r-2$ eligible partners, `RookSwap.Local.diagonal_swap` gives
 
-$$
-D_B(r)=\sum_{B/2<q\le B}[r-C_B(q)]_+\le r-2,
-\qquad C_B(q)=B+2-\varphi(q)+4(B-q+1). \tag{2}
-$$
+```math
+D_B(r)=\sum_{B/2 \lt q\le B}[r-C_B(q)]_+\le r-2,
+\qquad C_B(q)=B+2-\varphi(q)+4(B-q+1). \qquad (2)
+```
 
 Every direction other than $(1,1)$ uses at least four distinct ordered pairs, obtained by reversing the pair and transposing the board. Indeed, a pair coinciding with its transpose up to order would consist of two fixed rooks or a transposed pair, giving $(1,1)$. A fixed first index has at most $r$ possible second indices. A moved first index has at most $n-2$, excluding itself and its transpose partner. Hence `RookScore.score_bound` gives
 
-$$
-S\le F(n,r)=1+\left\lfloor\frac{r(2n-r-2)}4\right\rfloor. \tag{3}
-$$
+```math
+S\le F(n,r)=1+\left\lfloor\frac{r(2n-r-2)}4\right\rfloor. \qquad (3)
+```
 
 ## A finite table that works at every scale
 
 For $x=m/125\ge3872$ with integral $m$, choose an integer $a\ge0$ so that $3872\le x/53^a<205216=53\cdot3872$. Write $y=\lfloor x/53^a\rfloor$. A chain of 545 primes starting after $3872$ and ending at $205399$ supplies $y<p\le129y/128$. For consecutive endpoints $b,p$, starting with $b=3872$, the check gives $b<p\le129b/128$. This covers every $y$ in $[b,p)$. Trial division through $500$ suffices since the entries are at most $250000$.
 
-Set $q=p\,53^a$. Then $x<q\le129x/128$. A residue failing coprimality with $q$ is divisible by $p$ or $53$. Counting multiples gives
+Set $q=p \cdot 53^a$. Then $x<q\le129x/128$. A residue failing coprimality with $q$ is divisible by $p$ or $53$. Counting multiples gives
 
-$$
+```math
 1-\frac{\varphi(q)}q\le\frac1p+\frac1{53}+\frac2q
 \le\frac3{3872}+\frac1{53}<\frac1{50}.
-$$
+```
 
 This proves `RookIntervals.short_intervals`. For every $B\ge4000$, taking $x=cB/125$ for $c=121,122,123,124$ yields four distinct integers $q_c$ in $(cB/125,(c+1)B/125]$ with $50\varphi(q_c)\ge49q_c$.
 
@@ -102,22 +102,22 @@ For $1\le l<k$, let $d=2l+1$ and let $u_l,v_l$ count indices in the two ranges f
 
 To bound the sum, use
 
-$$
+```math
 P_l=\left\lfloor\frac{10k^2}{l}\right\rfloor,\qquad
-A_l=k+4k\,\mathbf{1}_{l\le32}+20k\,\mathbf{1}_{l\le8}.
-$$
+A_l=k+4k \cdot \mathbf{1}_{l\le32}+20k \cdot \mathbf{1}_{l\le8}.
+```
 
 The three ranges of $l$ give $dA_l\ge60k$. Since $d^2\ge4l(l+1)$, rounding gives $d^2(P_l+1-P_{l+1})\ge40k^2$. Expanding $20(k+d)(2k+d)$ and applying both bounds yields
 
-$$
+```math
 20u_lv_l+P_{l+1}\le P_l+A_l+21.
-$$
+```
 
 Summing gives $20L\le11k^2+309k$. With $n\le4k+3$ this implies
 
-$$
+```math
 12S-n^2-12\ge\frac{7k^2-1047k-105}{5}>0.
-$$
+```
 
 This is `RookFamily.optimum_lower` in `RookGoodList`, using `RookFamily` and `RookLoss`. Together with (3) it forces $n<6r$, since $12S\le12+6nr$.
 
@@ -129,13 +129,13 @@ If $t\ge2$ and either $B+1<t$ or $D_B(t)>t-2$, then (2) forces $r<t$. Indeed, on
 
 Let $R(n)$ be the even step function `RookBounds.cut`. For $n\le799$ use the first pair $(b,R)$ below with $n\le b$ and set $R(n)=R$.
 
-$$
+```math
 \begin{aligned}
 &(178,72), (208,76), (219,80), (220,84), (304,90),\\
 &(306,98), (336,100), (417,102), (418,106), (520,112),\\
 &(540,114), (546,122), (640,128), (799,132).
 \end{aligned}
-$$
+```
 
 For every $0\le B\le798$ the test succeeds at $t=R(B+1)+2$. The checks also give $R(B+1)\le R(n)<n$ for $B<n$. By parity, $r\le R(n)$. Since $F(n,r)$ is nondecreasing up to $n-1$, (3) contradicts the verified bound $S>F(n,R(n))$ from `RookWitnesses.opt_cut`.
 

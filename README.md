@@ -4,9 +4,9 @@
 
 This gives the exact counting identity conjectured by Peter Kagey in [OEIS A321534](https://oeis.org/A321534).
 
-$$
-\mathrm{A321532}(n) = 8\,\mathrm{A321534}(n) \qquad (n\ge 4).
-$$
+```math
+\mathrm{A321532}(n) = 8 \cdot \mathrm{A321534}(n) \qquad (n\ge 4).
+```
 
 [Read the proof](PROOF.md) · [Inspect the Lean statements](lean/RookTheorem.lean) · [Review the definitions](lean/RookSmall.lean) · [View the enumeration](enumeration/exact_counts.txt)
 
