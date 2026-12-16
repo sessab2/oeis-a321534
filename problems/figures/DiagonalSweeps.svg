@@ -1,0 +1,196 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="370" viewBox="0 0 880 370">
+<title>How diagonal sweeps fit together on a 13 by 13 board</title>
+<rect width="880" height="370" rx="15" fill="#f7faf9"/>
+<g font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="600">
+<text x="149" y="32" font-size="20" fill="#183c4a">One diagonal sweep</text>
+<text x="149" y="348" font-size="17" fill="#006558">13 moves</text>
+<rect x="19" y="55" width="260" height="260" fill="#edf1ef"/>
+<rect x="59" y="95" width="180" height="180" fill="white"/>
+<path d="M19 55v260 M19 55h260" stroke="#c5d6d2" stroke-width=".8"/>
+<path d="M39 55v260 M19 75h260" stroke="#c5d6d2" stroke-width=".8"/>
+<path d="M59 55v260 M19 95h260" stroke="#c5d6d2" stroke-width=".8"/>
+<path d="M79 55v260 M19 115h260" stroke="#c5d6d2" stroke-width=".8"/>
+<path d="M99 55v260 M19 135h260" stroke="#c5d6d2" stroke-width=".8"/>
+<path d="M119 55v260 M19 155h260" stroke="#c5d6d2" stroke-width=".8"/>
+<path d="M139 55v260 M19 175h260" stroke="#c5d6d2" stroke-width=".8"/>
+<path d="M159 55v260 M19 195h260" stroke="#c5d6d2" stroke-width=".8"/>
+<path d="M179 55v260 M19 215h260" stroke="#c5d6d2" stroke-width=".8"/>
+<path d="M199 55v260 M19 235h260" stroke="#c5d6d2" stroke-width=".8"/>
+<path d="M219 55v260 M19 255h260" stroke="#c5d6d2" stroke-width=".8"/>
+<path d="M239 55v260 M19 275h260" stroke="#c5d6d2" stroke-width=".8"/>
+<path d="M259 55v260 M19 295h260" stroke="#c5d6d2" stroke-width=".8"/>
+<path d="M279 55v260 M19 315h260" stroke="#c5d6d2" stroke-width=".8"/>
+<polyline points="229,145 189,125 209,165 169,145 189,185 149,165 169,205 129,185 149,225 109,205 129,245 89,225 109,265 69,245" stroke="#006558" stroke-width="2.4" fill="none" stroke-linejoin="round"/>
+<circle cx="229" cy="145" r="2.8" fill="#006558"/>
+<circle cx="189" cy="125" r="2.8" fill="#006558"/>
+<circle cx="209" cy="165" r="2.8" fill="#006558"/>
+<circle cx="169" cy="145" r="2.8" fill="#006558"/>
+<circle cx="189" cy="185" r="2.8" fill="#006558"/>
+<circle cx="149" cy="165" r="2.8" fill="#006558"/>
+<circle cx="169" cy="205" r="2.8" fill="#006558"/>
+<circle cx="129" cy="185" r="2.8" fill="#006558"/>
+<circle cx="149" cy="225" r="2.8" fill="#006558"/>
+<circle cx="109" cy="205" r="2.8" fill="#006558"/>
+<circle cx="129" cy="245" r="2.8" fill="#006558"/>
+<circle cx="89" cy="225" r="2.8" fill="#006558"/>
+<circle cx="109" cy="265" r="2.8" fill="#006558"/>
+<circle cx="69" cy="245" r="2.8" fill="#006558"/>
+<circle cx="229" cy="145" r="4.7" fill="#183c4a"/>
+<circle cx="229" cy="145" r="2.2" fill="white"/>
+<circle cx="69" cy="245" r="4.7" fill="#183c4a"/>
+<circle cx="69" cy="245" r="2.2" fill="white"/>
+<text x="440" y="32" font-size="20" fill="#183c4a">Join three sweeps</text>
+<text x="440" y="348" font-size="17" fill="#006558">Two turns in orange</text>
+<rect x="310" y="55" width="260" height="260" fill="#edf1ef"/>
+<rect x="350" y="95" width="180" height="180" fill="white"/>
+<path d="M310 55v260 M310 55h260" stroke="#c5d6d2" stroke-width=".8"/>
+<path d="M330 55v260 M310 75h260" stroke="#c5d6d2" stroke-width=".8"/>
+<path d="M350 55v260 M310 95h260" stroke="#c5d6d2" stroke-width=".8"/>
+<path d="M370 55v260 M310 115h260" stroke="#c5d6d2" stroke-width=".8"/>
+<path d="M390 55v260 M310 135h260" stroke="#c5d6d2" stroke-width=".8"/>
+<path d="M410 55v260 M310 155h260" stroke="#c5d6d2" stroke-width=".8"/>
+<path d="M430 55v260 M310 175h260" stroke="#c5d6d2" stroke-width=".8"/>
+<path d="M450 55v260 M310 195h260" stroke="#c5d6d2" stroke-width=".8"/>
+<path d="M470 55v260 M310 215h260" stroke="#c5d6d2" stroke-width=".8"/>
+<path d="M490 55v260 M310 235h260" stroke="#c5d6d2" stroke-width=".8"/>
+<path d="M510 55v260 M310 255h260" stroke="#c5d6d2" stroke-width=".8"/>
+<path d="M530 55v260 M310 275h260" stroke="#c5d6d2" stroke-width=".8"/>
+<path d="M550 55v260 M310 295h260" stroke="#c5d6d2" stroke-width=".8"/>
+<path d="M570 55v260 M310 315h260" stroke="#c5d6d2" stroke-width=".8"/>
+<polyline points="440,265 420,225 460,245 440,205 480,225 460,185 500,205 480,165 520,185" stroke="#006558" stroke-width="2.4" fill="none" stroke-linejoin="round"/>
+<circle cx="440" cy="265" r="2.8" fill="#006558"/>
+<circle cx="420" cy="225" r="2.8" fill="#006558"/>
+<circle cx="460" cy="245" r="2.8" fill="#006558"/>
+<circle cx="440" cy="205" r="2.8" fill="#006558"/>
+<circle cx="480" cy="225" r="2.8" fill="#006558"/>
+<circle cx="460" cy="185" r="2.8" fill="#006558"/>
+<circle cx="500" cy="205" r="2.8" fill="#006558"/>
+<circle cx="480" cy="165" r="2.8" fill="#006558"/>
+<circle cx="520" cy="185" r="2.8" fill="#006558"/>
+<polyline points="520,145 480,125 500,165 460,145 480,185 440,165 460,205 420,185 440,225 400,205 420,245 380,225 400,265 360,245" stroke="#006558" stroke-width="2.4" fill="none" stroke-linejoin="round"/>
+<circle cx="520" cy="145" r="2.8" fill="#006558"/>
+<circle cx="480" cy="125" r="2.8" fill="#006558"/>
+<circle cx="500" cy="165" r="2.8" fill="#006558"/>
+<circle cx="460" cy="145" r="2.8" fill="#006558"/>
+<circle cx="480" cy="185" r="2.8" fill="#006558"/>
+<circle cx="440" cy="165" r="2.8" fill="#006558"/>
+<circle cx="460" cy="205" r="2.8" fill="#006558"/>
+<circle cx="420" cy="185" r="2.8" fill="#006558"/>
+<circle cx="440" cy="225" r="2.8" fill="#006558"/>
+<circle cx="400" cy="205" r="2.8" fill="#006558"/>
+<circle cx="420" cy="245" r="2.8" fill="#006558"/>
+<circle cx="380" cy="225" r="2.8" fill="#006558"/>
+<circle cx="400" cy="265" r="2.8" fill="#006558"/>
+<circle cx="360" cy="245" r="2.8" fill="#006558"/>
+<polyline points="360,205 400,225 380,185 420,205 400,165 440,185 420,145 460,165 440,125 480,145 460,105" stroke="#006558" stroke-width="2.4" fill="none" stroke-linejoin="round"/>
+<circle cx="360" cy="205" r="2.8" fill="#006558"/>
+<circle cx="400" cy="225" r="2.8" fill="#006558"/>
+<circle cx="380" cy="185" r="2.8" fill="#006558"/>
+<circle cx="420" cy="205" r="2.8" fill="#006558"/>
+<circle cx="400" cy="165" r="2.8" fill="#006558"/>
+<circle cx="440" cy="185" r="2.8" fill="#006558"/>
+<circle cx="420" cy="145" r="2.8" fill="#006558"/>
+<circle cx="460" cy="165" r="2.8" fill="#006558"/>
+<circle cx="440" cy="125" r="2.8" fill="#006558"/>
+<circle cx="480" cy="145" r="2.8" fill="#006558"/>
+<circle cx="460" cy="105" r="2.8" fill="#006558"/>
+<polyline points="520,185 560,165 520,145" stroke="#bb4f1d" stroke-width="2.4" fill="none" stroke-linejoin="round"/>
+<circle cx="560" cy="165" r="3.2" fill="#bb4f1d"/>
+<polyline points="360,245 320,225 360,205" stroke="#bb4f1d" stroke-width="2.4" fill="none" stroke-linejoin="round"/>
+<circle cx="320" cy="225" r="3.2" fill="#bb4f1d"/>
+<circle cx="440" cy="265" r="4.7" fill="#183c4a"/>
+<circle cx="440" cy="265" r="2.2" fill="white"/>
+<circle cx="460" cy="105" r="4.7" fill="#183c4a"/>
+<circle cx="460" cy="105" r="2.2" fill="white"/>
+<text x="731" y="32" font-size="20" fill="#183c4a">All seven sweeps</text>
+<text x="731" y="348" font-size="17" fill="#006558">55 moves, 56 squares</text>
+<rect x="601" y="55" width="260" height="260" fill="#edf1ef"/>
+<rect x="641" y="95" width="180" height="180" fill="white"/>
+<path d="M601 55v260 M601 55h260" stroke="#c5d6d2" stroke-width=".8"/>
+<path d="M621 55v260 M601 75h260" stroke="#c5d6d2" stroke-width=".8"/>
+<path d="M641 55v260 M601 95h260" stroke="#c5d6d2" stroke-width=".8"/>
+<path d="M661 55v260 M601 115h260" stroke="#c5d6d2" stroke-width=".8"/>
+<path d="M681 55v260 M601 135h260" stroke="#c5d6d2" stroke-width=".8"/>
+<path d="M701 55v260 M601 155h260" stroke="#c5d6d2" stroke-width=".8"/>
+<path d="M721 55v260 M601 175h260" stroke="#c5d6d2" stroke-width=".8"/>
+<path d="M741 55v260 M601 195h260" stroke="#c5d6d2" stroke-width=".8"/>
+<path d="M761 55v260 M601 215h260" stroke="#c5d6d2" stroke-width=".8"/>
+<path d="M781 55v260 M601 235h260" stroke="#c5d6d2" stroke-width=".8"/>
+<path d="M801 55v260 M601 255h260" stroke="#c5d6d2" stroke-width=".8"/>
+<path d="M821 55v260 M601 275h260" stroke="#c5d6d2" stroke-width=".8"/>
+<path d="M841 55v260 M601 295h260" stroke="#c5d6d2" stroke-width=".8"/>
+<path d="M861 55v260 M601 315h260" stroke="#c5d6d2" stroke-width=".8"/>
+<circle cx="811" cy="265" r="2.8" fill="#006558"/>
+<polyline points="811,225 771,205 791,245 751,225 771,265" stroke="#006558" stroke-width="2.4" fill="none" stroke-linejoin="round"/>
+<circle cx="811" cy="225" r="2.8" fill="#006558"/>
+<circle cx="771" cy="205" r="2.8" fill="#006558"/>
+<circle cx="791" cy="245" r="2.8" fill="#006558"/>
+<circle cx="751" cy="225" r="2.8" fill="#006558"/>
+<circle cx="771" cy="265" r="2.8" fill="#006558"/>
+<polyline points="731,265 711,225 751,245 731,205 771,225 751,185 791,205 771,165 811,185" stroke="#006558" stroke-width="2.4" fill="none" stroke-linejoin="round"/>
+<circle cx="731" cy="265" r="2.8" fill="#006558"/>
+<circle cx="711" cy="225" r="2.8" fill="#006558"/>
+<circle cx="751" cy="245" r="2.8" fill="#006558"/>
+<circle cx="731" cy="205" r="2.8" fill="#006558"/>
+<circle cx="771" cy="225" r="2.8" fill="#006558"/>
+<circle cx="751" cy="185" r="2.8" fill="#006558"/>
+<circle cx="791" cy="205" r="2.8" fill="#006558"/>
+<circle cx="771" cy="165" r="2.8" fill="#006558"/>
+<circle cx="811" cy="185" r="2.8" fill="#006558"/>
+<polyline points="811,145 771,125 791,165 751,145 771,185 731,165 751,205 711,185 731,225 691,205 711,245 671,225 691,265 651,245" stroke="#006558" stroke-width="2.4" fill="none" stroke-linejoin="round"/>
+<circle cx="811" cy="145" r="2.8" fill="#006558"/>
+<circle cx="771" cy="125" r="2.8" fill="#006558"/>
+<circle cx="791" cy="165" r="2.8" fill="#006558"/>
+<circle cx="751" cy="145" r="2.8" fill="#006558"/>
+<circle cx="771" cy="185" r="2.8" fill="#006558"/>
+<circle cx="731" cy="165" r="2.8" fill="#006558"/>
+<circle cx="751" cy="205" r="2.8" fill="#006558"/>
+<circle cx="711" cy="185" r="2.8" fill="#006558"/>
+<circle cx="731" cy="225" r="2.8" fill="#006558"/>
+<circle cx="691" cy="205" r="2.8" fill="#006558"/>
+<circle cx="711" cy="245" r="2.8" fill="#006558"/>
+<circle cx="671" cy="225" r="2.8" fill="#006558"/>
+<circle cx="691" cy="265" r="2.8" fill="#006558"/>
+<circle cx="651" cy="245" r="2.8" fill="#006558"/>
+<polyline points="651,205 691,225 671,185 711,205 691,165 731,185 711,145 751,165 731,125 771,145 751,105" stroke="#006558" stroke-width="2.4" fill="none" stroke-linejoin="round"/>
+<circle cx="651" cy="205" r="2.8" fill="#006558"/>
+<circle cx="691" cy="225" r="2.8" fill="#006558"/>
+<circle cx="671" cy="185" r="2.8" fill="#006558"/>
+<circle cx="711" cy="205" r="2.8" fill="#006558"/>
+<circle cx="691" cy="165" r="2.8" fill="#006558"/>
+<circle cx="731" cy="185" r="2.8" fill="#006558"/>
+<circle cx="711" cy="145" r="2.8" fill="#006558"/>
+<circle cx="751" cy="165" r="2.8" fill="#006558"/>
+<circle cx="731" cy="125" r="2.8" fill="#006558"/>
+<circle cx="771" cy="145" r="2.8" fill="#006558"/>
+<circle cx="751" cy="105" r="2.8" fill="#006558"/>
+<polyline points="711,105 731,145 691,125 711,165 671,145 691,185 651,165" stroke="#006558" stroke-width="2.4" fill="none" stroke-linejoin="round"/>
+<circle cx="711" cy="105" r="2.8" fill="#006558"/>
+<circle cx="731" cy="145" r="2.8" fill="#006558"/>
+<circle cx="691" cy="125" r="2.8" fill="#006558"/>
+<circle cx="711" cy="165" r="2.8" fill="#006558"/>
+<circle cx="671" cy="145" r="2.8" fill="#006558"/>
+<circle cx="691" cy="185" r="2.8" fill="#006558"/>
+<circle cx="651" cy="165" r="2.8" fill="#006558"/>
+<polyline points="651,125 691,145 671,105" stroke="#006558" stroke-width="2.4" fill="none" stroke-linejoin="round"/>
+<circle cx="651" cy="125" r="2.8" fill="#006558"/>
+<circle cx="691" cy="145" r="2.8" fill="#006558"/>
+<circle cx="671" cy="105" r="2.8" fill="#006558"/>
+<polyline points="811,265 851,245 811,225" stroke="#bb4f1d" stroke-width="2.4" fill="none" stroke-linejoin="round"/>
+<circle cx="851" cy="245" r="3.2" fill="#bb4f1d"/>
+<polyline points="771,265 751,305 731,265" stroke="#bb4f1d" stroke-width="2.4" fill="none" stroke-linejoin="round"/>
+<circle cx="751" cy="305" r="3.2" fill="#bb4f1d"/>
+<polyline points="811,185 851,165 811,145" stroke="#bb4f1d" stroke-width="2.4" fill="none" stroke-linejoin="round"/>
+<circle cx="851" cy="165" r="3.2" fill="#bb4f1d"/>
+<polyline points="651,245 611,225 651,205" stroke="#bb4f1d" stroke-width="2.4" fill="none" stroke-linejoin="round"/>
+<circle cx="611" cy="225" r="3.2" fill="#bb4f1d"/>
+<polyline points="751,105 731,65 711,105" stroke="#bb4f1d" stroke-width="2.4" fill="none" stroke-linejoin="round"/>
+<circle cx="731" cy="65" r="3.2" fill="#bb4f1d"/>
+<polyline points="651,165 611,145 651,125" stroke="#bb4f1d" stroke-width="2.4" fill="none" stroke-linejoin="round"/>
+<circle cx="611" cy="145" r="3.2" fill="#bb4f1d"/>
+<circle cx="811" cy="265" r="4.7" fill="#183c4a"/>
+<circle cx="811" cy="265" r="2.2" fill="white"/>
+<circle cx="671" cy="105" r="4.7" fill="#183c4a"/>
+<circle cx="671" cy="105" r="2.2" fill="white"/>
+</g>
+</svg>

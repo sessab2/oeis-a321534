@@ -1,0 +1,25 @@
+Internal thresholds   16   31   61
+Northwest 4526   North 3707   Leaves 0   Paths 0
+Surviving prefixes 218988328
+Leaf 1   internal 61   endpoints 2   components 4
+Leaf 2   internal 61   endpoints 2   components 2
+Leaf 3   internal 61   endpoints 2   components 2
+Leaf 4   internal 61   endpoints 2   components 4
+Leaf 5   internal 61   endpoints 2   components 4
+Leaf 6   internal 61   endpoints 2   components 2
+Leaf 7   internal 61   endpoints 2   components 3
+Leaf 8   internal 61   endpoints 2   components 3
+Leaf 9   internal 61   endpoints 2   components 2
+Leaf 10   internal 61   endpoints 2   components 5
+Leaf 11   internal 61   endpoints 2   components 4
+Leaf 12   internal 61   endpoints 2   components 6
+Leaf 13   internal 61   endpoints 2   components 5
+Leaf 14   internal 61   endpoints 2   components 6
+Internal thresholds   16   31   61
+Northwest 5067   North 4810   Leaves 14   Paths 0
+Surviving prefixes 668130943
+Leaf 1   internal 60   endpoints 2   components 1
+Leaf 2   internal 60   endpoints 2   components 1
+Internal thresholds   16   31   60
+Northwest 4526   North 3707   Leaves 2   Paths 2
+Surviving prefixes 246846794

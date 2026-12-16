@@ -67,10 +67,25 @@ def check(source, label, steps, histogram):
     print("  Numerator starting with constant term", numerator)
 
 
+def check_example(histogram):
+    """Read the displayed two-jump formula and check each term by its spans."""
+    paper = (Path(__file__).resolve().parents[2] / "Tours" / "Tours.tex").read_text(encoding="utf-8")
+    actual = Counter()
+    for (w, h), count in histogram.items():
+        actual[tuple(sorted((w, h)))] += count
+    terms = [rf"{count}\pos{{n-{w}}}\pos{{n-{h}}}"
+             for (w, h), count in sorted(actual.items(), reverse=True)]
+    formula = "F_2(n)=" + "+".join(terms)
+    if formula + "," not in paper:
+        raise ValueError(f"The example in Tours.tex should read {formula}")
+
+
 def main():
     source = Path(__file__).with_name("Counts.lean").read_text(encoding="utf-8").splitlines()
     for left, first, max_steps in [(True, 187173, 6), (False, 187851, 5)]:
         counts = span_counts(left, max_steps)
+        if left:
+            check_example(counts[2])
         for steps in range(2, max_steps + 1):
             check(source, first + steps - 2, steps, counts[steps])
 

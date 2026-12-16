@@ -1,6 +1,18 @@
-# A lower bound for uncrossed knight paths
+# Uncrossed knight paths in Lean
 
 [OEIS A003192](https://oeis.org/A003192) counts the maximum number of **moves** by a knight on an $n$ by $n$ board without revisiting a square or crossing its own trail.
+
+| Question | Proof |
+| --- | --- |
+| Can a knight make 61 moves on a 10 × 10 board? | [Lean witness](Ten.lean) and [separate exhaustive proof of maximality](../../Uncrossed/README.md) |
+| How much of a large board can it visit? | [Diagonal sweeps and a boundary argument](Dense.md) give upper and lower bounds. |
+| Is there an easier construction to try by hand? | The horizontal sweeps below give 100 moves on a 15 × 15 board. |
+
+From the repository root run `python3 -B chess/verify.py Uncrossed` to rebuild all four modules. The [10 × 10 upper bound](../../Uncrossed/ten.cpp) is checked separately in C++.
+
+## Horizontal sweeps
+
+![Four pairs of zigzags on a 15 by 15 board.](../../../problems/figures/A003192.svg)
 
 For any even $w\ge0$ and integer $k\ge0$, a board of width $w+5$ and height $3k+3$ admits a path of $k(2w+5)$ moves. On a square board with $n\ge5$, take
 
@@ -11,7 +23,7 @@ $$
 
 Thus the constructed number of moves divided by $n^2$ tends to $2/3$. This limit describes the construction. The theorem gives a lower bound and makes no claim of optimality or priority. The order-nine conjecture is historical. OEIS credits Don Knuth with confirming the value 47 in 2010.
 
-## Construction
+### Construction
 
 Number rows and columns from zero. For $t=0,\ldots,k-1$, set $h=3t$. Follow the points in the order given below.
 
@@ -28,7 +40,7 @@ Each pair contains $2w$ moves along the sweeps and five turning moves. Even $w$ 
 
 The predicate `Path` requires distinct vertices, board bounds, knight moves and the following exact test for crossing. Split every segment at vertical grid lines and double all heights. Each piece runs across a unit column. Two pieces in that column must have the same weak vertical order at both ends. Linear interpolation preserves that order. A crossing exactly on a grid line would have to occur at a shared midpoint of two long moves. Such midpoints have odd doubled height. The last clause of `Path.order` requires pieces starting there to have equal ending heights, excluding a crossing. Distinct vertices prevent repeated segments, and a knight segment has no lattice point in its interior.
 
-## Check locally
+## Check just the horizontal sweeps
 
 Use Lean 4.24.0 and its bundled standard library.
 

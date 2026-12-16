@@ -1,0 +1,132 @@
+% Compile twice with pdfLaTeX, REVTeX 4.2 and TikZ.
+\documentclass[aps,pre,onecolumn,11pt,tightenlines,amsmath,amssymb,nofootinbib]{revtex4-2}
+\usepackage[letterpaper,hmargin=.87in,vmargin=.78in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,booktabs,tikz}
+\definecolor{ink}{HTML}{183C4A}
+\definecolor{teal}{HTML}{006558}
+\definecolor{rust}{HTML}{B94A19}
+\usepackage[colorlinks=true,urlcolor=teal,linkcolor=teal]{hyperref}
+\hypersetup{pdftitle={An uncrossed knight path on the ten-by-ten board}}
+\newcommand{\topic}[1]{\par\medskip\noindent\textbf{#1}\enspace}
+\newcommand{\board}{%
+\foreach \x in {0,...,9} \foreach \y in {0,...,9}
+ {\ifodd\numexpr\x+\y\relax\fill[teal!8] (\x-.5,\y-.5) rectangle ++(1,1);\fi}
+\draw[ink!24,very thin] (-.5,-.5) rectangle (9.5,9.5);
+\foreach \a in {.5,1.5,...,8.5} \draw[ink!24,very thin]
+(\a,-.5) -- (\a,9.5) (-.5,\a) -- (9.5,\a);}
+\newcommand{\pathends}[2]{\fill[rust] #1 circle[radius=2.9pt];\fill[ink] #2 circle[radius=2.9pt];}
+\raggedbottom
+\pagestyle{empty}
+\begin{document}
+\title{An uncrossed knight path on the ten-by-ten board}
+\date{16 December 2026}
+\maketitle
+
+How long can a knight travel on an empty $10\times10$ board without revisiting a square or crossing its own path? Draw each jump as a straight segment between the square centers. Two consecutive jumps meet at their shared endpoint. All other intersections are forbidden.
+
+\topic{Result.} The maximum is \textbf{61 moves}, the value at $n=10$ of
+\href{https://oeis.org/A003192}{OEIS A003192}. Robin Merson achieved this length in 1990--91. We give an independently found example checked in Lean and a computer-assisted proof that a longer path is impossible.
+
+\begin{center}
+\begin{tikzpicture}[x=.74cm,y=-.74cm,line join=round]
+\board
+\draw[teal,line width=1.4pt] (1,4) -- (0,6) -- (2,5) -- (1,7) -- (0,9) -- (2,8) -- (4,9) -- (3,7) -- (1,8) -- (2,6) -- (3,4) -- (1,5) -- (2,3) -- (0,4) -- (1,2) -- (0,0) -- (2,1) -- (1,3) -- (3,2) -- (2,4) -- (4,3) -- (3,5) -- (5,4) -- (4,6) -- (6,5) -- (5,7) -- (3,6) -- (4,8) -- (6,9) -- (7,7) -- (5,8) -- (6,6) -- (7,4) -- (5,5) -- (6,3) -- (4,4) -- (5,2) -- (3,3) -- (4,1) -- (2,2) -- (3,0) -- (5,1) -- (7,0) -- (6,2) -- (8,1) -- (7,3) -- (9,2) -- (8,4) -- (7,6) -- (9,5) -- (8,7) -- (9,9) -- (7,8) -- (8,6) -- (6,7) -- (7,5) -- (8,3) -- (6,4) -- (7,2) -- (5,3) -- (6,1) -- (4,2);
+\foreach \p in {(1,4),(0,6),(2,5),(1,7),(0,9),(2,8),(4,9),(3,7),(1,8),(2,6),(3,4),(1,5),(2,3),(0,4),(1,2),(0,0),(2,1),(1,3),(3,2),(2,4),(4,3),(3,5),(5,4),(4,6),(6,5),(5,7),(3,6),(4,8),(6,9),(7,7),(5,8),(6,6),(7,4),(5,5),(6,3),(4,4),(5,2),(3,3),(4,1),(2,2),(3,0),(5,1),(7,0),(6,2),(8,1),(7,3),(9,2),(8,4),(7,6),(9,5),(8,7),(9,9),(7,8),(8,6),(6,7),(7,5),(8,3),(6,4),(7,2),(5,3),(6,1),(4,2)} \fill[teal] \p circle[radius=1.55pt];
+\pathends{(1,4)}{(4,2)}
+\end{tikzpicture}
+\hfill
+\begin{tikzpicture}[x=.74cm,y=-.74cm]
+\board
+\foreach \p [count=\i] in {(1,4),(0,6),(2,5),(1,7),(0,9),(2,8),(4,9),(3,7),(1,8),(2,6),(3,4),(1,5),(2,3),(0,4),(1,2),(0,0),(2,1),(1,3),(3,2),(2,4),(4,3),(3,5),(5,4),(4,6),(6,5),(5,7),(3,6),(4,8),(6,9),(7,7),(5,8),(6,6),(7,4),(5,5),(6,3),(4,4),(5,2),(3,3),(4,1),(2,2),(3,0),(5,1),(7,0),(6,2),(8,1),(7,3),(9,2),(8,4),(7,6),(9,5),(8,7),(9,9),(7,8),(8,6),(6,7),(7,5),(8,3),(6,4),(7,2),(5,3),(6,1),(4,2)}
+ \node[font=\sffamily\small\bfseries,text=ink] at \p {\i};
+\foreach \p/\i/\clr in {(1,4)/1/rust,(4,2)/62/ink}
+ \node[font=\sffamily\small\bfseries,text=white,fill=\clr,circle,inner sep=1pt,minimum size=15pt] at \p {\i};
+\end{tikzpicture}
+
+\small\textbf{A path with 62 visits.} Start at the orange dot. The numbers on the right give the order of the visits.
+\end{center}
+
+\section{What would a longer path need?}
+
+A square is \emph{internal} if the knight both arrives there and leaves it. A path of $m\ge1$ moves uses $m+1$ squares. Removing its two endpoints leaves $m-1$ internal squares.
+
+Suppose a path has at least 62 moves. It has at least 61 internal squares. One half of the board must contain at least 31 of them. By reflecting the board from top to bottom if necessary, put that half at the top. One quarter within the top half must now contain at least 16. Reflect from left to right if needed to put that quarter at the upper left. Neither reflection changes the path length or introduces a crossing.
+
+\begin{center}
+\begin{minipage}[c]{.25\linewidth}
+\centering
+\begin{tikzpicture}[x=.358cm,y=-.358cm]
+\fill[teal!18] (0,0) rectangle (5,5);
+\fill[teal!7] (5,0) rectangle (10,5);
+\foreach \i in {0,...,10} \draw[ink!24,very thin] (0,\i)--(10,\i) (\i,0)--(\i,10);
+\draw[ink,thick] (0,0) rectangle (10,10) (0,5)--(10,5) (5,0)--(5,5);
+\foreach \x/\y/\s in {2.5/2.5/A,7.5/2.5/B,5/7.5/C}
+\node[text=ink,fill=white,inner sep=2pt] at (\x,\y) {\s};
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[c]{.71\linewidth}
+Write $I(S)$ for the number of internal squares in region $S$. We need only consider paths meeting three requirements.
+\[
+\begin{aligned}
+I(A)&\ge16,\\
+I(A)+I(B)&\ge31,\\
+I(A)+I(B)+I(C)&\ge61.
+\end{aligned}
+\]
+The search on the next page rules them out.
+\end{minipage}
+\end{center}
+
+\newpage
+\section{An exhaustive upper bound}
+
+There are $2\cdot8\cdot9\cdot2=288$ possible undirected jumps. The factors count the two orientations of a $2\times3$ box, the possible positions of the box, and its two long diagonals. A path is determined up to reversal by its set of jumps. The degree of a square counts the selected jumps touching it. Internal squares have degree two.
+
+\topic{Decide each jump once.} Process all squares in $A$, then $B$, then $C$. At each square, choose which jumps to \emph{later} squares to keep. Try every subset, including the empty one, that brings the degree to at most two. Jumps to earlier squares were already decided. Thus every finished square has its final degree, and every possible path specifies one branch of the search.
+
+\topic{Reject impossible branches.} Discard a selection if two jumps cross, if a square has degree above two, or if a cycle forms. No subset of an open path can contain a cycle. Also reject a third finished square of degree one, since the path has just two ends. For each of the three requirements on page~1, add the number of finished squares of degree two to the number yet to be processed there. If this falls short of the requirement, no continuation can succeed.
+
+\topic{Check crossings exactly.} For points $a,b,c$, let $D(a,b,c)=\det(b-a,c-a)$. Segments $ab$ and $cd$ cross in their interiors exactly when
+\[
+D(a,b,c)D(a,b,d)<0\quad\text{and}\quad D(c,d,a)D(c,d,b)<0.
+\]
+Each segment spans one unit along one axis, so it cannot pass through another lattice point. This excludes additional contacts or overlaps between distinct jumps.
+
+\begin{center}
+\setlength{\tabcolsep}{12pt}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Partial edge sets remaining & After $A$ & After $A$ and $B$ & Whole board\\
+\midrule
+Reject cycles immediately & 4,526 & 3,707 & 0\\
+Allow cycles until the final test & 5,067 & 4,810 & 14\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The first run leaves no candidates. The second omits cycle detection while building the edge sets. All 14 survivors have at least two connected components among their occupied squares. So none can be one path. This proves the upper bound. \hfill$\square$
+
+\begin{center}
+\begin{minipage}[c]{.36\linewidth}
+\centering
+\begin{tikzpicture}[x=.53cm,y=-.53cm,line join=round]
+\board
+\draw[teal,line width=1.05pt] (7,4) -- (5,3) -- (6,5) -- (4,4) -- (5,6) -- (3,5) -- (4,7) -- (2,6) -- (3,8) -- (1,7) -- (0,9) -- (2,8) -- (4,9) -- (3,7) -- (5,8) -- (4,6) -- (6,7) -- (5,5) -- (7,6) -- (6,4) -- (8,5) -- (9,3) -- (7,2) -- (8,4) -- (6,3) -- (4,2) -- (5,4) -- (3,3) -- (4,5) -- (2,4) -- (3,6) -- (1,5) -- (2,7) -- (0,6) -- (1,4) -- (0,2) -- (2,3) -- (1,1) -- (3,2) -- (2,0) -- (4,1) -- (6,2) -- (5,0) -- (7,1) -- (9,0) -- (8,2) -- (6,1) -- (7,3) -- (5,2) -- (3,1) -- (4,3) -- (2,2) -- (3,4) -- (1,3) -- (2,5);
+\foreach \p in {(7,4),(5,3),(6,5),(4,4),(5,6),(3,5),(4,7),(2,6),(3,8),(1,7),(0,9),(2,8),(4,9),(3,7),(5,8),(4,6),(6,7),(5,5),(7,6),(6,4),(8,5),(9,3),(7,2),(8,4),(6,3),(4,2),(5,4),(3,3),(4,5),(2,4),(3,6),(1,5),(2,7),(0,6),(1,4),(0,2),(2,3),(1,1),(3,2),(2,0),(4,1),(6,2),(5,0),(7,1),(9,0),(8,2),(6,1),(7,3),(5,2),(3,1),(4,3),(2,2),(3,4),(1,3),(2,5)} \fill[teal] \p circle[radius=1.1pt];
+\draw[rust,line width=1.6pt] (7,5) -- (8,7) -- (6,6) -- (7,8) -- (5,7) -- (6,9) -- (8,8) -- (9,6) -- (7,5);
+\foreach \p in {(7,5),(8,7),(6,6),(7,8),(5,7),(6,9),(8,8),(9,6),(7,5)} \fill[rust] \p circle[radius=1.6pt];
+\end{tikzpicture}
+\end{minipage}
+\hfill
+\begin{minipage}[c]{.61\linewidth}
+\textbf{Why connectivity matters.} One survivor of the second run uses 63 squares without a crossing. The green path has 54 jumps. The orange loop adds eight more. But the knight has no way to get from the path to the loop using the selected jumps.
+
+\topic{One shape.} To capture all optima, lower the thresholds to 15, 30 and 60. The same reflection argument applies. Four edge sets survive. Their eight rotations and reflections, pooled without duplicates, give just eight undirected paths, all related by symmetry. Allowing either endpoint as the start gives 16 directed paths.
+\end{minipage}
+\end{center}
+
+\small\topic{Reproduction.} Compile \texttt{ten.cpp} with a C++17 compiler. Run it first without options, then with \texttt{--late} to allow cycles and with \texttt{--classify} to count all optima. Lean 4.24.0 checks the lower bound in \texttt{Ten.lean} using the path definition in \texttt{Uncrossed.lean}. The upper bound relies on the C++ enumeration.
+
+\topic{Source.} G. P. Jelliss, \href{https://mayhematics.com/t/2n.htm}{\emph{Non-Intersecting Paths}}, with Robin Merson's examples. This AI-assisted work is offered for independent review. No priority claim is made.
+\end{document}

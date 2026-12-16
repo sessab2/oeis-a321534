@@ -1,16 +1,29 @@
-# Maximum moves and a permutation bijection
+# Maximizing moves with rooks, bishops and queens
 
 ![A seven-by-seven board with queens filling its border. Four straight and four diagonal arrows lead to the center.](../../problems/figures/queen-moves.svg)
 
 [Queens](../../problems/A275815.md) · [Second place](../../problems/QueenRunnerUp.md) · [Bishops](../../problems/A278212.md) · [Rooks](../../problems/A278211.md) · [Semi-bishops](../../problems/A187235.md) · [All problems](../../README.md)
 
-[Exactly 4096 ways to maximize rook moves](RookMoves.pdf) gives a formula for [A278211](https://oeis.org/A278211) and counts every maximizing set of squares. Here the pieces can share rows and columns. This is a different problem from counting directions between nonattacking rooks.
+How many moves are available in a single position? Count by destination. The queen board above has **25 empty squares and eight ways to reach each one**. An occupied square accepts no moves.
 
-[The bishop and queen paper](Border.pdf) proves the conjectures in [A278212](https://oeis.org/A278212) and [A275815](https://oeis.org/A275815) using an estimate for each line and an exhaustive search at small sizes. [The second-highest queen score](RunnerUp.pdf) uses that estimate. A [separate proof effort](https://lefttosolve.com/a/ahrazzle) on A275815 is recorded online.
+## What the proofs cover
 
-[From semi-bishops to permutation cycles](Semibishops.pdf) gives a direct bijection for the interpretation in [A187235](https://oeis.org/A187235). The OEIS entry already gives a related Stirling number identity.
+| Problem | Result | Paper |
+| --- | --- | --- |
+| [Queens](https://oeis.org/A275815) and [bishops](https://oeis.org/A278212) | From side six, the filled border is the unique optimum for either piece. At every positive size, bishops get half the queen maximum rounded down. | [Border proof](Border.pdf) |
+| Second-highest queen score | From side six, the gap below the maximum is $\min(n-5,5)$. | [Runner-up proof](RunnerUp.pdf) |
+| [Rooks](https://oeis.org/A278211) | Leaving the corners empty on an otherwise filled border works from side seven. From side eight, four independent corner choices produce all 4,096 winners. | [Rook proof](RookMoves.pdf) |
+| [Semi-bishops](https://oeis.org/A187235) | A different counting question. Each nonattacking placement determines a unique permutation, and the construction works in reverse. | [One-page proof](Semibishops.pdf) |
 
-## Verification
+The rooks here may share rows and columns. The [rook directions problem](../../RookDirections.md) requires exactly one rook in each row and column.
+
+A [separate proof effort](https://lefttosolve.com/a/ahrazzle) covers A275815. A187235 also records a related Stirling number identity.
+
+## Lean proofs
+
+The guides describe the formal statements and the dependencies of each check. See [rooks](../lean/RookMoves/README.md), [bishops and queens](../lean/Border/README.md), [the second-highest queen score](../lean/Border/RunnerUp.md) and [semi-bishops](../lean/SemiBishops/README.md).
+
+## Independent computations
 
 Use a C++17 compiler such as GCC or Clang, and Python 3.9 or newer. Run the following commands from this directory. All Python programs use only the standard library.
 
@@ -34,4 +47,4 @@ python3 -B gap.py
 | check_chess.py | [checks.txt](checks.txt) | Finite line estimates, queen weights and a check of the semi-bishop bijection by direct permutation counts. |
 | gap.py | [gap.txt](gap.txt) | Finite estimates for the second-highest queen score and further checks on the weights. |
 
-For the papers, run pdfLaTeX twice on the matching .tex source with REVTeX 4.2 and TikZ installed. These are written proofs for independent review. See the formal proofs for [rooks](../lean/RookMoves/README.md), [bishops and queens](../lean/Border/README.md) and [semi-bishops](../lean/SemiBishops/README.md). The [runner-up guide](../lean/Border/RunnerUp.md) describes the complete Lean proof, including independent certificates at orders 7 through 11.
+For the papers, run pdfLaTeX twice on the matching .tex source with REVTeX 4.2 and TikZ installed. These are written proofs for independent review.

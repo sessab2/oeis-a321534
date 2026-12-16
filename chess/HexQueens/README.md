@@ -6,6 +6,14 @@
 
 The two-page [paper](HexQueens.pdf) treats [A309746](https://oeis.org/A309746) and [A309669](https://oeis.org/A309669). It proves a construction on infinitely many boards and an exact symmetry formula in four residue classes. These arguments leave the original conjecture for arbitrary side lengths unresolved.
 
+## Within six queens for every side from 12
+
+![At side 61 the construction puts 117 queens on 121 rows. At side 121 it puts 237 queens on 241 rows.](../../problems/figures/NearFull.svg)
+
+The [one-page proof](NearFull.pdf) builds twelve strings of queens. Every time the side grows by 60, each string gains ten queens. The number of empty rows stays fixed. The [Lean proof and checker](../lean/HexQueens/NearFull.md) verify the argument for all sizes. [REVTeX source](NearFull.tex).
+
+For completely filled boards the [growth rules](Growth.md) give two choices at every step and an optional last expansion. The large patterns have a written proof and a [Python check](check_growth.py). A separate [Lean proof](../lean/HexQueens/Independent.lean) lets us flip each seven-queen pattern independently.
+
 ## Every side from 12 through 60
 
 [The data](witnesses.txt) give one placement at each side. A line starts with $n$ and lists the $2n-1$ values of $y$ in increasing order of $x=1-n,\ldots,n-1$. Set $z=-x-y$. The search used the six line labels as constraints. Some solutions pair opposite cells outside a small central set, and others use rotational symmetry. Search completeness is immaterial to an existence certificate.

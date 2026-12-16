@@ -1,65 +1,70 @@
-% Assemble with pdfLaTeX, twice, from the directory containing this source.
+% Compile twice with pdfLaTeX from the chess directory.
 \documentclass[letterpaper,11pt]{article}
-\usepackage[margin=.92in]{geometry}
+\usepackage[margin=.88in]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern,microtype,tikz,pdfpages}
 \definecolor{navy}{HTML}{183C4A}
 \definecolor{green}{HTML}{006558}
-\definecolor{grayink}{HTML}{51616A}
-\usepackage[colorlinks=true,linkcolor=green,urlcolor=green,bookmarksopen=true,pdftitle={Chessboard proofs and conjectures}]{hyperref}
+\definecolor{grayink}{HTML}{52676A}
+\usepackage[colorlinks=true,linkcolor=green,urlcolor=green,bookmarksopen=true,pdftitle={Chessboard problems from the OEIS}]{hyperref}
 \setlength\parindent{0pt}
 \pagestyle{empty}
-\newcommand{\seq}[1]{\href{https://oeis.org/A#1}{A#1}}
-\newcommand{\itemline}[4]{\par\smallskip
-\noindent\begin{minipage}{.075\linewidth}\color{green}\sffamily\large\bfseries #1\end{minipage}%
-\begin{minipage}{.925\linewidth}
-\textbf{\hyperlink{#2.1}{#3}}\\[-1pt]{\small #4}
-\end{minipage}\par\smallskip}
-\newcommand{\parthead}[1]{\par\medskip{\color{navy}\sffamily\bfseries\footnotesize #1}\par\vspace{-3pt}{\color{green!36}\rule{\linewidth}{.6pt}}\par}
+\newcommand{\itemline}[4]{\par\vspace{4pt}
+\noindent\makebox[.065\linewidth][l]{\color{green}\sffamily\bfseries #1}%
+\textbf{\hyperlink{#2.1}{#3}}\hfill{\small\color{grayink}#4}\par}
+\newcommand{\parthead}[1]{\par\vspace{13pt}{\color{navy}\sffamily\small\bfseries #1}\par\vspace{-3pt}{\color{green!40}\rule{\linewidth}{.6pt}}\par}
 \newcommand{\paper}[3]{\includepdf[pages=-,link=true,linkname=#1,addtotoc={1,section,1,{#3},#1}]{#2.pdf}}
 \begin{document}
 \pdfbookmark[1]{Reading guide}{start}
 {\sffamily\small\color{green}\bfseries DISCRETE MATHEMATICS\hfill 16 DECEMBER 2026}\par
-\vspace{12pt}
-{\color{navy}\sffamily\fontsize{26}{31}\selectfont\bfseries Chessboard proofs and conjectures}\par
-\vspace{8pt}
-Twelve short papers on counting placements, maximizing moves and finding symmetries. Select a title to jump to a paper. Page numbers below refer to this collection. Each paper keeps its original numbering.
+\vspace{14pt}
+{\color{navy}\sffamily\fontsize{26}{31}\selectfont\bfseries Chessboard problems from the OEIS}\par
+\vspace{9pt}
+Select a title to jump to a paper. The numbers on the left refer to this collection. Each paper keeps its own printed page numbers.
 
-\parthead{01 \quad OPTIMAL ROOK PLACEMENTS AND BALANCED KINGS}
-\itemline{02}{rooks}{Exactly 4,096 ways to maximize rook moves}{A sharp formula for \seq{278211} and a count of all maximizing boards up to symmetry.}
-\itemline{05}{king}{Why exactly two placements fit at the threshold}{The conjecture in \seq{387098} and the two patterns at $n=4k$.}
-\itemline{06}{all}{Which boards work, and how fast do the counts grow?}{The full existence criterion, an asymptotic expansion and a conjecture about monotonicity. Lean checks existence and the two placements at equality.}
+\parthead{01 \quad DIRECTIONS BETWEEN ROOKS}
+\itemline{02}{count}{How many directions can a board show?}{A321531 and A321532}
+\itemline{04}{eight}{Why each winner has eight different views}{A321534}
+\itemline{07}{diag}{How few directions can noncollinear rooks make?}{Two diagonals}
+\itemline{09}{near}{How far from the diagonal must a counterexample lie?}{A bound for all $n\ge32$}
 
-\parthead{02 \quad DIAGONALS AND TOTAL MOVES}
-\itemline{11}{semi}{From semi-bishops to permutation cycles}{A one-page bijection proving the interpretation conjectured in \seq{187235}.}
-\itemline{12}{border}{Where to put bishops and queens for the most moves}{A unique optimal border for $n\ge6$ in \seq{278212} and \seq{275815}.}
-\itemline{15}{next}{The second-highest total number of queen moves}{The shortfall from the maximum is $\min(n-5,5)$ for $n\ge6$.}
+\parthead{02 \quad MOVES AND PLACEMENTS}
+\itemline{12}{rooks}{Exactly 4,096 ways to maximize rook moves}{A278211}
+\itemline{15}{border}{Where to put bishops and queens for the most moves}{A278212 and A275815}
+\itemline{18}{next}{The second-highest number of queen moves}{The gap from first place}
+\itemline{20}{semi}{From semi-bishops to permutation cycles}{A187235}
 
-\parthead{03 \quad TWO PROPOSED QUESTIONS}
-\itemline{17}{diag}{How few directions can noncollinear rooks determine?}{A theorem on the two diagonals and a row-swap conjecture tested through $n=29$.}
-\itemline{19}{near}{How far from the diagonal must a counterexample lie?}{The row-swap bound for $n\ge32$ and at least $15n/16$ rooks on one diagonal.}
-\itemline{22}{hex}{Seven queens at a time}{Infinite families for \seq{309746}, a symmetry formula for \seq{309669} and a conjecture about rotations. The general existence question remains unresolved here.}
+\parthead{03 \quad KINGS THAT NEVER TOUCH}
+\itemline{21}{king}{Why exactly two placements fit on the smallest board}{A387098}
+\itemline{22}{all}{Which larger boards work, and how fast does the count grow?}{A387098}
+\itemline{27}{row}{What changes when only the row counts matter?}{A390419}
+\itemline{29}{rate}{A sharper estimate for the number of placements}{A390419}
 
-\parthead{04 \quad KINGS WITH ONLY ROW COUNTS PRESCRIBED}
-\itemline{24}{row}{Counting kings near the narrowest possible board}{Two exact formulas for \seq{390419} and the exponential growth rate.}
-\itemline{26}{rate}{A sharper asymptotic formula}{The leading constant and the effect of a single long run of identical letters.}
+\parthead{04 \quad QUEENS ON A HEXAGON}
+\itemline{31}{hex}{Seven queens at a time}{A309746 and A309669}
+\itemline{33}{strips}{Six queens short at worst}{A bound for all $n\ge12$}
 
-\parthead{05 \quad SHORT KNIGHT TOURS}
-\itemline{28}{tours}{When do short knight tours become quadratic?}{One counting argument for nine sequences and a sharp threshold at every tour length.}
+\parthead{05 \quad KNIGHT PATHS}
+\itemline{34}{tours}{When do short knight tours become quadratic?}{Nine sequences}
+\itemline{36}{ten}{Why the longest uncrossed path on a $10\times10$ board has 61 moves}{A003192}
 
 \vfill
-{\small\color{grayink} AI-assisted manuscripts for independent review. The companion archive includes the individual papers with live references, REVTeX sources, Lean proofs, data and verification programs. No priority or OEIS acceptance is claimed.}
+{\small\color{grayink}The repository includes illustrated explanations, original papers with live links, Lean proofs and independent checks. These AI-assisted papers are offered for review. No priority or OEIS approval is claimed.}
 \clearpage
-\paper{rooks}{Moves/RookMoves}{Exactly 4096 ways to maximize rook moves}
-\paper{king}{BalancedKings/Kings}{Two ways to pack nonattacking kings}
-\paper{all}{BalancedKings/BalancedKings}{Balanced kings on a square board}
-\paper{semi}{Moves/Semibishops}{From semi-bishops to permutation cycles}
-\paper{border}{Moves/Border}{Bishops and queens with the most moves}
-\paper{next}{Moves/RunnerUp}{The second-highest queen score}
+\paper{count}{../any-order/AnyOrder}{Counting directions and optimal rook placements}
+\paper{eight}{../docs/EightImages}{Why an optimal rook placement has eight distinct images}
 \paper{diag}{Diagonals/Diagonals}{Minimum directions for noncollinear rooks}
 \paper{near}{Diagonals/NearDiagonal}{Boards near one diagonal}
-\paper{hex}{HexQueens/HexQueens}{Seven queens at a time}
+\paper{rooks}{Moves/RookMoves}{Exactly 4096 ways to maximize rook moves}
+\paper{border}{Moves/Border}{Bishops and queens with the most moves}
+\paper{next}{Moves/RunnerUp}{The second-highest queen score}
+\paper{semi}{Moves/Semibishops}{From semi-bishops to permutation cycles}
+\paper{king}{BalancedKings/Kings}{Two ways to pack nonattacking kings}
+\paper{all}{BalancedKings/BalancedKings}{Balanced kings on a square board}
 \paper{row}{RowKings/RowKings}{Counting kings with fixed row counts}
 \paper{rate}{RowKings/RowKingsAsymptotic}{A sharper asymptotic formula}
+\paper{hex}{HexQueens/HexQueens}{Seven queens at a time}
+\paper{strips}{HexQueens/NearFull}{Six queens short at worst}
 \paper{tours}{Tours/Tours}{Short knight tours}
+\paper{ten}{Uncrossed/TenProof}{Uncrossed knight paths on a ten by ten board}
 \end{document}

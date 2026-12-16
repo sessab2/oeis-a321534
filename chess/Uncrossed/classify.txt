@@ -1,0 +1,9 @@
+Leaf 1   internal 60   endpoints 2   components 1
+Leaf 2   internal 60   endpoints 2   components 1
+Leaf 3   internal 60   endpoints 2   components 1
+Leaf 4   internal 60   endpoints 2   components 1
+Internal thresholds   15   30   60
+Northwest 77240   North 59945   Leaves 4   Paths 4
+Surviving prefixes 5810225133
+Classes 1   Undirected 8   Directed 16
+Representative 14 06 25 17 09 28 49 37 18 26 34 15 23 04 12 00 21 13 32 24 43 35 54 46 65 57 36 48 69 77 58 66 74 55 63 44 52 33 41 22 30 51 70 62 81 73 92 84 76 95 87 99 78 86 67 75 83 64 72 53 61 42

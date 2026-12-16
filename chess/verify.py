@@ -14,7 +14,8 @@ STANDARD = {"propext", "Classical.choice", "Quot.sound"}
 COMPILER = {"Lean.ofReduceBool", "Lean.trustCompiler"}
 # Ordered by imports. The file after the module name records its expected output.
 PROOFS = {
-    "Uncrossed": [("Uncrossed", "audit.txt")],
+    "Uncrossed": [("Uncrossed", "audit.txt"), ("Ten", "ten-audit.txt"),
+                  ("Dense", "dense-audit.txt"), ("Upper", "upper-audit.txt")],
     "Tours": [("Walks", "Walks.audit.txt"), ("Polynomial", "polynomial-audit.txt"),
               ("Counts", "counts-axioms.txt"), ("Series", "series-audit.txt"),
               ("Sharp", "sharp-audit.txt")],
@@ -28,7 +29,8 @@ PROOFS = {
     "Diagonal": [("Diagonals", "build.txt"), ("Swaps", "swaps-check.txt"),
                  ("SwapExamples", "swap-examples.txt"), ("Examples", "examples.txt")],
     "HexQueens": [("HexQueens", "build.txt"), ("HexSymmetry", "symmetry.txt"),
-                  ("HexWitness", None), ("Placements", None)],
+                  ("HexWitness", None), ("Placements", None),
+                  ("Independent", "independent.txt"), ("Strips", None), ("NearFull", None)],
 }
 CHECKS = [
     ("lean/Tours", "check_counts.py", "count-values.txt"),
@@ -40,6 +42,8 @@ CHECKS = [
     ("Diagonals", "check.py", "checks.txt"),
     ("HexQueens", "check_hex.py", "checks.txt"),
     ("HexQueens", "check_witnesses.py", None),
+    ("HexQueens", "check_growth.py", None),
+    ("lean/HexQueens", "check_strips.py", None),
     ("RowKings", "check_row_kings.py", "counts.txt", "--through", "11"),
     ("RowKings", "check_asymptotic.py", "asymptotic-checks.txt")
 ]

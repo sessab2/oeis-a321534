@@ -1,9 +1,11 @@
-% Compile twice with pdflatex. No external graphics or bibliography required.
+% Compile twice with pdflatex. Requires REVTeX 4.2 and TikZ.
 \documentclass[aps,pre,onecolumn,11pt,tightenlines,amsmath,amssymb,nofootinbib]{revtex4-2}
 \usepackage[T1]{fontenc}
-\usepackage{lmodern,booktabs,microtype}
+\usepackage{lmodern,booktabs,microtype,tikz}
 \usepackage{xcolor}
 \definecolor{link}{HTML}{08645F}
+\definecolor{ink}{HTML}{183C4A}
+\definecolor{rookorange}{HTML}{C45B24}
 \usepackage[colorlinks=true,urlcolor=link,linkcolor=link,citecolor=link]{hyperref}
 \hypersetup{pdftitle={Why an optimal rook placement has eight distinct images}}
 \newcommand{\seq}[1]{\href{https://oeis.org/A#1}{\mathrm{A#1}}}
@@ -15,71 +17,95 @@
 \begin{document}
 \title{Why an optimal rook placement has eight distinct images}
 \date{16 December 2026}
-\begin{abstract}
-Why should a board with as many directions as possible have no symmetry?
-On a symmetric board, most pairs of rooks have a second pair pointing the same way.
-We can therefore swap two rooks at little cost. Counting what these swaps can gain
-proves Peter Kagey's conjecture for every $n\ge4$.
-\end{abstract}
 \maketitle
 
-\section{What can a swap cost?}
+Place one rook in each row and column of an $n\times n$ board. Each pair of rooks gives a \emph{direction}.
+Take the absolute horizontal and vertical gaps, put the smaller first and reduce the ratio.
+For instance, $(1,2)$ and $(-4,2)$ both give $(1,2)$.
+Score one point per distinct direction. Let $M(n)$ be the highest score.
 
-Place $n$ rooks on an $n\times n$ board, one in each row and column. Two rooks determine a
-\emph{direction} by the following rule. Take their absolute coordinate differences, sort them, and divide
-by their greatest common divisor. For example, displacements $(1,2)$ and $(-4,2)$ both give $(1,2)$.
-The score counts distinct directions. Write $M(n)$ for the highest score and call any board attaining it \emph{optimal}.
-
-\term{Theorem.} For $n\ge4$, no symmetry of the square except the identity fixes an optimal board.
-Consequently the number of optimal boards is eight times the number of their symmetry classes,
-\begin{equation*}
-  \boxed{\seq{321532}(n)=8\,\seq{321534}(n)}.
-\end{equation*}
-
-Indeed, the eight symmetries preserve every direction. If two images coincide, undoing one symmetry
-after the other gives a nonidentity symmetry fixing the board. A horizontal or vertical reflection would
-put two rooks in a row or column. A quarter-turn implies a half-turn. After reorienting the board,
-we therefore have just two cases to rule out, a half-turn and reflection in the main diagonal.
-
-\term{The swap.} Suppose one of these symmetries fixes an optimal board. Write $u'$ for the image of
-a rook $u$. Choose $u,v$ so that $u,u',v,v'$ are all different. Swap the rows of $u$ and $v$.
-How many old directions can disappear?
-
-The pair $uv$ keeps its direction, since the absolute gaps are unchanged. If $w$ is outside the four
-named rooks, $uw$ has an untouched copy $u'w'$, and likewise for $vw$. That leaves only
+\term{Theorem (conjectured by Peter Kagey).} For $n\ge4$, every board scoring $M(n)$ has eight distinct
+images under rotations and reflections. All have the same score, so the number of optimal boards
+is eight times the number of symmetry classes,
 \[
-          uu',\qquad vv',\qquad uv'\ \text{and}\ vu'.
+  \boxed{\seq{321532}(n)=8\,\seq{321534}(n)}.
 \]
-The last two agree by symmetry. Thus we can lose at most \emph{three} directions. For a diagonal
-reflection we can lose at most \emph{one} when $n\ge6$. Indeed, $uu'$ and $vv'$ both give $(1,1)$.
-The other $n-4$ rooks still include a reflected pair or two rooks on the diagonal, so $(1,1)$ survives.
 
-\term{Counting gains.} Fix $u$ in column $c$. Look $q\ge2$ columns to the right, and call the row of the rook there $s$. If we swap $u$ into row $y$ with $0<|y-s|<q$ and $\gcd(|y-s|,q)=1$, we get
-the direction $(|y-s|,q)$. The rook in row $s$ stays put.
+\noindent\begin{minipage}[c]{.34\linewidth}
+\centering
+\begin{tikzpicture}[x=.51cm,y=.51cm]
+  \foreach \a/\s in {0/2,5.15/4}{
+    \begin{scope}[shift={(\a,0)}]
+    \foreach \i in {0,...,3}\foreach \j in {0,...,3}{
+      \ifodd\numexpr\i+\j\relax \fill[link!10] (\i,\j) rectangle (\i+1,\j+1);\fi}
+    \draw[step=.51cm,ink!40,thin] (0,0) grid (4,4);
+    \draw[ink] (0,0) rectangle (4,4);
+    \fill[ink] (.5,.5) circle[radius=3pt] (1.5,2.5) circle[radius=3pt];
+    \node[ink,font=\small\sffamily\bfseries] at (2,-.63) {\s\ points};
+    \end{scope}}
+  \draw[->,ink,thick] (4.18,2)--(4.97,2);
+  \draw[rookorange,thick] (7.65,3.5)--(5.65,.5)--(8.65,1.5);
+  \fill[ink] (5.65,.5) circle[radius=3pt];
+  \foreach \i/\j in {2.5/1.5,3.5/3.5,7.65/3.5,8.65/1.5}
+    \fill[rookorange] (\i,\j) circle[radius=3pt];
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[c]{.635\linewidth}
+\textbf{Try a swap.} The board on the left is unchanged by a half-turn. Its six pairs give only
+$(1,1)$ and $(1,2)$. Exchange the rows of the two rightmost rooks. Both directions survive, and the
+highlighted lines add $(2,3)$ and $(1,3)$.
 
-Any $q$ consecutive rows containing $s$ give $\ph(q)$ such choices, one for each coprime residue
-modulo $q$. Here $\ph$ is Euler's totient function. Each old direction $(a,q)$ rules out at most two rows, $s-a$ and $s+a$.
-For example, with $q=5$ and $s=3$, the window $1,2,3,4,5$ gives rows $1,2,4,5$.
-If $(2,5)$ is already present, cross out $1$ and $5$.\par
+Why does this work? On a symmetric board many pairs have a second copy, so changing a few rooks costs very little.
+\end{minipage}
+
+\section{Count what a swap can lose and gain}
+
+If two images coincide, undoing one operation after the other gives a nonidentity symmetry fixing the board.
+A horizontal or vertical reflection would put two rooks in one row or column. Repeating a quarter-turn gives a half-turn.
+Reorienting the board if necessary leaves two cases, a half-turn and a reflection in the main diagonal.
+
+\term{Losses.} Suppose one of these symmetries fixes an optimal board. Write $u'$ for the image of rook $u$.
+Choose $u,v$ so that $u,u',v,v'$ are distinct. Exchange the rows of $u$ and $v$.
+
+The pair $uv$ keeps its absolute gaps. For $w$ outside these four rooks, the pair $uw$ has an untouched
+copy $u'w'$, and likewise for $vw$. A lost direction must therefore come from one of
+\[
+          uu',\qquad vv',\qquad uv',\qquad vu'.
+\]
+The last two agree by symmetry, so at most \emph{three} directions disappear.
+For a diagonal reflection and $n\ge6$, at most \emph{one} disappears.
+Indeed, $uu'$ and $vv'$ both give $(1,1)$, which survives among the remaining $n-4$ rooks
+in a reflected pair or two rooks on the diagonal.
+
+\term{Gains.} Fix $u$. Look $q\ge2$ columns to its right and call the row of the rook there $s$.
+Moving $u$ to row $y$ creates the direction $(|y-s|,q)$ if $0<|y-s|<q$ and $\gcd(|y-s|,q)=1$.
+The rook in row $s$ stays put.
+
+In any $q$ consecutive rows containing $s$, the differences $y-s$ run through all residues modulo $q$.
+Exactly $\ph(q)$ qualify, where $\ph$ counts the coprime residues.
+Each old direction $(a,q)$ rules out at most two rows, $s\pm a$. For example, with $q=5$ and $s=3$,
+rows $1,2,4,5$ qualify. An old direction $(2,5)$ rules out rows $1$ and $5$.
+
 The original row of $u$, if counted, is already ruled out. Discard any other ineligible partners.
-Every row left over gives a gain for one swap. We may add these counts over $q$ because different
-$q$ give different directions, even for the same swap.
+Each remaining row gives a distinct swap gaining a direction. We may add over $q$ because different $q$
+give different directions even for a single swap.
 
-Here is the key restriction. On an optimal board, each swap can gain at most as much as it loses.
-So the total count of gains cannot exceed three times the number of swaps for a half-turn, or the
-number of swaps for a diagonal reflection.
+\term{The key inequality.} An optimal board cannot improve. No swap can gain more than it loses.
+Thus $m$ eligible swaps gain at most $3m$ directions in total for a half-turn, or $m$ for a reflection.
 
 \newpage
 \section{What each symmetry would force}
 
-Number rows and columns from $0$ to $n-1$. If $2q\ge n$, a direction $(a,q)$ must come from
-an actual gap of $q$ on one axis. Even a gap of $2q$ would not fit. There are $n-q$ pairs of columns
-at distance $q$ and as many pairs of rows. So when $q$ is close to $n$, few old directions can block our swaps. Write $[z]_+=\max(z,0)$.
+Why look far to the right? A direction $(a,q)$ requires an actual gap of $q,2q,3q,\ldots$ on one axis.
+For $2q\ge n$ only $q$ fits. Just $n-q$ column pairs and $n-q$ row pairs have this gap.
+So when $q$ is close to $n$, few old directions can block our swaps.
+Number rows and columns from $0$ to $n-1$. Write $[z]_+=\max(z,0)$.
 
-\term{Half-turn.} Take $u$ in column $0$. The half-turn pairs off the column gaps of size $q$,
+\term{Half-turn.} Assume $n\ge54$ and take $u$ in column $0$. The half-turn pairs off the column gaps of size $q$,
 except possibly one centered gap. The same holds for rows, so at most
 $2\lceil(n-q)/2\rceil\le n-q+1$ directions with this $q$ are present. In the swap count we must
-also discard the row of $u'$ and the row of a possible central rook. With at most $n-1$ swaps,
+also discard the row of $u'$ and that of a possible central rook. At least $\ph(q)-2(n-q+1)-2$ gains
+remain for each $q$. With at most $n-1$ swaps,
 \begin{equation}
  H(n):=\sum_{n/2\le q<n}\pos{\ph(q)-2(n-q)-4}\le3(n-1).
  \label{eq:half}
@@ -88,13 +114,18 @@ also discard the row of $u'$ and the row of a possible central rook. With at mos
 For $B=n-1\ge4000$, the lemma on the next page gives four distinct $q$ with
 $q\ge0.98B$ and $\ph(q)\ge0.98q$, all at most $B$. Each contributes at least
 $(0.98^2-0.04)B-6>3B/4$. Together they contradict \eqref{eq:half}.
-The finite checks below cover $n\le4000$.
+The finite checks on page 3 cover $n\le4000$.
 
 \term{Diagonal reflection.} Write the board as $(i,\pi(i))$. Reflection means $\pi$ is its own inverse.
-Let $J$ be the set of columns of rooks off the diagonal, and $r=|J|$. These rooks also occupy precisely
-the rows in $J$, and $r$ is even. We treat $n\ge150$ here. The all-diagonal board scores only one, less than a board with its first two rows swapped. Thus $r\ge2$.
+We will show that too many rooks off the diagonal allow a profitable swap, while too few give a low score.
 
-After a half-turn if necessary, let $\ell=\min J\le n-1-\max J$. Put $B=n-1-\ell$. Then $J\subseteq[\ell,B]$ and $B\ge n/2$. Take $u$ in column $\ell$ and consider $B/2<q\le B$.
+Assume $n\ge150$. Let $J$ be the columns of the $r$ off-diagonal rooks. They come in reflected pairs and
+occupy precisely the rows in $J$. Thus $r$ is even. The all-diagonal board scores only one and improves
+when its first two rows are swapped, so $r\ge2$.
+
+Rotate by $180^\circ$ if needed so the leftmost off-diagonal rook is at least as close to the left edge
+as the rightmost is to the right edge. Write $\ell=\min J$ and $B=n-1-\ell$.
+Then $J\subseteq[\ell,B]$ and $B\ge n/2$ since $|J|\ge2$. Take $u$ in column $\ell$ and consider $B/2<q\le B$.
 
 Every pair giving $(a,q)$ must include an off-diagonal rook, since $q>1$. Both coordinates of
 that rook lie in $[\ell,B]$, so neither gap can exceed $B$. The larger gap must therefore equal $q$.
@@ -147,8 +178,8 @@ so we can recover both indices. Whenever those odd numbers are coprime the gaps 
 primitive. Every such choice therefore gives a different direction.
 
 Of the $2k^2$ choices, let $L$ fail the coprimality test. Each failure has a common odd divisor
-$d=2l+1$ with $1\le l<k$. For each $d$ there is only one forbidden residue class for each index.
-Summing over these $d$ and using Cauchy--Schwarz gives
+$d=2l+1$ with $1\le l<k$. Since $d$ is odd, $d\mid 2i+1$ selects one residue class of $i$ modulo $d$, and likewise for $j$.
+Summing over $d$ and using Cauchy--Schwarz gives
 \[
  \sum_d\frac1{d^2}<\sum_{l=1}^{k-1}\frac1{4l(l+1)}<\frac14,\qquad
  \sum_d\frac1d<\frac{\sqrt{k}}2,
@@ -165,7 +196,8 @@ $(j-1)r\le\sum_{i=1}^j c_i-2$. Let $R_B$ be the largest even integer allowed by 
 inequalities and $r\le B+1$. For every $0\le B<4000$ the check gives $R_B\le132$ or $6R_B\le B+1$.
 For $150\le n<800$ put $R=\max_{B<n}R_B$. Here $R<n$ and the bound in \eqref{eq:pairs} increases up to $n-1$, so it holds with $R$ in place of $r$.
 
-For the remaining orders, compare 159 explicit boards against the following upper bounds.
+For the remaining cases, a single board beating the symmetry bound at each order suffices.
+We use 159 explicit boards.
 A board of smaller order extends by adding diagonal rooks. The last column gives the smallest
 excess of the best available example over the integer part of the bound.
 \begin{center}
@@ -179,6 +211,8 @@ $150$--$799$ & Diagonal & $1+R(2n-R-2)/4$ & $1$\\
 \bottomrule
 \end{tabular*}
 \end{center}
+For example, at $n=257$ the diagonal bound is $9496$. A board of side $245$ already scores $9497$.
+
 The sums start at $q=1$ with $\ph(1)=1$. There are at most $\ph(q)$ directions for each $q$. For $2q\ge n$ use
 the gap counts on page 2, with only column gaps needed for a reflection. For $2q<n$, $\ph(q)\le q$
 suffices. This excludes both symmetries in every case and proves the theorem. \hfill$\square$

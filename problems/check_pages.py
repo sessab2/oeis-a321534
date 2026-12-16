@@ -11,7 +11,9 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 INDEX = ROOT / "README.md"
 FIGURES = HERE / "figures"
-INPUTS = ["chess/HexQueens/witnesses.txt", "chess/lean/Tours/count-values.txt"]
+INPUTS = ["chess/HexQueens/witnesses.txt", "chess/lean/Tours/count-values.txt",
+          "chess/lean/HexQueens/NearFull.lean", "chess/lean/Uncrossed/Ten.lean",
+          "chess/Uncrossed/classify.txt"]
 
 
 def check_links(pages):
@@ -64,6 +66,9 @@ def main():
         assert "(../README.md)" in text, f"Missing return link: {article.name}"
         assert re.search(r"!\[[^\]]+\]\(figures/[^)]+\.svg\)", text), article.name
     links = check_links(articles + [ROOT / "RookDirections.md", ROOT / "chess/README.md",
+                                    ROOT / "chess/HexQueens/Growth.md",
+                                    ROOT / "chess/lean/HexQueens/NearFull.md",
+                                    ROOT / "chess/lean/Uncrossed/Dense.md",
                                     *(ROOT / "chess").glob("*/README.md")])
     figures = sorted(FIGURES.glob("*.svg"))
     for figure in figures:

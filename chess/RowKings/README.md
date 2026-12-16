@@ -4,13 +4,20 @@
 
 [From six boards to 1,550](../../problems/A390419.md) · [All problems](../../README.md)
 
-[RowKings.pdf](RowKings.pdf) proves two formulas and a growth rate near the boundary of [OEIS A390419](https://oeis.org/A390419) by Hamidreza Maleki Tirabadi. The prescribed count applies to every row. There is no column requirement. The argument labels placements on the board, so a reflection is counted separately whenever it gives a different set of occupied squares.
+[OEIS A390419](https://oeis.org/A390419), by Hamidreza Maleki Tirabadi, counts ways to put $k$ nonattacking kings in each row. Different sets of occupied squares count separately, even when one is a reflection of another. Prescribing the column counts too leads to the [balanced kings problem](../BalancedKings/README.md).
 
-The entry gives a general transfer matrix on all admissible row configurations. The note specializes to widths $4k-1$ and $4k$. At the first width, a choice of $k$ among $2k$ odd columns determines the entire board. At the second, the sum over balanced words uses a tree with only $2k+2$ vertices for each word. All three results in the note are mathematical proofs for arbitrary positive $k$. The programs check finite counts independently of the asymptotic argument.
+## Counting near the smallest board
 
-[RowKings.csv](RowKings.csv) lists the two exact counts for each $1\le k\le14$. The fixed parameter is $k$ and the side lengths are $4k-1$ and $4k$. These are diagonals through the triangle.
+For a fixed positive $k$, consider boards with at least two rows. The [paper](RowKings.pdf) counts the first two sizes that work.
 
-The [Lean proofs](../lean/RowKings/README.md) cover both exact formulas. The [support theorem](../lean/RowKings/Support.md) establishes the precise range of positive counts and strict growth after the threshold.
+| Side | Counting idea | Example for $k=2$ |
+| --- | --- | --- |
+| $4k-1$ | Choose $k$ of the $2k$ odd columns for row one. Every later row is forced. | 6 boards |
+| $4k$ | Pair the columns. Each pair serves only odd rows or only even rows. For each sequence of these choices, a tree with $2k+2$ vertices records which rows fit together. | 1,550 boards |
+
+The [table](RowKings.csv) gives both counts for $1\le k\le14$. The [Lean proofs](../lean/RowKings/README.md) establish both formulas for every positive $k$. The [support theorem](../lean/RowKings/Support.md) gives the exact existence criterion and proves that the count strictly increases as the board grows from side $4k-1$ onward.
+
+The OEIS entry gives a transfer matrix for general sizes. Here the paired columns reduce the problem to counting walks on the small trees above. The paper also uses those trees to estimate growth as $k$ increases at side $4k$.
 
 ## Asymptotic supplement
 

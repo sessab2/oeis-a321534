@@ -1,8 +1,8 @@
 """Regenerate the nine tour illustrations and worked examples using only Python."""
 import ast
-from pathlib import Path
+from collections import Counter
 from itertools import product
-from math import gcd
+from pathlib import Path
 
 BASE = Path(__file__).resolve().parent
 PATHS = [
@@ -59,76 +59,189 @@ def illustrate(name, route, n, w, h):
     (BASE/"figures"/(name+".svg")).write_text("\n".join(elements+["</svg>", ""]))
 
 
+def box_counts(moves, steps):
+    """Group move sequences by box size, counting both orientations in one row."""
+    groups = Counter()
+    for jumps in product(moves, repeat=steps):
+        x = y = 0
+        seen = {(0, 0)}
+        for dx, dy in jumps:
+            x, y = x+dx, y+dy
+            if (x, y) in seen:
+                break
+            seen.add((x, y))
+        else:
+            xs, ys = zip(*seen)
+            sizes = max(xs)-min(xs)+1, max(ys)-min(ys)+1
+            groups[tuple(sorted(sizes))] += 1
+    return groups
+
+
+def fit(size, n):
+    width, height = size
+    return max(0, n-width+1) * max(0, n-height+1)
+
+
+def breakdown(groups, n, total):
+    rows = [
+        f"<details>\n<summary>See how the {n} × {n} count adds up</summary>\n",
+        "List the possible move sequences from a fixed start on an infinite board. "
+        "Discard any that revisit a square. Group the rest by the smallest box that contains them. "
+        "A box and its rotation share a row because they fit in equally many places.\n",
+        "| Box size | Sequences | Starts per sequence | Routes |",
+        "| --- | ---: | ---: | ---: |",
+    ]
+    too_big = 0
+    for size, count in sorted(groups.items()):
+        starts = fit(size, n)
+        if starts:
+            rows.append(f"| {size[0]} × {size[1]} | {count:,} | {starts} | {count*starts:,} |")
+        else:
+            too_big += count
+    if too_big:
+        rows.append(f"| Too large | {too_big:,} | 0 | 0 |")
+    rows.append(f"| **Total** | **{sum(groups.values()):,}** | | **{total:,}** |\n")
+    rows.append("</details>")
+    return "\n".join(rows)
+
+
+def small_sides(early):
+    first = next((n for n, count in enumerate(early) if count), len(early))
+    parts = [f"No route fits below side {first}."]
+    if first < len(early):
+        parts.append("| Side | " + " | ".join(map(str, range(first, len(early)))) + " |")
+        parts.append("| --- |" + " ---: |" * (len(early)-first))
+        parts.append("| Routes | " + " | ".join(f"{v:,}" for v in early[first:]) + " |")
+        parts[0] += "\n"
+    return "\n".join(parts)
+
+
+def numerator(coeffs):
+    """Wrap the polynomial so no line has more than three large terms."""
+    terms = []
+    for i, v in enumerate(coeffs):
+        if v:
+            sign = "-" if v < 0 else ("+" if terms else "")
+            terms.append(f"{sign}{abs(v)}x^{{{i}}}")
+    if len(terms) <= 4:
+        return "P(x)=" + "".join(terms)
+    lines = ["".join(terms[i:i+3]) for i in range(0, len(terms), 3)]
+    return (r"\begin{aligned}" + "\nP(x)&=" + ("\\\\\n&\\quad ").join(lines)
+            + "\n" + r"\end{aligned}")
+
+
 def page(route, summary, prefix, coeffs):
     name, _, _, a, _, _, b, _, _, c, _, _, _, bound = summary.split()
-    a,b,c,bound=map(int,(a,b,c,bound))
+    a, b, c, bound = map(int, (a, b, c, bound))
     left = int(name[1:]) < 187800
-    piece = "left-handed knight" if left else "king-knight"
-    rule = ("Take a stride of two squares in any compass direction along a row or column, then one square to the left of that stride. The four allowed jumps are rotations of the same move."
-            if left else "Each move can be a king’s one-square step in any direction or a knight’s L-shaped jump. There are sixteen choices on an open board.")
-    assert len(set(route)) == len(route)
-    for (u,v),(x,y) in zip(route,route[1:]):
-        i,j = x-u,y-v
-        assert (i,j) in [(1,2),(-2,1),(-1,-2),(2,-1)] if left else i*i+j*j in [1,2,5]
-    w,h=map(max,zip(*route))
-    assert tuple(map(min,zip(*route))) == (0,0)
-    n=max(w,h)+3
-    dx,dy=n-w,n-h
-    early=ast.literal_eval(prefix[prefix.index("["):])
-    num=ast.literal_eval(coeffs[coeffs.index("["):])
-    assert len(num)==bound+3 and num[-1] < 0
-    assert len(route)==bound//2+1
-    total = early[n] if n<bound else a*n*n-b*n+c
-    near=a*(bound-1)**2-b*(bound-1)+c
-    assert near < early[-1]
-    illustrate(name,route,n,w,h)
-    factor=0
-    for value in num:
-        factor=gcd(factor,value)
-    pos=next(i for i,v in enumerate(num) if v)
-    reduced=", ".join(str(v//factor) for v in num[pos:])
-    seq=", ".join(str(v) for v in early[1:])
-    page_text = f"""# {name} · {len(route)} visits by a {piece}
+    if left:
+        piece = "left-handed knight"
+        moves = [(1, 2), (-2, 1), (-1, -2), (2, -1)]
+        rule = ("For each jump, face up, down, left or right. "
+                "Leap two squares forward and one to your left.")
+    else:
+        piece = "king-knight"
+        moves = [(x, y) for x, y in product(range(-2, 3), repeat=2) if x*x+y*y in (1, 2, 5)]
+        rule = ("At each move, choose either a king’s one-square step in any direction "
+                "or a knight’s jump of two squares along one axis and one along the other.")
+    steps = len(route)-1
+    assert len(set(route)) == len(route) and bound == 2*steps
+    for (u, v), (x, y) in zip(route, route[1:]):
+        assert (x-u, y-v) in moves
+    w, h = map(max, zip(*route))
+    assert tuple(map(min, zip(*route))) == (0, 0)
+    n = max(w, h)+3
+    dx, dy = n-w, n-h
+    early = ast.literal_eval(prefix[prefix.index("["):])
+    num = ast.literal_eval(coeffs[coeffs.index("["):])
+    assert len(num) == bound+3 and num[-1] < 0
+    groups = box_counts(moves, steps)
+    assert a == sum(groups.values())
+    assert b == sum((u+v-2)*count for (u, v), count in groups.items())
+    assert c == sum((u-1)*(v-1)*count for (u, v), count in groups.items())
+    values = [sum(fit(size, side)*count for size, count in groups.items())
+              for side in range(bound+3)]
+    assert early == values[:bound]
+    terms = [0, 0, 0] + values
+    assert num == [z-3*y+3*x-w0 for w0, x, y, z in zip(terms, terms[1:], terms[2:], terms[3:])]
+    total = values[n]
+    near = a*(bound-1)**2 - b*(bound-1) + c
+    assert near - early[-1] == num[-1]
+    illustrate(name, route, n, w, h)
+    same = groups[tuple(sorted((w+1, h+1)))]
+    rotated = " or its rotation" if w != h else ""
+    article = "an" if n == 8 else "a"
+    product_text = f"(n-{w})(n-{h})" if w != h else f"(n-{w})^2"
+    if name == "A187173":
+        assert groups == {(3, 4): 8, (3, 5): 4} and n == 6 and total == 128
+        example = ("The first jump has four choices. To avoid returning to the start, "
+                   "either repeat the jump or turn in one of two ways. The 8 turning sequences each have 12 starts. "
+                   "The 4 straight sequences each have 8 starts. That makes "
+                   "**8 × 12 + 4 × 8 = 128 routes**.")
+    else:
+        example = (f"There are {same:,} move sequences with this box size{rotated}. "
+                   f"Together they give {same:,} × {dx*dy} = {same*dx*dy:,} routes. "
+                   f"Including all box sizes gives **{total:,} routes**.")
+    page_text = f"""# {name} · {steps} moves by a {piece}
 
-How many routes visit **{len(route)} different squares** on an $n$ by $n$ board? The starting square counts as the first visit, so the piece moves **{len(route)-1} times**. The order matters.
+How many ways can a {piece} visit **{len(route)} different squares** on {article} {n} × {n} board? The starting square is visit 1. Count each distinct order of visits separately.
 
-{rule} You may pass over a square, but you cannot land on it twice.
+{rule}
 
-![A numbered route on a {n} by {n} board, the same route shifted, and all {dx*dy} possible starting positions.](figures/{name}.svg)
+![The numbered route on a board of side {n}, the same moves from another start, and all {dx*dy} possible starts for this sequence.](figures/{name}.svg)
 
-## Count one route first
+## Slide the box
 
-Follow the numbers from the orange starting square. The dashed box needs {w+1} columns and {h+1} rows. On this {n} by {n} board the box can start in {dx} columns and {dy} rows. That gives **{dx*dy} placements** of this particular route. Including every allowed route gives **{total:,}**.
+The dashed box covers {w+1} columns and {h+1} rows. Its left edge has {dx} possible positions and its top edge has {dy}. That gives **{dx} × {dy} = {dx*dy} starts** for the pictured moves.
 
-## The count at every board size
+{example}
 
-There are {a:,} distinct routes when we fix the start and ignore the board edges. Count how many times each fits and add. From $n={bound}$ onward this gives
+{breakdown(groups, n, total)}
+
+## The answer for any board size
+
+On a board of side $n$, the pictured box has ${product_text}$ possible starts whenever it fits. A box too large for the board contributes zero.
+
+In {steps} moves the piece can span at most {bound} gaps between columns or between rows. From side {bound} onward, every factor in these products is nonnegative. Adding the products for all {a:,} move sequences gives the exact number of routes
 
 $$
 a(n)={a}n^2-{b}n+{c}.
 $$
 
-For sides 1 through {bound-1} the counts are {seq}. At $n={bound-1}$ the polynomial gives {near:,} and the actual count is {early[-1]:,}. That explains why the formula starts exactly where it does.
+{small_sides(early)}
 
-## The generating function
+At side {bound-1}, the formula gives {near:,}, which is {early[-1]-near:,} too low. The [general proof](../chess/Tours/README.md) explains why the quadratic starts exactly at side {bound}.
 
-A generating function packs the counts into one expression. Read $a(n)$ as the coefficient of $x^n$. For this entry the function is
+<details>
+<summary>Generating function and recurrence</summary>
+
+The coefficient of $x^n$ stores the count for side $n$. The [common proof](../chess/Tours/README.md) shows that multiplying the series by $(1-x)^3$ leaves only a polynomial.
 
 $$
-\\frac{{{factor}x^{{{pos}}} P(x)}}{{(1-x)^3}}.
+\\sum_{{n\\ge1}}a(n)x^n=\\frac{{P(x)}}{{(1-x)^3}}
 $$
 
-The coefficients of $P$ from the constant term upward are $({reduced})$. The denominator means that from $n={bound+3}$ onward each new count is three times the previous count, minus three times the one before that, plus the one before that.
+$$
+{numerator(num)}
+$$
 
-[OEIS {name}](https://oeis.org/{name}) · [The common proof](../chess/Tours/README.md) · [Lean verification](../chess/lean/Tours/README.md) · [All nine identities](../chess/lean/Tours/Series.lean)
+Starting at $n={bound+3}$, we can recover each new count from the previous three.
+
+$$
+a(n)=3a(n-1)-3a(n-2)+a(n-3).
+$$
+
+</details>
+
+[OEIS {name}](https://oeis.org/{name}) · [Two-page proof](../chess/Tours/Tours.pdf) · [Lean verification](../chess/lean/Tours/README.md) · [All nine identities](../chess/lean/Tours/Series.lean)
 
 Back to [problem index](../README.md)
 """
-    (BASE/(name+".md")).write_text(page_text)
+    (BASE / (name + ".md")).write_text(page_text, encoding="utf-8")
 
 
 if __name__ == "__main__":
-    data=(BASE.parent/"chess"/"lean"/"Tours"/"count-values.txt").read_text().splitlines()
-    assert len(data)==3*len(PATHS)
-    for i,route in enumerate(PATHS):
-        page(route,*data[3*i:3*i+3])
+    data = (BASE.parent / "chess/lean/Tours/count-values.txt").read_text().splitlines()
+    assert len(data) == 3*len(PATHS)
+    for i, route in enumerate(PATHS):
+        page(route, *data[3*i:3*i+3])

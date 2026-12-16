@@ -1,33 +1,43 @@
-# Directions between nonattacking rooks
+# One puzzle, three ways to count
 
-Place one rook in each row and column of an $n\times n$ board. Two pairs give the same direction if their absolute gaps agree after sorting and dividing by their greatest common divisor. For example, $(1,2)$ and $(2,-4)$ both give $(1,2)$.
+Place one rook in each row and column of a square board. Join every pair with a line. How many different directions can you make?
 
-| OEIS entry | What it measures | Result |
+Sort the two gaps and reduce the ratio. A line two squares across and four down gives $(1,2)$, just like one across and two up. Each direction scores once.
+
+![All 24 ways to place four nonattacking rooks. Two boards score one, ten score two, four score three and eight score four.](problems/figures/A321532.svg)
+
+Look at the highlighted row. The best score is **four**. There are **eight** boards with that score. They are all turns or reflections of **one** board.
+
+| OEIS | Illustrated example | General result |
 | --- | --- | --- |
-| [A321531](https://oeis.org/A321531) | Maximum number of directions | An exact recurrence and a finite sum for every $n\ge1$ |
-| [A321532](https://oeis.org/A321532) | Number of placements attaining the maximum | The same two formulas count all ties |
-| [A321534](https://oeis.org/A321534) | Number of optimal placements up to square symmetry | Exactly A321532 divided by eight for every $n\ge4$ |
+| [A321531](https://oeis.org/A321531) | [What is the best score?](problems/A321531.md) | A recurrence gives the maximum at every positive size. |
+| [A321532](https://oeis.org/A321532) | [How many boards tie for first?](problems/A321532.md) | The same recurrence counts all the winners. |
+| [A321534](https://oeis.org/A321534) | [How many up to symmetry?](problems/A321534.md) | Divide the number of winners by eight for every $n\ge4$. |
 
-![All 24 ways to place four nonattacking rooks, grouped by their score.](problems/figures/A321532.svg)
+## Find the score and the winners together
 
-## Counting scores and ties
+Four rooks make six pairs. On each winning board four pairs supply new directions and two repeat old ones. **The fewest repeats win.**
 
-Start with the [two-page proof](any-order/AnyOrder.pdf) or the [REVTeX source](any-order/AnyOrder.tex). A pair is a repeat if an earlier pair has already supplied its direction. Adding a rook can never undo a repeat. Try increasing allowances for repeats until at least one board qualifies. Every board qualifying at that first allowance is optimal.
+Fill one column at a time. Try all rows, allowing no repeats at first. Adding a rook can never undo a repeat, so stop an attempt as soon as it exceeds the allowance. Raise the allowance one at a time. The first positive count gives the number of winners.
 
-A separate signed sum gives a polynomial whose coefficient of $z^s$ counts all boards scoring $s$. At order four,
+The [two-page proof](any-order/AnyOrder.pdf) gives the recurrence and a second method that counts all scores in a single polynomial. For the picture above, read each row as a term. The exponent gives the score and the coefficient gives the number of boards.
 
 $$
 H_4(z)=2z+10z^2+4z^3+8z^4.
 $$
 
-The highest power gives four directions and its coefficient gives eight optimal placements. The [Lean proof](any-order/AnyOrder.lean) verifies the recurrence and the exact score counts at every order. The polynomial identity has a separate written proof. Both formulas are expensive to evaluate. See [implementations and checks](any-order/README.md).
+[Lean](any-order/AnyOrder.lean) verifies the recurrence and the counts at every score. The polynomial formula has a separate written proof. Both methods can be expensive to evaluate. See the [programs and checks](any-order/README.md) and [REVTeX source](any-order/AnyOrder.tex).
 
-## Why divide by eight?
+## Why eight?
 
-For $n\ge4$, every optimal placement has eight distinct images under rotations and reflections. The [three-page proof](docs/EightImages.pdf) explains how swapping two rooks rules out a symmetric optimum. The [detailed proof](PROOF.md) follows the estimates in the [Lean formalization](A321534.lean). The formalization uses compiler evaluation for finite cases.
+A square has eight symmetries, but some placements look the same after a turn. The surprise is that a winning placement never does once the board is at least four squares wide.
 
-## Computed values
+[See the eight views and try a swap](problems/A321534.md), then read the [three-page proof](docs/EightImages.pdf). The [detailed argument](PROOF.md) follows the estimates used in [Lean](A321534.lean), including the finite checks that rely on the Lean compiler.
 
-The [table through order 19](order19/counts4-19.csv) includes all three counts starting at order 4. At order 19 there are **80 directions, 24 optimal placements and 3 symmetry classes**. Two [exhaustive searches](order19/README.md) establish completeness. [Lean](order19/Witnesses19.lean) checks the 24 witnesses. The [research notes](research/README.md) give bounds on growth. Convergence of the maximum divided by $n^2$ remains unresolved here.
+## How far have the counts been computed?
+
+At side 19 the three answers are **80 directions, 24 winning boards and 3 symmetry classes**. [Two exhaustive searches](order19/README.md) establish that the list is complete. [Lean checks the 24 examples](order19/Witnesses19.lean). The [table](order19/counts4-19.csv) gives all three counts for sides 4 through 19.
+
+Does the maximum divided by $n^2$ approach a limit? The [research notes](research/README.md) give bounds. Convergence remains open here.
 
 [Illustrated problem index](README.md) · [Verification](VERIFICATION.md)

@@ -4,7 +4,9 @@
 
 [Why only two boards work](../../problems/A387098.md) · [All problems](../../README.md)
 
-Read [BalancedKings.pdf](BalancedKings.pdf) for the existence criterion and the growth of the count. [Kings.pdf](Kings.pdf) gives a short illustrated proof of uniqueness up to a reflection at the threshold. Both papers have self-contained REVTeX sources. Run pdfLaTeX twice on the corresponding .tex file with REVTeX 4.2 and TikZ installed.
+Each row and each column must hold $k$ kings. No two may touch, even diagonally. At $n=4k$ a board splits into just enough two-by-two blocks to hold one king apiece. That rigid packing leads to the two mirror images shown above for $k=2$.
+
+Start with [the one-page proof](Kings.pdf) for the two patterns. [BalancedKings.pdf](BalancedKings.pdf) constructs solutions on every larger board and studies how quickly the count grows. The related [row-only problem](../RowKings/README.md) allows 1,550 placements on the same eight-by-eight board.
 
 ## Which claims have been checked?
 
@@ -32,6 +34,8 @@ python3 -B check_constructions.py 10 2
 The first command suffices for the formal results. The second also compares axiom lists, checks examples in Lean and Python, tests the constructions and verifies finite arithmetic. Set LEAN to the Lean executable if needed. The third prints a legal board with two kings per row and column. Coordinates start at zero.
 
 [check_growth.py](check_growth.py) takes tabulated counts for $k\ge2$ as numerical inputs. Its finite arithmetic checks do not establish the limiting arguments.
+
+Rebuild either paper by running pdfLaTeX twice on its matching .tex source with REVTeX 4.2 and TikZ installed.
 
 ## Attribution
 

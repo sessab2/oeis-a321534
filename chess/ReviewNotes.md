@@ -2,6 +2,11 @@
 
 These are review notes. Check the current entries, supporting arguments and code before proposing any change. The proofs and programs were developed with OpenAI ChatGPT (Codex). Several underlying questions or formulas have prior work. No priority is claimed.
 
+## Two questions from the OEIS
+
+- [A003192](https://oeis.org/A003192) asks for the maximum number of uncrossed knight moves. The [10 × 10 proof](Uncrossed/README.md) combines a checked 61-move route with exhaustive search. The [general bounds](lean/Uncrossed/Dense.md) show that the number of missed squares grows linearly. We have no exact formula for every size.
+- [A309746](https://oeis.org/A309746) asks whether every hexagon of side at least 12 admits a full set of nonattacking queens. We have [full placements](HexQueens/README.md) for sides 12 through 60 and [infinitely many more sizes](HexQueens/Growth.md). We can [leave at most six rows empty](lean/HexQueens/NearFull.md) for every side from 12. The full conjecture remains open here.
+
 ## Rook moves
 
 [A278211](https://oeis.org/A278211) gives the maximum number of moves for any number of friendly rooks. Chai Wah Wu's construction attains $4(n-2)^2+8$. [The paper](Moves/RookMoves.pdf) proves this is the maximum at every $n\ge7$.

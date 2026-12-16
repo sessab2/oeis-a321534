@@ -1,0 +1,55 @@
+% Compile twice with pdfLaTeX and REVTeX 4.2.
+\documentclass[aps,pre,onecolumn,11pt,tightenlines,amsmath,amssymb,nofootinbib]{revtex4-2}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,booktabs,xcolor}
+\definecolor{accent}{HTML}{006558}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent]{hyperref}
+\hypersetup{pdftitle={Six queens short at worst}}
+\newcommand{\term}[1]{\par\medskip\noindent\textbf{#1}\enspace}
+\raggedbottom
+\begin{document}
+\title{Six queens short at worst}
+\date{16 December 2026}
+\maketitle
+
+On a hexagon of side $n$, how many of the $2n-1$ horizontal rows can each hold a queen without two queens attacking? Write $M(n)$ for the maximum in Gli\'nski's chess. The conjecture in \href{https://oeis.org/A309746}{OEIS A309746} asks whether every row can be filled for $n\ge12$. We prove the weaker statement
+\[
+\boxed{2n-7 \ \le\ M(n)\ \le\ 2n-1\quad(n\ge12).}
+\]
+In particular $M(n)/(2n-1)\to1$. The upper bound counts rows. The lower bound uses twelve parallel strings of queens. Every time we add 60 cells to the side, each string gains ten queens, so the deficit stays constant.
+
+\term{Coordinates.} Use integers $(x,y)$ with $|x|,|y|,|x+y|\le n-1$. Two queens share an attack line if they agree in any of the six labels below. Each step $(1,2)$ along a string increases every label.
+\[
+\begin{array}{r|@{\quad}c@{\quad}c@{\quad}c@{\quad}c@{\quad}c@{\quad}c}
+\text{label }L & x & y & x+y & y-x & x+2y & 2x+y\\
+\text{increase }d=L(1,2) & 1 & 2 & 3 & 1 & 5 & 4
+\end{array}
+\]
+
+\term{An example.} On side $61+60t$, each triple $(P,V,b)$ gives a string of $b+10t$ queens. Start at $P+tV$ and take steps $(1,2)$. The first string starts at $(-59,-1)$ when $t=0$ and $(-119,-1)$ when $t=1$. The twelve strings contain $117+120t$ queens, four short of the row bound.
+\begin{center}
+\setlength{\tabcolsep}{10pt}
+\begin{tabular}{@{}rrr@{\qquad\qquad}rrr@{}}
+\toprule
+$P$ & $V$ & $b$ & $P$ & $V$ & $b$\\
+\midrule
+$(-59,-1)$ & $(-60,0)$ & 10 & $(3,-59)$ & $(0,-60)$ & 8\\
+$(-49,22)$ & $(-50,20)$ & 9 & $(12,19)$ & $(10,20)$ & 10\\
+$(-40,44)$ & $(-40,40)$ & 9 & $(22,-22)$ & $(20,-20)$ & 10\\
+$(-30,-2)$ & $(-30,0)$ & 12 & $(32,-60)$ & $(30,-60)$ & 8\\
+$(-17,-41)$ & $(-20,-40)$ & 10 & $(40,-44)$ & $(40,-40)$ & 11\\
+$(-7,39)$ & $(-10,40)$ & 10 & $(51,-21)$ & $(50,-20)$ & 10\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\term{Checking all sizes.} Write $n=s+60t$ with $61\le s\le120$ and $t\ge0$. For each label $L$, the values on one string form an arithmetic progression with step $d$ and endpoints
+\[
+F(t)=L(P)+tL(V),\qquad G(t)=F(t)+d(b+10t-1).
+\]
+For the first three labels we check $1-s\le F(0)\le G(0)\le s-1$ and that both slopes lie in $[-60,60]$. Thus all queens stay on the board. For each pair of strings and each label we check one of two conditions. Either one interval ends before the other begins at $t=0$ and its end grows no faster than the other's start, or the two starts differ modulo $d$ and both start slopes are multiples of $d$. Either test ensures disjoint progressions forever.
+
+\term{Finite certificates.} The file \texttt{NearFull.lean} contains all 60 tables. Each passes these tests and has $\sum b\ge 2s-7$, giving at least $2s-7+120t=2n-7$ queens. Lists in \texttt{Placements.lean} attain the upper bound for $12\le n\le60$. \hfill$\square$
+
+\medskip\noindent{\small Lean 4.24.0 checks the proof in \texttt{Strips.lean} and the tables by kernel reduction. \texttt{check\_strips.py} provides a second check. AI-assisted proof for independent review.}
+\end{document}

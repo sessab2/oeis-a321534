@@ -1,24 +1,31 @@
 # How close can queens come to the maximum?
 
-For a board of side $n\ge 6$, [OEIS A275815](https://oeis.org/A275815) has a [unique winning placement](A275815.md). Fill the border with queens of one color and leave the interior empty. That gives $Q_n=8(n-2)^2$ moves. What is the largest score strictly below it?
+For side $n\ge6$, the [winning board](A275815.md) in [OEIS A275815](https://oeis.org/A275815) has queens of one color all around the border and none inside. It offers $Q_n=8(n-2)^2$ moves. What is the largest score strictly below that?
 
 ![Two ten-by-ten boards scoring 507 moves. Removing a corner loses one arrival at eight destinations. Moving that queen inward loses eight arrivals at one destination. Both gain three arrivals at the corner.](figures/queen-runner-up.svg)
 
-## A tie at ten
+## Two ways to lose five moves
 
-The full border on a ten-by-ten board scores 512. Remove the upper-left queen. Eight interior squares along the diagonal each lose one possible arrival. Three queens can now reach the vacant corner. The result is **507**.
+Start with the full border on a ten-by-ten board. It scores $8\times64=512$.
 
-Instead, move that queen one step diagonally inward. It now supplies the missing direction to every empty square farther down the diagonal. Its own square, though, can no longer receive any of its eight moves. With the same three arrivals at the corner, the total is again **507**.
+- **Remove a corner queen.** Eight interior squares on its diagonal each lose one move. Three queens can reach the new vacancy, giving $512-8+3=507$.
+- **Move that queen one step diagonally inward.** It can still reach every empty square farther down the diagonal. But its new square loses all eight incoming moves. The corner again gains three, so the score is also 507.
 
-## The second-highest score
+## Which change is better?
 
-Removing a corner costs $n-5$ moves. Moving it one step inward always costs five. The better of the two choices gives the exact answer for every $n\ge 6$.
+Removing a corner costs $n-5$ moves. Moving it inward costs five at every size. So removal wins on sides 6 through 9, the choices tie at 10, and moving inward wins from 11 onward.
+
+No combination of changes does better. For every $n\ge6$ the second-highest score is
 
 $$
-Q_n-\min(n-5,5)
+Q_n-\min(n-5,5).
 $$
 
-The hard part is ruling out a better combination of changes. The proof bounds how many moves vacant edge squares can gain from queens in the interior. For sizes seven through eleven, Lean checks 255 sets of inequalities, one for each possible location of a chosen interior queen. Each check covers every way of filling the remaining squares. A general argument handles every size from twelve onward. At six, uniqueness of the maximum already forces a gap of at least one.
+## Ruling out a closer finish
+
+With no queens inside, every hole in the border costs at least $n-5$ moves. With queens inside, the proof bounds how many moves they can restore.
+
+At side six the maximum is unique, so the next score must be at least one move lower. For sides seven through eleven, Lean checks 255 sets of inequalities, one for each possible location of a chosen interior queen. Each check covers every way of filling the remaining squares. A general argument handles all larger boards.
 
 ## Read or verify
 

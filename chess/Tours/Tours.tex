@@ -90,12 +90,12 @@ For $n\ge 2k+3$, all four terms belong to the same quadratic, so the difference 
 \]
 Consequently the numerator has degree exactly $2k+2$ for every $k\ge2$. In fact $P_k(1)=2A>0$, since multiplying the series of $An^2-Bn+C$ by $(1-x)^3$ gives $Ax(1+x)-Bx(1-x)+C(1-x)^2$, and the finite corrections vanish at $x=1$.
 
-\term{Example.} For \seq{187173}, each of the four initial moves leaves three choices. Going straight gives spans $2,4$ in either order. Turning gives spans $3,3$. Thus
+\term{Example.} For \seq{187173}, a second jump back to the start is forbidden. Each of four first jumps leaves one straight continuation and two turns. The straight paths have spans $2,4$ and the turns have spans $2,3$, up to exchanging the axes. Hence
 \[
- F_2(n)=4\pos{n-2}\pos{n-4}+8\pos{n-3}^2,\qquad
+ F_2(n)=4\pos{n-2}\pos{n-4}+8\pos{n-2}\pos{n-3},\qquad
  \sum_{n\ge0}F_2(n)x^n=\frac{16x^4+12x^5-4x^6}{(1-x)^3}.
 \]
-The table gives every coefficient of $P_k(x)$ from degree $s$ to degree $2k+2$, in ascending order. Coefficients of lower degree vanish.
+On a six-by-six board this gives $4\cdot4\cdot2+8\cdot4\cdot3=128$ paths. The table lists the coefficients of $P_k$ starting at the first nonzero term.
 \begin{center}
 \normalsize
 \setlength{\tabcolsep}{9pt}

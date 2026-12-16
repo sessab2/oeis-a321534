@@ -63,10 +63,10 @@ Run the commands below from the repository root. The scripts use Python 3.9 or n
 
 | Command | Coverage |
 | --- | --- |
-| `python3 verify.py` | Rebuild the [chess proofs](chess/README.md) including the small SAT cases with bundled CaDiCaL. Reconstruct the single file, compare it to the checked-in source, check the symmetry theorem, the order-19 witnesses and the all-orders recurrence, audit the axioms, repeat the finite computations for both expositions and check the representatives and CSV through order 19. |
-| `python3 verify.py --modules` | Also compile all 25 Lean modules separately in a fresh temporary directory. |
-| `python3 verify.py --modules --smoke` | Also check the near-diagonal inequalities from 32 through 262144 and reproduce all representatives for orders 4 through 12 using C++17. |
-| `python3 verify.py --modules --exhaustive` | Run all Lean checks, the independent checks and the full exhaustive search through order 18. Allow extra time for the last order. |
+| `python3 verify.py` | Check the diagrams and links. Rebuild the [chess proofs](chess/README.md) including the small SAT cases with bundled CaDiCaL. Reconstruct the single file, compare it to the checked-in source, check the symmetry theorem, the order-19 witnesses and the all-orders recurrence, audit the axioms, repeat the finite computations for both expositions and check the representatives and CSV through order 19. |
+| `python3 verify.py --modules` | Also compile the 25 rook symmetry modules separately in a fresh temporary directory. |
+| `python3 verify.py --modules --smoke` | Also run the [10 × 10 knight search](chess/Uncrossed/README.md) in three modes, check the near-diagonal inequalities from 32 through 262144 and reproduce all representatives for orders 4 through 12 using C++17. |
+| `python3 verify.py --modules --exhaustive` | Run all Lean checks, the independent checks, the full [classification of 10 × 10 knight paths](chess/Uncrossed/README.md) and the rook search through order 18. Allow extra time for the last order. |
 | `python3 order19/check19.py --full` | Compile both order-19 searches and compare their complete results at thresholds 81 and 80. |
 | `python3 any-order/verify.py --lean --long` | Compare the solvers through order 14, the interpolation calculation through order 7 and the signed sum through order 5. Check the Lean proof and examples. |
 | `python3 research/check.py --large` | Reproduce the arithmetic for the separate research notes and score constructed boards through order 4000. |

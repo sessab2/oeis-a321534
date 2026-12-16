@@ -61,6 +61,13 @@ def check_enumeration(full):
     require(shutil.which(cxx), "install GCC or Clang, or set CXX to its executable")
     with tempfile.TemporaryDirectory(prefix="rook-enum-") as tmp:
         binary = str(Path(tmp) / "rooks")
+        ten = str(Path(tmp) / "ten")
+        run(cxx, "-std=c++17", "-O3", "chess/Uncrossed/ten.cpp", "-o", ten)
+        require(run(ten) + run(ten, "--late") + run(ten, "--control")
+                == (ROOT / "chess/Uncrossed/ten.txt").read_text(), "knight search mismatch")
+        if full:
+            require(run(ten, "--classify") == (ROOT / "chess/Uncrossed/classify.txt").read_text(),
+                    "knight classification mismatch")
         run(cxx, "-std=c++17", "-O3", "enumeration/enumerate_rooks.cpp", "-o", binary)
         near = str(Path(tmp) / "near")
         run(cxx, "-std=c++17", "-O3", "chess/Diagonals/near.cpp", "-o", near)

@@ -4,6 +4,8 @@ Václav Kotešovec's [A309746](https://oeis.org/A309746) counts placements of $2
 
 | Lean theorem in namespace `HexQueens` | Conclusion |
 |---|---|
+| [`Strips.near_full`](NearFull.md) | At least $2n-7$ mutually safe queens fit on every side $n\ge12$. |
+| [`independent_growth`](Independent.lean) | $A(7n-3)\ge 2^{2n-1} A(n)$. Choose a pattern or its mirror independently for every parent queen. |
 | `doubling` | $A(7n-3)\ge2A(n)$ for $n\ge1$. |
 | `infinitely_many` | For every $M$, some $n>M$ has $A(n)>0$. |
 | `exponential` | $A((7^k+1)/2)\ge 2^{(7^{k+1}-7-6k)/36}$ for $k\ge0$. |
@@ -16,7 +18,7 @@ Václav Kotešovec's [A309746](https://oeis.org/A309746) counts placements of $2
 
 ## Finite interval
 
-[HexWitness.lean](HexWitness.lean) proves that a checked coordinate list gives a legal board. [Placements.lean](Placements.lean) proves `HexQueens.positive_interval` for every $12\le n\le60$ by kernel reduction. The [data and independent checker](../../HexQueens/README.md) reproduce each case. To include both modules as well as the infinite-family and symmetry results, run `python3 -B chess/verify.py HexQueens` at the repository root.
+[HexWitness.lean](HexWitness.lean) proves that a checked coordinate list gives a legal board. [Placements.lean](Placements.lean) proves `HexQueens.positive_interval` for every $12\le n\le60$ by kernel reduction. The [data and independent checker](../../HexQueens/README.md) reproduce each case. To include all modules and the general six-row bound, run `python3 -B chess/verify.py HexQueens` at the repository root.
 
 ## Model
 
@@ -28,7 +30,7 @@ The seven local offsets have different residues along each of the six lines. Rep
 
 [HexSymmetry.lean](HexSymmetry.lean) proves the symmetry restrictions by counting signed coordinate values. In particular each noncentral opposite pair on a half-turn invariant placement contributes either zero or four odd coordinates. The file then partitions all legal boards by equality of their orbits, with `same_class_iff` proving the equivalence with membership in the twelve images.
 
-## Verification
+## Original construction and symmetry checks
 
 From this directory with Lean 4.24.0, the bundled standard library and Python 3.9 or newer, run
 
