@@ -1,5 +1,7 @@
 # Chessboard proofs and conjectures
 
+For worked examples, see the [illustrated problem index](../README.md). The [rook directions overview](../RookDirections.md) covers A321531, A321532 and A321534.
+
 Start with [ChessProofs.pdf](ChessProofs.pdf). Its opening page links to twelve short papers. The original PDFs and REVTeX sources are included in the topic folders. For each problem the Lean guide describes the board model, names the theorems and gives the commands to check them.
 
 | Papers and computations | What Lean verifies | Guide |

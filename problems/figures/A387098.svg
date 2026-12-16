@@ -1,0 +1,331 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="500" viewBox="0 0 880 500" role="img" aria-labelledby="title desc">
+<title id="title">The two balanced boards of side eight</title>
+<desc id="desc">Both boards have two kings in every row and column. The highlighted rows on the left use columns 2, 4, 6 and 8.</desc>
+<rect width="880" height="500" rx="18" fill="#f7faf9"/>
+<text x="232" y="40" text-anchor="middle" fill="#183c4a" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700">One pattern</text>
+<rect x="72" y="106" width="320" height="320" fill="white" stroke="none" stroke-width="0"/>
+<text x="92.0" y="94" text-anchor="middle" fill="#183c4a" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400">1</text>
+<text x="52" y="132.0" text-anchor="middle" fill="#183c4a" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400">1</text>
+<rect x="152" y="106" width="40" height="40" fill="#e6f0ee" stroke="none" stroke-width="0"/>
+<rect x="192" y="106" width="40" height="40" fill="#e6f0ee" stroke="none" stroke-width="0"/>
+<rect x="312" y="106" width="40" height="40" fill="#e6f0ee" stroke="none" stroke-width="0"/>
+<rect x="352" y="106" width="40" height="40" fill="#e6f0ee" stroke="none" stroke-width="0"/>
+<text x="132.0" y="94" text-anchor="middle" fill="#183c4a" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400">2</text>
+<text x="52" y="172.0" text-anchor="middle" fill="#183c4a" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400">2</text>
+<rect x="152" y="146" width="40" height="40" fill="#e6f0ee" stroke="none" stroke-width="0"/>
+<rect x="192" y="146" width="40" height="40" fill="#e6f0ee" stroke="none" stroke-width="0"/>
+<rect x="312" y="146" width="40" height="40" fill="#e6f0ee" stroke="none" stroke-width="0"/>
+<rect x="352" y="146" width="40" height="40" fill="#e6f0ee" stroke="none" stroke-width="0"/>
+<text x="172.0" y="94" text-anchor="middle" fill="#183c4a" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400">3</text>
+<text x="52" y="212.0" text-anchor="middle" fill="#183c4a" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400">3</text>
+<rect x="72" y="186" width="40" height="40" fill="#e6f0ee" stroke="none" stroke-width="0"/>
+<rect x="112" y="186" width="40" height="40" fill="#e6f0ee" stroke="none" stroke-width="0"/>
+<rect x="232" y="186" width="40" height="40" fill="#e6f0ee" stroke="none" stroke-width="0"/>
+<rect x="272" y="186" width="40" height="40" fill="#e6f0ee" stroke="none" stroke-width="0"/>
+<text x="212.0" y="94" text-anchor="middle" fill="#183c4a" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400">4</text>
+<text x="52" y="252.0" text-anchor="middle" fill="#183c4a" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400">4</text>
+<rect x="72" y="226" width="40" height="40" fill="#e6f0ee" stroke="none" stroke-width="0"/>
+<rect x="112" y="226" width="40" height="40" fill="#e6f0ee" stroke="none" stroke-width="0"/>
+<rect x="232" y="226" width="40" height="40" fill="#e6f0ee" stroke="none" stroke-width="0"/>
+<rect x="272" y="226" width="40" height="40" fill="#e6f0ee" stroke="none" stroke-width="0"/>
+<text x="252.0" y="94" text-anchor="middle" fill="#183c4a" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400">5</text>
+<text x="52" y="292.0" text-anchor="middle" fill="#183c4a" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400">5</text>
+<rect x="152" y="266" width="40" height="40" fill="#e6f0ee" stroke="none" stroke-width="0"/>
+<rect x="192" y="266" width="40" height="40" fill="#e6f0ee" stroke="none" stroke-width="0"/>
+<rect x="312" y="266" width="40" height="40" fill="#e6f0ee" stroke="none" stroke-width="0"/>
+<rect x="352" y="266" width="40" height="40" fill="#e6f0ee" stroke="none" stroke-width="0"/>
+<text x="292.0" y="94" text-anchor="middle" fill="#183c4a" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400">6</text>
+<text x="52" y="332.0" text-anchor="middle" fill="#183c4a" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400">6</text>
+<rect x="152" y="306" width="40" height="40" fill="#e6f0ee" stroke="none" stroke-width="0"/>
+<rect x="192" y="306" width="40" height="40" fill="#e6f0ee" stroke="none" stroke-width="0"/>
+<rect x="312" y="306" width="40" height="40" fill="#e6f0ee" stroke="none" stroke-width="0"/>
+<rect x="352" y="306" width="40" height="40" fill="#e6f0ee" stroke="none" stroke-width="0"/>
+<text x="332.0" y="94" text-anchor="middle" fill="#183c4a" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400">7</text>
+<text x="52" y="372.0" text-anchor="middle" fill="#183c4a" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400">7</text>
+<rect x="72" y="346" width="40" height="40" fill="#e6f0ee" stroke="none" stroke-width="0"/>
+<rect x="112" y="346" width="40" height="40" fill="#e6f0ee" stroke="none" stroke-width="0"/>
+<rect x="232" y="346" width="40" height="40" fill="#e6f0ee" stroke="none" stroke-width="0"/>
+<rect x="272" y="346" width="40" height="40" fill="#e6f0ee" stroke="none" stroke-width="0"/>
+<text x="372.0" y="94" text-anchor="middle" fill="#183c4a" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400">8</text>
+<text x="52" y="412.0" text-anchor="middle" fill="#183c4a" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400">8</text>
+<rect x="72" y="386" width="40" height="40" fill="#e6f0ee" stroke="none" stroke-width="0"/>
+<rect x="112" y="386" width="40" height="40" fill="#e6f0ee" stroke="none" stroke-width="0"/>
+<rect x="232" y="386" width="40" height="40" fill="#e6f0ee" stroke="none" stroke-width="0"/>
+<rect x="272" y="386" width="40" height="40" fill="#e6f0ee" stroke="none" stroke-width="0"/>
+<rect x="72" y="266" width="320" height="80" fill="#fff0df" stroke="none" stroke-width="0"/>
+<path d="M112 106L112 426" fill="none" stroke="#b2c6c7" stroke-width="1"/>
+<path d="M72 146L392 146" fill="none" stroke="#b2c6c7" stroke-width="1"/>
+<path d="M152 106L152 426" fill="none" stroke="#183c4a" stroke-width="1.7"/>
+<path d="M72 186L392 186" fill="none" stroke="#183c4a" stroke-width="1.7"/>
+<path d="M192 106L192 426" fill="none" stroke="#b2c6c7" stroke-width="1"/>
+<path d="M72 226L392 226" fill="none" stroke="#b2c6c7" stroke-width="1"/>
+<path d="M232 106L232 426" fill="none" stroke="#183c4a" stroke-width="1.7"/>
+<path d="M72 266L392 266" fill="none" stroke="#183c4a" stroke-width="1.7"/>
+<path d="M272 106L272 426" fill="none" stroke="#b2c6c7" stroke-width="1"/>
+<path d="M72 306L392 306" fill="none" stroke="#b2c6c7" stroke-width="1"/>
+<path d="M312 106L312 426" fill="none" stroke="#183c4a" stroke-width="1.7"/>
+<path d="M72 346L392 346" fill="none" stroke="#183c4a" stroke-width="1.7"/>
+<path d="M352 106L352 426" fill="none" stroke="#b2c6c7" stroke-width="1"/>
+<path d="M72 386L392 386" fill="none" stroke="#b2c6c7" stroke-width="1"/>
+<rect x="72" y="106" width="320" height="320" fill="none" stroke="#183c4a" stroke-width="2"/>
+<rect x="72" y="266" width="320" height="80" fill="none" stroke="#C45B24" stroke-width="3"/>
+<g transform="translate(252.0 126.0)" fill="#006558">
+  <path d="M-1.5 -15H1.5V-12H5V-9H1.5V-5H-1.5V-9H-5V-12H-1.5Z"/>
+  <path d="M0 -3C-7 -11 -16 -6 -11 1L-7 7H7L11 1C16 -6 7 -11 0 -3Z"/>
+  <path d="M-7 8.5H7L11 12V14H-11V12Z"/>
+  <path d="M-2 -6H2V-2H-2Z"/>
+</g>
+<g transform="translate(332.0 126.0)" fill="#006558">
+  <path d="M-1.5 -15H1.5V-12H5V-9H1.5V-5H-1.5V-9H-5V-12H-1.5Z"/>
+  <path d="M0 -3C-7 -11 -16 -6 -11 1L-7 7H7L11 1C16 -6 7 -11 0 -3Z"/>
+  <path d="M-7 8.5H7L11 12V14H-11V12Z"/>
+  <path d="M-2 -6H2V-2H-2Z"/>
+</g>
+<g transform="translate(92.0 166.0)" fill="#006558">
+  <path d="M-1.5 -15H1.5V-12H5V-9H1.5V-5H-1.5V-9H-5V-12H-1.5Z"/>
+  <path d="M0 -3C-7 -11 -16 -6 -11 1L-7 7H7L11 1C16 -6 7 -11 0 -3Z"/>
+  <path d="M-7 8.5H7L11 12V14H-11V12Z"/>
+  <path d="M-2 -6H2V-2H-2Z"/>
+</g>
+<g transform="translate(172.0 166.0)" fill="#006558">
+  <path d="M-1.5 -15H1.5V-12H5V-9H1.5V-5H-1.5V-9H-5V-12H-1.5Z"/>
+  <path d="M0 -3C-7 -11 -16 -6 -11 1L-7 7H7L11 1C16 -6 7 -11 0 -3Z"/>
+  <path d="M-7 8.5H7L11 12V14H-11V12Z"/>
+  <path d="M-2 -6H2V-2H-2Z"/>
+</g>
+<g transform="translate(252.0 206.0)" fill="#006558">
+  <path d="M-1.5 -15H1.5V-12H5V-9H1.5V-5H-1.5V-9H-5V-12H-1.5Z"/>
+  <path d="M0 -3C-7 -11 -16 -6 -11 1L-7 7H7L11 1C16 -6 7 -11 0 -3Z"/>
+  <path d="M-7 8.5H7L11 12V14H-11V12Z"/>
+  <path d="M-2 -6H2V-2H-2Z"/>
+</g>
+<g transform="translate(332.0 206.0)" fill="#006558">
+  <path d="M-1.5 -15H1.5V-12H5V-9H1.5V-5H-1.5V-9H-5V-12H-1.5Z"/>
+  <path d="M0 -3C-7 -11 -16 -6 -11 1L-7 7H7L11 1C16 -6 7 -11 0 -3Z"/>
+  <path d="M-7 8.5H7L11 12V14H-11V12Z"/>
+  <path d="M-2 -6H2V-2H-2Z"/>
+</g>
+<g transform="translate(92.0 246.0)" fill="#006558">
+  <path d="M-1.5 -15H1.5V-12H5V-9H1.5V-5H-1.5V-9H-5V-12H-1.5Z"/>
+  <path d="M0 -3C-7 -11 -16 -6 -11 1L-7 7H7L11 1C16 -6 7 -11 0 -3Z"/>
+  <path d="M-7 8.5H7L11 12V14H-11V12Z"/>
+  <path d="M-2 -6H2V-2H-2Z"/>
+</g>
+<g transform="translate(172.0 246.0)" fill="#006558">
+  <path d="M-1.5 -15H1.5V-12H5V-9H1.5V-5H-1.5V-9H-5V-12H-1.5Z"/>
+  <path d="M0 -3C-7 -11 -16 -6 -11 1L-7 7H7L11 1C16 -6 7 -11 0 -3Z"/>
+  <path d="M-7 8.5H7L11 12V14H-11V12Z"/>
+  <path d="M-2 -6H2V-2H-2Z"/>
+</g>
+<g transform="translate(292.0 286.0)" fill="#C45B24">
+  <path d="M-1.5 -15H1.5V-12H5V-9H1.5V-5H-1.5V-9H-5V-12H-1.5Z"/>
+  <path d="M0 -3C-7 -11 -16 -6 -11 1L-7 7H7L11 1C16 -6 7 -11 0 -3Z"/>
+  <path d="M-7 8.5H7L11 12V14H-11V12Z"/>
+  <path d="M-2 -6H2V-2H-2Z"/>
+</g>
+<g transform="translate(372.0 286.0)" fill="#C45B24">
+  <path d="M-1.5 -15H1.5V-12H5V-9H1.5V-5H-1.5V-9H-5V-12H-1.5Z"/>
+  <path d="M0 -3C-7 -11 -16 -6 -11 1L-7 7H7L11 1C16 -6 7 -11 0 -3Z"/>
+  <path d="M-7 8.5H7L11 12V14H-11V12Z"/>
+  <path d="M-2 -6H2V-2H-2Z"/>
+</g>
+<g transform="translate(132.0 326.0)" fill="#C45B24">
+  <path d="M-1.5 -15H1.5V-12H5V-9H1.5V-5H-1.5V-9H-5V-12H-1.5Z"/>
+  <path d="M0 -3C-7 -11 -16 -6 -11 1L-7 7H7L11 1C16 -6 7 -11 0 -3Z"/>
+  <path d="M-7 8.5H7L11 12V14H-11V12Z"/>
+  <path d="M-2 -6H2V-2H-2Z"/>
+</g>
+<g transform="translate(212.0 326.0)" fill="#C45B24">
+  <path d="M-1.5 -15H1.5V-12H5V-9H1.5V-5H-1.5V-9H-5V-12H-1.5Z"/>
+  <path d="M0 -3C-7 -11 -16 -6 -11 1L-7 7H7L11 1C16 -6 7 -11 0 -3Z"/>
+  <path d="M-7 8.5H7L11 12V14H-11V12Z"/>
+  <path d="M-2 -6H2V-2H-2Z"/>
+</g>
+<g transform="translate(292.0 366.0)" fill="#006558">
+  <path d="M-1.5 -15H1.5V-12H5V-9H1.5V-5H-1.5V-9H-5V-12H-1.5Z"/>
+  <path d="M0 -3C-7 -11 -16 -6 -11 1L-7 7H7L11 1C16 -6 7 -11 0 -3Z"/>
+  <path d="M-7 8.5H7L11 12V14H-11V12Z"/>
+  <path d="M-2 -6H2V-2H-2Z"/>
+</g>
+<g transform="translate(372.0 366.0)" fill="#006558">
+  <path d="M-1.5 -15H1.5V-12H5V-9H1.5V-5H-1.5V-9H-5V-12H-1.5Z"/>
+  <path d="M0 -3C-7 -11 -16 -6 -11 1L-7 7H7L11 1C16 -6 7 -11 0 -3Z"/>
+  <path d="M-7 8.5H7L11 12V14H-11V12Z"/>
+  <path d="M-2 -6H2V-2H-2Z"/>
+</g>
+<g transform="translate(132.0 406.0)" fill="#006558">
+  <path d="M-1.5 -15H1.5V-12H5V-9H1.5V-5H-1.5V-9H-5V-12H-1.5Z"/>
+  <path d="M0 -3C-7 -11 -16 -6 -11 1L-7 7H7L11 1C16 -6 7 -11 0 -3Z"/>
+  <path d="M-7 8.5H7L11 12V14H-11V12Z"/>
+  <path d="M-2 -6H2V-2H-2Z"/>
+</g>
+<g transform="translate(212.0 406.0)" fill="#006558">
+  <path d="M-1.5 -15H1.5V-12H5V-9H1.5V-5H-1.5V-9H-5V-12H-1.5Z"/>
+  <path d="M0 -3C-7 -11 -16 -6 -11 1L-7 7H7L11 1C16 -6 7 -11 0 -3Z"/>
+  <path d="M-7 8.5H7L11 12V14H-11V12Z"/>
+  <path d="M-2 -6H2V-2H-2Z"/>
+</g>
+<text x="656" y="40" text-anchor="middle" fill="#183c4a" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700">Its reflection</text>
+<rect x="496" y="106" width="320" height="320" fill="white" stroke="none" stroke-width="0"/>
+<text x="516.0" y="94" text-anchor="middle" fill="#183c4a" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400">1</text>
+<text x="476" y="132.0" text-anchor="middle" fill="#183c4a" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400">1</text>
+<rect x="576" y="106" width="40" height="40" fill="#e6f0ee" stroke="none" stroke-width="0"/>
+<rect x="616" y="106" width="40" height="40" fill="#e6f0ee" stroke="none" stroke-width="0"/>
+<rect x="736" y="106" width="40" height="40" fill="#e6f0ee" stroke="none" stroke-width="0"/>
+<rect x="776" y="106" width="40" height="40" fill="#e6f0ee" stroke="none" stroke-width="0"/>
+<text x="556.0" y="94" text-anchor="middle" fill="#183c4a" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400">2</text>
+<text x="476" y="172.0" text-anchor="middle" fill="#183c4a" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400">2</text>
+<rect x="576" y="146" width="40" height="40" fill="#e6f0ee" stroke="none" stroke-width="0"/>
+<rect x="616" y="146" width="40" height="40" fill="#e6f0ee" stroke="none" stroke-width="0"/>
+<rect x="736" y="146" width="40" height="40" fill="#e6f0ee" stroke="none" stroke-width="0"/>
+<rect x="776" y="146" width="40" height="40" fill="#e6f0ee" stroke="none" stroke-width="0"/>
+<text x="596.0" y="94" text-anchor="middle" fill="#183c4a" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400">3</text>
+<text x="476" y="212.0" text-anchor="middle" fill="#183c4a" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400">3</text>
+<rect x="496" y="186" width="40" height="40" fill="#e6f0ee" stroke="none" stroke-width="0"/>
+<rect x="536" y="186" width="40" height="40" fill="#e6f0ee" stroke="none" stroke-width="0"/>
+<rect x="656" y="186" width="40" height="40" fill="#e6f0ee" stroke="none" stroke-width="0"/>
+<rect x="696" y="186" width="40" height="40" fill="#e6f0ee" stroke="none" stroke-width="0"/>
+<text x="636.0" y="94" text-anchor="middle" fill="#183c4a" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400">4</text>
+<text x="476" y="252.0" text-anchor="middle" fill="#183c4a" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400">4</text>
+<rect x="496" y="226" width="40" height="40" fill="#e6f0ee" stroke="none" stroke-width="0"/>
+<rect x="536" y="226" width="40" height="40" fill="#e6f0ee" stroke="none" stroke-width="0"/>
+<rect x="656" y="226" width="40" height="40" fill="#e6f0ee" stroke="none" stroke-width="0"/>
+<rect x="696" y="226" width="40" height="40" fill="#e6f0ee" stroke="none" stroke-width="0"/>
+<text x="676.0" y="94" text-anchor="middle" fill="#183c4a" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400">5</text>
+<text x="476" y="292.0" text-anchor="middle" fill="#183c4a" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400">5</text>
+<rect x="576" y="266" width="40" height="40" fill="#e6f0ee" stroke="none" stroke-width="0"/>
+<rect x="616" y="266" width="40" height="40" fill="#e6f0ee" stroke="none" stroke-width="0"/>
+<rect x="736" y="266" width="40" height="40" fill="#e6f0ee" stroke="none" stroke-width="0"/>
+<rect x="776" y="266" width="40" height="40" fill="#e6f0ee" stroke="none" stroke-width="0"/>
+<text x="716.0" y="94" text-anchor="middle" fill="#183c4a" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400">6</text>
+<text x="476" y="332.0" text-anchor="middle" fill="#183c4a" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400">6</text>
+<rect x="576" y="306" width="40" height="40" fill="#e6f0ee" stroke="none" stroke-width="0"/>
+<rect x="616" y="306" width="40" height="40" fill="#e6f0ee" stroke="none" stroke-width="0"/>
+<rect x="736" y="306" width="40" height="40" fill="#e6f0ee" stroke="none" stroke-width="0"/>
+<rect x="776" y="306" width="40" height="40" fill="#e6f0ee" stroke="none" stroke-width="0"/>
+<text x="756.0" y="94" text-anchor="middle" fill="#183c4a" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400">7</text>
+<text x="476" y="372.0" text-anchor="middle" fill="#183c4a" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400">7</text>
+<rect x="496" y="346" width="40" height="40" fill="#e6f0ee" stroke="none" stroke-width="0"/>
+<rect x="536" y="346" width="40" height="40" fill="#e6f0ee" stroke="none" stroke-width="0"/>
+<rect x="656" y="346" width="40" height="40" fill="#e6f0ee" stroke="none" stroke-width="0"/>
+<rect x="696" y="346" width="40" height="40" fill="#e6f0ee" stroke="none" stroke-width="0"/>
+<text x="796.0" y="94" text-anchor="middle" fill="#183c4a" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400">8</text>
+<text x="476" y="412.0" text-anchor="middle" fill="#183c4a" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400">8</text>
+<rect x="496" y="386" width="40" height="40" fill="#e6f0ee" stroke="none" stroke-width="0"/>
+<rect x="536" y="386" width="40" height="40" fill="#e6f0ee" stroke="none" stroke-width="0"/>
+<rect x="656" y="386" width="40" height="40" fill="#e6f0ee" stroke="none" stroke-width="0"/>
+<rect x="696" y="386" width="40" height="40" fill="#e6f0ee" stroke="none" stroke-width="0"/>
+<path d="M536 106L536 426" fill="none" stroke="#b2c6c7" stroke-width="1"/>
+<path d="M496 146L816 146" fill="none" stroke="#b2c6c7" stroke-width="1"/>
+<path d="M576 106L576 426" fill="none" stroke="#183c4a" stroke-width="1.7"/>
+<path d="M496 186L816 186" fill="none" stroke="#183c4a" stroke-width="1.7"/>
+<path d="M616 106L616 426" fill="none" stroke="#b2c6c7" stroke-width="1"/>
+<path d="M496 226L816 226" fill="none" stroke="#b2c6c7" stroke-width="1"/>
+<path d="M656 106L656 426" fill="none" stroke="#183c4a" stroke-width="1.7"/>
+<path d="M496 266L816 266" fill="none" stroke="#183c4a" stroke-width="1.7"/>
+<path d="M696 106L696 426" fill="none" stroke="#b2c6c7" stroke-width="1"/>
+<path d="M496 306L816 306" fill="none" stroke="#b2c6c7" stroke-width="1"/>
+<path d="M736 106L736 426" fill="none" stroke="#183c4a" stroke-width="1.7"/>
+<path d="M496 346L816 346" fill="none" stroke="#183c4a" stroke-width="1.7"/>
+<path d="M776 106L776 426" fill="none" stroke="#b2c6c7" stroke-width="1"/>
+<path d="M496 386L816 386" fill="none" stroke="#b2c6c7" stroke-width="1"/>
+<rect x="496" y="106" width="320" height="320" fill="none" stroke="#183c4a" stroke-width="2"/>
+<g transform="translate(556.0 126.0)" fill="#006558">
+  <path d="M-1.5 -15H1.5V-12H5V-9H1.5V-5H-1.5V-9H-5V-12H-1.5Z"/>
+  <path d="M0 -3C-7 -11 -16 -6 -11 1L-7 7H7L11 1C16 -6 7 -11 0 -3Z"/>
+  <path d="M-7 8.5H7L11 12V14H-11V12Z"/>
+  <path d="M-2 -6H2V-2H-2Z"/>
+</g>
+<g transform="translate(636.0 126.0)" fill="#006558">
+  <path d="M-1.5 -15H1.5V-12H5V-9H1.5V-5H-1.5V-9H-5V-12H-1.5Z"/>
+  <path d="M0 -3C-7 -11 -16 -6 -11 1L-7 7H7L11 1C16 -6 7 -11 0 -3Z"/>
+  <path d="M-7 8.5H7L11 12V14H-11V12Z"/>
+  <path d="M-2 -6H2V-2H-2Z"/>
+</g>
+<g transform="translate(716.0 166.0)" fill="#006558">
+  <path d="M-1.5 -15H1.5V-12H5V-9H1.5V-5H-1.5V-9H-5V-12H-1.5Z"/>
+  <path d="M0 -3C-7 -11 -16 -6 -11 1L-7 7H7L11 1C16 -6 7 -11 0 -3Z"/>
+  <path d="M-7 8.5H7L11 12V14H-11V12Z"/>
+  <path d="M-2 -6H2V-2H-2Z"/>
+</g>
+<g transform="translate(796.0 166.0)" fill="#006558">
+  <path d="M-1.5 -15H1.5V-12H5V-9H1.5V-5H-1.5V-9H-5V-12H-1.5Z"/>
+  <path d="M0 -3C-7 -11 -16 -6 -11 1L-7 7H7L11 1C16 -6 7 -11 0 -3Z"/>
+  <path d="M-7 8.5H7L11 12V14H-11V12Z"/>
+  <path d="M-2 -6H2V-2H-2Z"/>
+</g>
+<g transform="translate(556.0 206.0)" fill="#006558">
+  <path d="M-1.5 -15H1.5V-12H5V-9H1.5V-5H-1.5V-9H-5V-12H-1.5Z"/>
+  <path d="M0 -3C-7 -11 -16 -6 -11 1L-7 7H7L11 1C16 -6 7 -11 0 -3Z"/>
+  <path d="M-7 8.5H7L11 12V14H-11V12Z"/>
+  <path d="M-2 -6H2V-2H-2Z"/>
+</g>
+<g transform="translate(636.0 206.0)" fill="#006558">
+  <path d="M-1.5 -15H1.5V-12H5V-9H1.5V-5H-1.5V-9H-5V-12H-1.5Z"/>
+  <path d="M0 -3C-7 -11 -16 -6 -11 1L-7 7H7L11 1C16 -6 7 -11 0 -3Z"/>
+  <path d="M-7 8.5H7L11 12V14H-11V12Z"/>
+  <path d="M-2 -6H2V-2H-2Z"/>
+</g>
+<g transform="translate(716.0 246.0)" fill="#006558">
+  <path d="M-1.5 -15H1.5V-12H5V-9H1.5V-5H-1.5V-9H-5V-12H-1.5Z"/>
+  <path d="M0 -3C-7 -11 -16 -6 -11 1L-7 7H7L11 1C16 -6 7 -11 0 -3Z"/>
+  <path d="M-7 8.5H7L11 12V14H-11V12Z"/>
+  <path d="M-2 -6H2V-2H-2Z"/>
+</g>
+<g transform="translate(796.0 246.0)" fill="#006558">
+  <path d="M-1.5 -15H1.5V-12H5V-9H1.5V-5H-1.5V-9H-5V-12H-1.5Z"/>
+  <path d="M0 -3C-7 -11 -16 -6 -11 1L-7 7H7L11 1C16 -6 7 -11 0 -3Z"/>
+  <path d="M-7 8.5H7L11 12V14H-11V12Z"/>
+  <path d="M-2 -6H2V-2H-2Z"/>
+</g>
+<g transform="translate(516.0 286.0)" fill="#006558">
+  <path d="M-1.5 -15H1.5V-12H5V-9H1.5V-5H-1.5V-9H-5V-12H-1.5Z"/>
+  <path d="M0 -3C-7 -11 -16 -6 -11 1L-7 7H7L11 1C16 -6 7 -11 0 -3Z"/>
+  <path d="M-7 8.5H7L11 12V14H-11V12Z"/>
+  <path d="M-2 -6H2V-2H-2Z"/>
+</g>
+<g transform="translate(596.0 286.0)" fill="#006558">
+  <path d="M-1.5 -15H1.5V-12H5V-9H1.5V-5H-1.5V-9H-5V-12H-1.5Z"/>
+  <path d="M0 -3C-7 -11 -16 -6 -11 1L-7 7H7L11 1C16 -6 7 -11 0 -3Z"/>
+  <path d="M-7 8.5H7L11 12V14H-11V12Z"/>
+  <path d="M-2 -6H2V-2H-2Z"/>
+</g>
+<g transform="translate(676.0 326.0)" fill="#006558">
+  <path d="M-1.5 -15H1.5V-12H5V-9H1.5V-5H-1.5V-9H-5V-12H-1.5Z"/>
+  <path d="M0 -3C-7 -11 -16 -6 -11 1L-7 7H7L11 1C16 -6 7 -11 0 -3Z"/>
+  <path d="M-7 8.5H7L11 12V14H-11V12Z"/>
+  <path d="M-2 -6H2V-2H-2Z"/>
+</g>
+<g transform="translate(756.0 326.0)" fill="#006558">
+  <path d="M-1.5 -15H1.5V-12H5V-9H1.5V-5H-1.5V-9H-5V-12H-1.5Z"/>
+  <path d="M0 -3C-7 -11 -16 -6 -11 1L-7 7H7L11 1C16 -6 7 -11 0 -3Z"/>
+  <path d="M-7 8.5H7L11 12V14H-11V12Z"/>
+  <path d="M-2 -6H2V-2H-2Z"/>
+</g>
+<g transform="translate(516.0 366.0)" fill="#006558">
+  <path d="M-1.5 -15H1.5V-12H5V-9H1.5V-5H-1.5V-9H-5V-12H-1.5Z"/>
+  <path d="M0 -3C-7 -11 -16 -6 -11 1L-7 7H7L11 1C16 -6 7 -11 0 -3Z"/>
+  <path d="M-7 8.5H7L11 12V14H-11V12Z"/>
+  <path d="M-2 -6H2V-2H-2Z"/>
+</g>
+<g transform="translate(596.0 366.0)" fill="#006558">
+  <path d="M-1.5 -15H1.5V-12H5V-9H1.5V-5H-1.5V-9H-5V-12H-1.5Z"/>
+  <path d="M0 -3C-7 -11 -16 -6 -11 1L-7 7H7L11 1C16 -6 7 -11 0 -3Z"/>
+  <path d="M-7 8.5H7L11 12V14H-11V12Z"/>
+  <path d="M-2 -6H2V-2H-2Z"/>
+</g>
+<g transform="translate(676.0 406.0)" fill="#006558">
+  <path d="M-1.5 -15H1.5V-12H5V-9H1.5V-5H-1.5V-9H-5V-12H-1.5Z"/>
+  <path d="M0 -3C-7 -11 -16 -6 -11 1L-7 7H7L11 1C16 -6 7 -11 0 -3Z"/>
+  <path d="M-7 8.5H7L11 12V14H-11V12Z"/>
+  <path d="M-2 -6H2V-2H-2Z"/>
+</g>
+<g transform="translate(756.0 406.0)" fill="#006558">
+  <path d="M-1.5 -15H1.5V-12H5V-9H1.5V-5H-1.5V-9H-5V-12H-1.5Z"/>
+  <path d="M0 -3C-7 -11 -16 -6 -11 1L-7 7H7L11 1C16 -6 7 -11 0 -3Z"/>
+  <path d="M-7 8.5H7L11 12V14H-11V12Z"/>
+  <path d="M-2 -6H2V-2H-2Z"/>
+</g>
+<text x="232" y="467" text-anchor="middle" fill="#183c4a" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400">Rows 5 and 6 use columns 2, 4, 6 and 8.</text>
+<text x="656" y="467" text-anchor="middle" fill="#183c4a" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400">Each outlined block holds one king.</text>
+</svg>

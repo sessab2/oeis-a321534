@@ -1,61 +1,81 @@
 # Chessboard problems from the OEIS
 
-The [proof index](chess/README.md) links each result to its Lean source and verification instructions. The [twelve papers](chess/ChessProofs.pdf) have a clickable contents page. This repository began with the rook directions problem below.
+What can you learn from a handful of chess pieces? Start with a small board, then follow the argument as the board grows.
 
-| Problem | Main result | Lean |
-|---|---|---|
-| [Nine short knight tours](chess/Tours/README.md) | Exact formulas and generating functions for nine entries. With $k\ge2$ moves, the quadratic begins precisely at side $2k$. | [Short tours](chess/lean/Tours/README.md) |
-| [A003192](problems/A003192.md) | A lower bound for uncrossed knight paths at every order. | [Construction](chess/lean/Uncrossed/README.md) |
-| [A275815](https://oeis.org/A275815) and [A278212](https://oeis.org/A278212) | For $n\ge6$ the unique maximizing placement fills the border. Queen and bishop maxima are $8(n-2)^2$ and $4(n-2)^2$. The bishop maximum is half the queen maximum rounded down at every positive order. | [Border](chess/lean/Border/README.md) |
-| [Second-highest queen score](chess/Moves/RunnerUp.pdf) | The gap below the maximum is $\min(n-5,5)$ for every $n\ge6$. | [Runner-up proof](chess/lean/Border/RunnerUp.md) |
-| [A278211](https://oeis.org/A278211) | Exact rook maximum for every order, with 4,096 optimal placements in 610 symmetry classes for $n\ge8$. | [Rook moves](chess/lean/RookMoves/README.md) |
-| [A187235](https://oeis.org/A187235) | A direct bijection between semi-bishop placements and parity-preserving permutations with prescribed cycle count. | [Semi-bishops](chess/lean/SemiBishops/README.md) |
-| [A387098](https://oeis.org/A387098) and [A390419](https://oeis.org/A390419) | Sharp thresholds for balanced and row-restricted kings, and exact counts at the boundary. | [Balanced](chess/BalancedKings/README.md) and [row-restricted](chess/lean/RowKings/README.md) |
-| [A309746](https://oeis.org/A309746) and [A309669](https://oeis.org/A309669) | Placements for every side from 12 through 60, infinite families and a symmetry formula. Existence at every side from 12 onward remains open here. | [Hexagonal queens](chess/lean/HexQueens/README.md) |
-| [Minimum directions](chess/Diagonals/README.md) | A proposed counterpart to A321531. Several restricted cases are proved. The unrestricted minimum is conjectural. | [Two diagonals](chess/lean/Diagonal/README.md) and [up to three moved columns](chess/lean/Diagonal/Swaps.md) |
+![Four rooks make four directions, a knight visits three squares in two jumps, and seven queens share a hexagon.](problems/figures/Overview.svg)
 
-## Directions between nonattacking rooks
+[Four rooks and six lines](problems/A321531.md) · [Two knight jumps](problems/A187173.md) · [Seven queens on a hexagon](problems/A309746.md)
 
-Place one rook in each row and column of an $n\times n$ board. Two pairs give the same direction if their absolute gaps agree after sorting and dividing by their greatest common divisor. For example, $(1,2)$ and $(2,-4)$ both give $(1,2)$.
+Explore 21 entries from the [On-Line Encyclopedia of Integer Sequences](https://oeis.org/). Each article includes a worked example and links to the mathematics behind it. The two companion questions grew out of the other puzzles.
 
-| OEIS entry | What it measures | Result |
+## Rooks and directions
+
+Place one rook in each row and column. Draw a line between every pair. Lines with the same slope after flipping or turning the board score just once.
+
+| Article | Question | What we know |
 | --- | --- | --- |
-| [A321531](https://oeis.org/A321531) | Maximum number of directions | An exact recurrence and a finite sum for every $n\ge1$ |
-| [A321532](https://oeis.org/A321532) | Number of placements attaining the maximum | The same two formulas count all ties |
-| [A321534](https://oeis.org/A321534) | Number of optimal placements up to square symmetry | Exactly A321532 divided by eight for every $n\ge4$ |
+| [A321531](problems/A321531.md) | How many directions can you make? | An exact recurrence gives the maximum for every board size. |
+| [A321532](problems/A321532.md) | How many boards tie for first? | The same recurrence counts every winner. |
+| [A321534](problems/A321534.md) | Which winners are copies of one another? | Every winner has eight distinct views from side four onward. |
+| [Companion question](problems/MinimumDirections.md) | How few directions can you make without lining up all the rooks? | One swap is best near a diagonal. The unrestricted case is open here. |
 
-## Counting scores and ties
+[How the three sequences fit together](RookDirections.md) · [Counts through side 19](order19/counts4-19.csv) · [Counting proof](any-order/AnyOrder.pdf) · [Symmetry proof](docs/EightImages.pdf)
 
-Start with the [two-page proof](any-order/AnyOrder.pdf) or the [REVTeX source](any-order/AnyOrder.tex). A pair is a repeat if an earlier pair has already supplied its direction. Adding a rook can never undo a repeat. Try increasing allowances for repeats until at least one board qualifies. Every board qualifying at that first allowance is optimal.
+## Knight tours
 
-A separate signed sum gives a polynomial whose coefficient of $z^s$ counts all boards scoring $s$. At order four,
+The starting square counts as the first visit. A **left-handed knight** jumps two squares forward and one to its left, choosing any of four directions as forward. A **king-knight** can make any king or knight move. Neither may land on a square twice.
 
-$$
-H_4(z)=2z+10z^2+4z^3+8z^4.
-$$
+| Squares visited | Moves | Left-handed knight | King-knight | Quadratic formula starts at side |
+| ---: | ---: | --- | --- | ---: |
+| 3 | 2 | [A187173](problems/A187173.md) | [A187851](problems/A187851.md) | 4 |
+| 4 | 3 | [A187174](problems/A187174.md) | [A187852](problems/A187852.md) | 6 |
+| 5 | 4 | [A187175](problems/A187175.md) | [A187853](problems/A187853.md) | 8 |
+| 6 | 5 | [A187176](problems/A187176.md) | [A187854](problems/A187854.md) | 10 |
+| 7 | 6 | [A187177](problems/A187177.md) | — | 12 |
 
-The highest power gives four directions and its coefficient gives eight optimal placements. The [Lean proof](any-order/AnyOrder.lean) verifies the recurrence and the exact score counts at every order. The polynomial identity has a separate written proof. Both formulas are expensive to evaluate. See [implementations and checks](any-order/README.md).
+[One counting trick](chess/Tours/README.md) proves all nine formulas and their generating functions. For either piece, a route of $k\ge2$ moves gives a counting formula that becomes quadratic **exactly at side $2k$**.
 
-## Why divide by eight?
+**[A003192 · How far can a knight go without crossing its trail?](problems/A003192.md)** Follow a 100-move path on a 15 × 15 board. The construction gives a lower bound at every size. Finding the longest possible path is a separate problem.
 
-For $n\ge4$, every optimal placement has eight distinct images under rotations and reflections. The [three-page proof](docs/EightImages.pdf) explains how swapping two rooks rules out a symmetric optimum. The [detailed proof](PROOF.md) follows the estimates in the [Lean formalization](A321534.lean). The formalization uses compiler evaluation for finite cases.
+## Moves and placements
 
-## Computed values
+| Article | Question | What we know |
+| --- | --- | --- |
+| [A278211](problems/A278211.md) | Where should rooks stand to have the most moves? | The maximum is known at every size. From side eight there are 4,096 winning boards in 610 symmetry classes. |
+| [A275815](problems/A275815.md) | Which arrangement gives queens the most moves? | Filling the border is the only way to win from side six onward. |
+| [A278212](problems/A278212.md) | How do bishops compare with queens? | Their maximum is half the queen maximum, rounded down, at every positive size. |
+| [Companion question](problems/QueenRunnerUp.md) | How close can queens get to the record without tying it? | From side six the gap is the smaller of $n-5$ and 5. |
+| [A187235](problems/A187235.md) | Why do semi-bishops count rearrangements of numbers? | A reversible rule turns each placement into cycles of odd or even numbers. |
 
-The [table through order 19](order19/counts4-19.csv) includes all three counts starting at order 4. At order 19 there are **80 directions, 24 optimal placements and 3 symmetry classes**. Two [exhaustive searches](order19/README.md) establish completeness. [Lean](order19/Witnesses19.lean) checks the 24 witnesses. The [research notes](research/README.md) give bounds on growth. Convergence of the maximum divided by $n^2$ remains unresolved here.
+## Kings and hexagonal queens
 
-## Reproduce the results
+| Article | Question | What we know |
+| --- | --- | --- |
+| [A387098](problems/A387098.md) | Can every row and column hold the same number of kings? | With $k$ per line, exactly two boards work at side $4k$. |
+| [A390419](problems/A390419.md) | What changes if only the rows matter? | The threshold drops by one. With two per row the count jumps from 6 to 1,550 in one step. |
+| [A309746](problems/A309746.md) | Can we fit a queen in every row of a hexagon? | Yes for sides 12 through 60 and infinitely many larger sizes. The full conjecture remains open here. |
+| [A309669](problems/A309669.md) | When do twelve views count as one? | A symmetry theorem relates the two hexagon counts in four cases modulo 12. |
 
-Use Python 3.9 or newer and Lean 4.24.0 with its bundled standard library. The first two commands need only Python. The third rebuilds the formal proofs across this repository, checks their dependencies and reruns the supporting examples. Use the full Lean distribution including CaDiCaL.
+## Read the proofs or run the checks
 
-```sh
-python3 any-order/rook_all.py 4 12
-python3 any-order/edge_sum.py 4
-python3 verify.py
-```
+[Collection of twelve short papers](chess/ChessProofs.pdf) · [Lean proof index](chess/README.md) · [Rook verification guide](VERIFICATION.md) · [Open questions](chess/ReviewNotes.md)
 
-See [VERIFICATION.md](VERIFICATION.md) for the dependency audit, C++ searches and instructions for rebuilding the papers.
+Lean is a proof assistant that checks each logical step. Our guides distinguish the general theorems, finite computations, and arguments that currently have only a written proof. Some finite checks rely on Lean's compiler. Each guide lists the dependencies.
 
-## Provenance
+From the repository root, use Python 3.9 or newer. The first two commands need only Python. For the proofs use the full Lean 4.24.0 distribution with its standard library and CaDiCaL. The last command also needs a C++17 compiler.
 
-Peter Kagey posed the A321534 conjecture in 2018. OpenAI ChatGPT (Codex) developed the argument, formalization, programs and documentation with the project owner directing the investigation. This repository presents the work for independent review. It makes no claim of priority, external peer review or OEIS approval.
+~~~sh
+# Count the directions on small boards and check the illustrations
+python3 -B any-order/rook_all.py 4 12
+python3 -B problems/check_pages.py
+
+# Check just the short tours
+python3 -B chess/verify.py Tours
+
+# Rebuild the proofs and run the supporting checks
+python3 -B verify.py --modules --smoke
+~~~
+
+## About this project
+
+This project began with Peter Kagey’s 2018 conjecture on A321534. OpenAI ChatGPT (Codex) developed the arguments, formalizations, programs and illustrations under the project owner’s direction. The work is available for independent review. We make no claim of priority, external peer review or OEIS approval.

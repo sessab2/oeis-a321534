@@ -1,5 +1,9 @@
 # Maximum moves and a permutation bijection
 
+![A seven-by-seven board with queens filling its border. Four straight and four diagonal arrows lead to the center.](../../problems/figures/queen-moves.svg)
+
+[Queens](../../problems/A275815.md) · [Second place](../../problems/QueenRunnerUp.md) · [Bishops](../../problems/A278212.md) · [Rooks](../../problems/A278211.md) · [Semi-bishops](../../problems/A187235.md) · [All problems](../../README.md)
+
 [Exactly 4096 ways to maximize rook moves](RookMoves.pdf) gives a formula for [A278211](https://oeis.org/A278211) and counts every maximizing set of squares. Here the pieces can share rows and columns. This is a different problem from counting directions between nonattacking rooks.
 
 [The bishop and queen paper](Border.pdf) proves the conjectures in [A278212](https://oeis.org/A278212) and [A275815](https://oeis.org/A275815) using an estimate for each line and an exhaustive search at small sizes. [The second-highest queen score](RunnerUp.pdf) uses that estimate. A [separate proof effort](https://lefttosolve.com/a/ahrazzle) on A275815 is recorded online.

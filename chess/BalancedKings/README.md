@@ -1,5 +1,9 @@
 # Balanced kings
 
+![The two legal eight by eight boards, reflected left to right. The highlighted rows on the left use columns 2, 4, 6 and 8.](../../problems/figures/A387098.svg)
+
+[Why only two boards work](../../problems/A387098.md) · [All problems](../../README.md)
+
 Read [BalancedKings.pdf](BalancedKings.pdf) for the existence criterion and the growth of the count. [Kings.pdf](Kings.pdf) gives a short illustrated proof of uniqueness up to a reflection at the threshold. Both papers have self-contained REVTeX sources. Run pdfLaTeX twice on the corresponding .tex file with REVTeX 4.2 and TikZ installed.
 
 ## Which claims have been checked?

@@ -1,5 +1,9 @@
 # Seven queens at a time
 
+![A hexagon with four cells along an edge holds seven queens. A second hexagon with twelve along an edge holds twenty-three. Each dot marks one queen.](../../problems/figures/A309746.svg)
+
+[Seven queens at a time](../../problems/A309746.md) · [Twelve views of one solution](../../problems/A309669.md) · [All problems](../../README.md)
+
 The two-page [paper](HexQueens.pdf) treats [A309746](https://oeis.org/A309746) and [A309669](https://oeis.org/A309669). It proves a construction on infinitely many boards and an exact symmetry formula in four residue classes. These arguments leave the original conjecture for arbitrary side lengths unresolved.
 
 ## Every side from 12 through 60

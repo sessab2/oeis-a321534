@@ -93,6 +93,7 @@ def main():
     require(lean, "put Lean 4.24.0 on PATH or set LEAN to the executable")
     require(not os.environ.get("PYTHONOPTIMIZE") and __debug__,
             "run Python without optimization to keep all assertions enabled")
+    run(sys.executable, "-B", "problems/check_pages.py")
     check_proof(os.path.abspath(lean), args.modules)
     run(sys.executable, "-B", "any-order/verify.py", "--lean")
     run(sys.executable, "check_paper.py")

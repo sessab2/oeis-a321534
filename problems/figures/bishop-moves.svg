@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="414" viewBox="0 0 880 414" role="img" aria-labelledby="title desc">
+<title id="title">Bishop moves and an experiment on the edge</title>
+<desc id="desc">All 25 interior squares admit four bishop moves. Removing the second bishop from the left on the top edge changes exactly two diagonals.</desc>
+<rect width="880" height="414" rx="20" fill="#f7faf9"/>
+<rect x="32" y="32" width="50" height="50" fill="#ffffff" stroke="none" stroke-width="1.5" rx="0"/>
+<g transform="translate(57.0 57.0) scale(1.1000)" fill="#183c4a"><circle cy="-14" r="2.65"/><path d="M0-11 Q-16 0-6 6 H6 Q12 2 7-5 L1 1 -1-1 5-7 Z"/><rect x="-8.5" y="7.5" width="17" height="3" rx="1"/><path d="M-12 12 Q0 9 12 12 L14 15 H-14Z"/></g>
+<rect x="32" y="82" width="50" height="50" fill="#d7e9e4" stroke="none" stroke-width="1.5" rx="0"/>
+<g transform="translate(57.0 107.0) scale(1.1000)" fill="#006558"><circle cy="-14" r="2.65"/><path d="M0-11 Q-16 0-6 6 H6 Q12 2 7-5 L1 1 -1-1 5-7 Z"/><rect x="-8.5" y="7.5" width="17" height="3" rx="1"/><path d="M-12 12 Q0 9 12 12 L14 15 H-14Z"/></g>
+<rect x="32" y="132" width="50" height="50" fill="#ffffff" stroke="none" stroke-width="1.5" rx="0"/>
+<g transform="translate(57.0 157.0) scale(1.1000)" fill="#183c4a"><circle cy="-14" r="2.65"/><path d="M0-11 Q-16 0-6 6 H6 Q12 2 7-5 L1 1 -1-1 5-7 Z"/><rect x="-8.5" y="7.5" width="17" height="3" rx="1"/><path d="M-12 12 Q0 9 12 12 L14 15 H-14Z"/></g>
+<rect x="32" y="182" width="50" height="50" fill="#d7e9e4" stroke="none" stroke-width="1.5" rx="0"/>
+<g transform="translate(57.0 207.0) scale(1.1000)" fill="#183c4a"><circle cy="-14" r="2.65"/><path d="M0-11 Q-16 0-6 6 H6 Q12 2 7-5 L1 1 -1-1 5-7 Z"/><rect x="-8.5" y="7.5" width="17" height="3" rx="1"/><path d="M-12 12 Q0 9 12 12 L14 15 H-14Z"/></g>
+<rect x="32" y="232" width="50" height="50" fill="#ffffff" stroke="none" stroke-width="1.5" rx="0"/>
+<g transform="translate(57.0 257.0) scale(1.1000)" fill="#183c4a"><circle cy="-14" r="2.65"/><path d="M0-11 Q-16 0-6 6 H6 Q12 2 7-5 L1 1 -1-1 5-7 Z"/><rect x="-8.5" y="7.5" width="17" height="3" rx="1"/><path d="M-12 12 Q0 9 12 12 L14 15 H-14Z"/></g>
+<rect x="32" y="282" width="50" height="50" fill="#d7e9e4" stroke="none" stroke-width="1.5" rx="0"/>
+<g transform="translate(57.0 307.0) scale(1.1000)" fill="#006558"><circle cy="-14" r="2.65"/><path d="M0-11 Q-16 0-6 6 H6 Q12 2 7-5 L1 1 -1-1 5-7 Z"/><rect x="-8.5" y="7.5" width="17" height="3" rx="1"/><path d="M-12 12 Q0 9 12 12 L14 15 H-14Z"/></g>
+<rect x="32" y="332" width="50" height="50" fill="#ffffff" stroke="none" stroke-width="1.5" rx="0"/>
+<g transform="translate(57.0 357.0) scale(1.1000)" fill="#183c4a"><circle cy="-14" r="2.65"/><path d="M0-11 Q-16 0-6 6 H6 Q12 2 7-5 L1 1 -1-1 5-7 Z"/><rect x="-8.5" y="7.5" width="17" height="3" rx="1"/><path d="M-12 12 Q0 9 12 12 L14 15 H-14Z"/></g>
+<rect x="82" y="32" width="50" height="50" fill="#d7e9e4" stroke="none" stroke-width="1.5" rx="0"/>
+<g transform="translate(107.0 57.0) scale(1.1000)" fill="#183c4a"><circle cy="-14" r="2.65"/><path d="M0-11 Q-16 0-6 6 H6 Q12 2 7-5 L1 1 -1-1 5-7 Z"/><rect x="-8.5" y="7.5" width="17" height="3" rx="1"/><path d="M-12 12 Q0 9 12 12 L14 15 H-14Z"/></g>
+<rect x="82" y="82" width="50" height="50" fill="#ffffff" stroke="none" stroke-width="1.5" rx="0"/>
+<rect x="82" y="132" width="50" height="50" fill="#d7e9e4" stroke="none" stroke-width="1.5" rx="0"/>
+<rect x="82" y="182" width="50" height="50" fill="#ffffff" stroke="none" stroke-width="1.5" rx="0"/>
+<rect x="82" y="232" width="50" height="50" fill="#d7e9e4" stroke="none" stroke-width="1.5" rx="0"/>
+<rect x="82" y="282" width="50" height="50" fill="#ffffff" stroke="none" stroke-width="1.5" rx="0"/>
+<rect x="82" y="332" width="50" height="50" fill="#d7e9e4" stroke="none" stroke-width="1.5" rx="0"/>
+<g transform="translate(107.0 357.0) scale(1.1000)" fill="#183c4a"><circle cy="-14" r="2.65"/><path d="M0-11 Q-16 0-6 6 H6 Q12 2 7-5 L1 1 -1-1 5-7 Z"/><rect x="-8.5" y="7.5" width="17" height="3" rx="1"/><path d="M-12 12 Q0 9 12 12 L14 15 H-14Z"/></g>
+<rect x="132" y="32" width="50" height="50" fill="#ffffff" stroke="none" stroke-width="1.5" rx="0"/>
+<g transform="translate(157.0 57.0) scale(1.1000)" fill="#183c4a"><circle cy="-14" r="2.65"/><path d="M0-11 Q-16 0-6 6 H6 Q12 2 7-5 L1 1 -1-1 5-7 Z"/><rect x="-8.5" y="7.5" width="17" height="3" rx="1"/><path d="M-12 12 Q0 9 12 12 L14 15 H-14Z"/></g>
+<rect x="132" y="82" width="50" height="50" fill="#d7e9e4" stroke="none" stroke-width="1.5" rx="0"/>
+<rect x="132" y="132" width="50" height="50" fill="#ffffff" stroke="none" stroke-width="1.5" rx="0"/>
+<rect x="132" y="182" width="50" height="50" fill="#d7e9e4" stroke="none" stroke-width="1.5" rx="0"/>
+<rect x="132" y="232" width="50" height="50" fill="#ffffff" stroke="none" stroke-width="1.5" rx="0"/>
+<rect x="132" y="282" width="50" height="50" fill="#d7e9e4" stroke="none" stroke-width="1.5" rx="0"/>
+<rect x="132" y="332" width="50" height="50" fill="#ffffff" stroke="none" stroke-width="1.5" rx="0"/>
+<g transform="translate(157.0 357.0) scale(1.1000)" fill="#183c4a"><circle cy="-14" r="2.65"/><path d="M0-11 Q-16 0-6 6 H6 Q12 2 7-5 L1 1 -1-1 5-7 Z"/><rect x="-8.5" y="7.5" width="17" height="3" rx="1"/><path d="M-12 12 Q0 9 12 12 L14 15 H-14Z"/></g>
+<rect x="182" y="32" width="50" height="50" fill="#d7e9e4" stroke="none" stroke-width="1.5" rx="0"/>
+<g transform="translate(207.0 57.0) scale(1.1000)" fill="#183c4a"><circle cy="-14" r="2.65"/><path d="M0-11 Q-16 0-6 6 H6 Q12 2 7-5 L1 1 -1-1 5-7 Z"/><rect x="-8.5" y="7.5" width="17" height="3" rx="1"/><path d="M-12 12 Q0 9 12 12 L14 15 H-14Z"/></g>
+<rect x="182" y="82" width="50" height="50" fill="#ffffff" stroke="none" stroke-width="1.5" rx="0"/>
+<rect x="182" y="132" width="50" height="50" fill="#d7e9e4" stroke="none" stroke-width="1.5" rx="0"/>
+<rect x="182" y="182" width="50" height="50" fill="#ffffff" stroke="none" stroke-width="1.5" rx="0"/>
+<rect x="182" y="232" width="50" height="50" fill="#d7e9e4" stroke="none" stroke-width="1.5" rx="0"/>
+<rect x="182" y="282" width="50" height="50" fill="#ffffff" stroke="none" stroke-width="1.5" rx="0"/>
+<rect x="182" y="332" width="50" height="50" fill="#d7e9e4" stroke="none" stroke-width="1.5" rx="0"/>
+<g transform="translate(207.0 357.0) scale(1.1000)" fill="#183c4a"><circle cy="-14" r="2.65"/><path d="M0-11 Q-16 0-6 6 H6 Q12 2 7-5 L1 1 -1-1 5-7 Z"/><rect x="-8.5" y="7.5" width="17" height="3" rx="1"/><path d="M-12 12 Q0 9 12 12 L14 15 H-14Z"/></g>
+<rect x="232" y="32" width="50" height="50" fill="#ffffff" stroke="none" stroke-width="1.5" rx="0"/>
+<g transform="translate(257.0 57.0) scale(1.1000)" fill="#183c4a"><circle cy="-14" r="2.65"/><path d="M0-11 Q-16 0-6 6 H6 Q12 2 7-5 L1 1 -1-1 5-7 Z"/><rect x="-8.5" y="7.5" width="17" height="3" rx="1"/><path d="M-12 12 Q0 9 12 12 L14 15 H-14Z"/></g>
+<rect x="232" y="82" width="50" height="50" fill="#d7e9e4" stroke="none" stroke-width="1.5" rx="0"/>
+<rect x="232" y="132" width="50" height="50" fill="#ffffff" stroke="none" stroke-width="1.5" rx="0"/>
+<rect x="232" y="182" width="50" height="50" fill="#d7e9e4" stroke="none" stroke-width="1.5" rx="0"/>
+<rect x="232" y="232" width="50" height="50" fill="#ffffff" stroke="none" stroke-width="1.5" rx="0"/>
+<rect x="232" y="282" width="50" height="50" fill="#d7e9e4" stroke="none" stroke-width="1.5" rx="0"/>
+<rect x="232" y="332" width="50" height="50" fill="#ffffff" stroke="none" stroke-width="1.5" rx="0"/>
+<g transform="translate(257.0 357.0) scale(1.1000)" fill="#183c4a"><circle cy="-14" r="2.65"/><path d="M0-11 Q-16 0-6 6 H6 Q12 2 7-5 L1 1 -1-1 5-7 Z"/><rect x="-8.5" y="7.5" width="17" height="3" rx="1"/><path d="M-12 12 Q0 9 12 12 L14 15 H-14Z"/></g>
+<rect x="282" y="32" width="50" height="50" fill="#d7e9e4" stroke="none" stroke-width="1.5" rx="0"/>
+<g transform="translate(307.0 57.0) scale(1.1000)" fill="#006558"><circle cy="-14" r="2.65"/><path d="M0-11 Q-16 0-6 6 H6 Q12 2 7-5 L1 1 -1-1 5-7 Z"/><rect x="-8.5" y="7.5" width="17" height="3" rx="1"/><path d="M-12 12 Q0 9 12 12 L14 15 H-14Z"/></g>
+<rect x="282" y="82" width="50" height="50" fill="#ffffff" stroke="none" stroke-width="1.5" rx="0"/>
+<rect x="282" y="132" width="50" height="50" fill="#d7e9e4" stroke="none" stroke-width="1.5" rx="0"/>
+<rect x="282" y="182" width="50" height="50" fill="#ffffff" stroke="none" stroke-width="1.5" rx="0"/>
+<rect x="282" y="232" width="50" height="50" fill="#d7e9e4" stroke="none" stroke-width="1.5" rx="0"/>
+<rect x="282" y="282" width="50" height="50" fill="#ffffff" stroke="none" stroke-width="1.5" rx="0"/>
+<rect x="282" y="332" width="50" height="50" fill="#d7e9e4" stroke="none" stroke-width="1.5" rx="0"/>
+<g transform="translate(307.0 357.0) scale(1.1000)" fill="#006558"><circle cy="-14" r="2.65"/><path d="M0-11 Q-16 0-6 6 H6 Q12 2 7-5 L1 1 -1-1 5-7 Z"/><rect x="-8.5" y="7.5" width="17" height="3" rx="1"/><path d="M-12 12 Q0 9 12 12 L14 15 H-14Z"/></g>
+<rect x="332" y="32" width="50" height="50" fill="#ffffff" stroke="none" stroke-width="1.5" rx="0"/>
+<g transform="translate(357.0 57.0) scale(1.1000)" fill="#183c4a"><circle cy="-14" r="2.65"/><path d="M0-11 Q-16 0-6 6 H6 Q12 2 7-5 L1 1 -1-1 5-7 Z"/><rect x="-8.5" y="7.5" width="17" height="3" rx="1"/><path d="M-12 12 Q0 9 12 12 L14 15 H-14Z"/></g>
+<rect x="332" y="82" width="50" height="50" fill="#d7e9e4" stroke="none" stroke-width="1.5" rx="0"/>
+<g transform="translate(357.0 107.0) scale(1.1000)" fill="#183c4a"><circle cy="-14" r="2.65"/><path d="M0-11 Q-16 0-6 6 H6 Q12 2 7-5 L1 1 -1-1 5-7 Z"/><rect x="-8.5" y="7.5" width="17" height="3" rx="1"/><path d="M-12 12 Q0 9 12 12 L14 15 H-14Z"/></g>
+<rect x="332" y="132" width="50" height="50" fill="#ffffff" stroke="none" stroke-width="1.5" rx="0"/>
+<g transform="translate(357.0 157.0) scale(1.1000)" fill="#183c4a"><circle cy="-14" r="2.65"/><path d="M0-11 Q-16 0-6 6 H6 Q12 2 7-5 L1 1 -1-1 5-7 Z"/><rect x="-8.5" y="7.5" width="17" height="3" rx="1"/><path d="M-12 12 Q0 9 12 12 L14 15 H-14Z"/></g>
+<rect x="332" y="182" width="50" height="50" fill="#d7e9e4" stroke="none" stroke-width="1.5" rx="0"/>
+<g transform="translate(357.0 207.0) scale(1.1000)" fill="#183c4a"><circle cy="-14" r="2.65"/><path d="M0-11 Q-16 0-6 6 H6 Q12 2 7-5 L1 1 -1-1 5-7 Z"/><rect x="-8.5" y="7.5" width="17" height="3" rx="1"/><path d="M-12 12 Q0 9 12 12 L14 15 H-14Z"/></g>
+<rect x="332" y="232" width="50" height="50" fill="#ffffff" stroke="none" stroke-width="1.5" rx="0"/>
+<g transform="translate(357.0 257.0) scale(1.1000)" fill="#183c4a"><circle cy="-14" r="2.65"/><path d="M0-11 Q-16 0-6 6 H6 Q12 2 7-5 L1 1 -1-1 5-7 Z"/><rect x="-8.5" y="7.5" width="17" height="3" rx="1"/><path d="M-12 12 Q0 9 12 12 L14 15 H-14Z"/></g>
+<rect x="332" y="282" width="50" height="50" fill="#d7e9e4" stroke="none" stroke-width="1.5" rx="0"/>
+<g transform="translate(357.0 307.0) scale(1.1000)" fill="#183c4a"><circle cy="-14" r="2.65"/><path d="M0-11 Q-16 0-6 6 H6 Q12 2 7-5 L1 1 -1-1 5-7 Z"/><rect x="-8.5" y="7.5" width="17" height="3" rx="1"/><path d="M-12 12 Q0 9 12 12 L14 15 H-14Z"/></g>
+<rect x="332" y="332" width="50" height="50" fill="#ffffff" stroke="none" stroke-width="1.5" rx="0"/>
+<g transform="translate(357.0 357.0) scale(1.1000)" fill="#183c4a"><circle cy="-14" r="2.65"/><path d="M0-11 Q-16 0-6 6 H6 Q12 2 7-5 L1 1 -1-1 5-7 Z"/><rect x="-8.5" y="7.5" width="17" height="3" rx="1"/><path d="M-12 12 Q0 9 12 12 L14 15 H-14Z"/></g>
+<rect x="32" y="32" width="350" height="350" fill="none" stroke="#a2bfb9" stroke-width="1.5" rx="0"/>
+<line x1="76.09188309203678" y1="126.09188309203678" x2="133.66547622084394" y2="183.66547622084394" stroke="#006558" stroke-width="3.8" stroke-linecap="round"/>
+<path fill="#006558" d="M140.74 190.74 L137.20 180.13 L130.13 187.20Z"/>
+<line x1="76.09188309203678" y1="287.90811690796323" x2="133.66547622084394" y2="230.33452377915606" stroke="#006558" stroke-width="3.8" stroke-linecap="round"/>
+<path fill="#006558" d="M140.74 223.26 L130.13 226.80 L137.20 233.87Z"/>
+<line x1="287.90811690796323" y1="76.09188309203678" x2="180.33452377915606" y2="183.66547622084394" stroke="#006558" stroke-width="3.8" stroke-linecap="round"/>
+<path fill="#006558" d="M173.26 190.74 L183.87 187.20 L176.80 180.13Z"/>
+<line x1="287.90811690796323" y1="337.90811690796323" x2="180.33452377915606" y2="230.33452377915606" stroke="#006558" stroke-width="3.8" stroke-linecap="round"/>
+<path fill="#006558" d="M173.26 223.26 L176.80 233.87 L183.87 226.80Z"/>
+<circle cx="157" cy="207" r="16" fill="#183c4a" stroke="none" stroke-width="1"/>
+<text x="157" y="214" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="middle" fill="#ffffff">4</text>
+<rect x="84" y="34" width="46" height="46" fill="none" stroke="#C45B24" stroke-width="3.3" rx="5"/>
+<text x="424" y="65" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start" fill="#006558">25 × 4 = 100 moves</text>
+<text x="424" y="106" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#183c4a">Remove the boxed bishop.</text>
+<text x="424" y="151" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#183c4a">Diagonal of 2 squares</text>
+<rect x="424" y="163" width="35" height="35" fill="#ffe5cf" stroke="none" stroke-width="1.5" rx="0"/>
+<rect x="459" y="163" width="35" height="35" fill="#d7e9e4" stroke="none" stroke-width="1.5" rx="0"/>
+<g transform="translate(476.5 180.5) scale(0.8000)" fill="#183c4a"><circle cy="-14" r="2.65"/><path d="M0-11 Q-16 0-6 6 H6 Q12 2 7-5 L1 1 -1-1 5-7 Z"/><rect x="-8.5" y="7.5" width="17" height="3" rx="1"/><path d="M-12 12 Q0 9 12 12 L14 15 H-14Z"/></g>
+<rect x="424" y="163" width="70" height="35" fill="none" stroke="#a2bfb9" stroke-width="1" rx="0"/>
+<text x="665" y="188" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="start" fill="#006558">0 → 1 move</text>
+<text x="424" y="245" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#183c4a">Diagonal of 6 squares</text>
+<rect x="424" y="257" width="35" height="35" fill="#ffe5cf" stroke="none" stroke-width="1.5" rx="0"/>
+<rect x="459" y="257" width="35" height="35" fill="#d7e9e4" stroke="none" stroke-width="1.5" rx="0"/>
+<rect x="494" y="257" width="35" height="35" fill="#ffffff" stroke="none" stroke-width="1.5" rx="0"/>
+<rect x="529" y="257" width="35" height="35" fill="#d7e9e4" stroke="none" stroke-width="1.5" rx="0"/>
+<rect x="564" y="257" width="35" height="35" fill="#ffffff" stroke="none" stroke-width="1.5" rx="0"/>
+<rect x="599" y="257" width="35" height="35" fill="#d7e9e4" stroke="none" stroke-width="1.5" rx="0"/>
+<g transform="translate(616.5 274.5) scale(0.8000)" fill="#183c4a"><circle cy="-14" r="2.65"/><path d="M0-11 Q-16 0-6 6 H6 Q12 2 7-5 L1 1 -1-1 5-7 Z"/><rect x="-8.5" y="7.5" width="17" height="3" rx="1"/><path d="M-12 12 Q0 9 12 12 L14 15 H-14Z"/></g>
+<rect x="424" y="257" width="210" height="35" fill="none" stroke="#a2bfb9" stroke-width="1" rx="0"/>
+<text x="665" y="282" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="start" fill="#C45B24">8 → 5 moves</text>
+<line x1="424" y1="322" x2="832" y2="322" stroke="#a2bfb9" stroke-width="1.5" stroke-linecap="round"/>
+<text x="424" y="370" font-family="Arial, Helvetica, sans-serif" font-size="28" font-weight="700" text-anchor="start" fill="#183c4a">100 + 1 − 3 = 98 moves</text>
+</svg>

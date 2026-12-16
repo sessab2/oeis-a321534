@@ -1,5 +1,9 @@
 # Kings in each row of a square board
 
+![A seven by seven board with alternating rows and an eight by eight board with column pairs labeled A, A, B, B. Green kings occupy odd rows and orange kings occupy even rows.](../../problems/figures/A390419.svg)
+
+[From six boards to 1,550](../../problems/A390419.md) · [All problems](../../README.md)
+
 [RowKings.pdf](RowKings.pdf) proves two formulas and a growth rate near the boundary of [OEIS A390419](https://oeis.org/A390419) by Hamidreza Maleki Tirabadi. The prescribed count applies to every row. There is no column requirement. The argument labels placements on the board, so a reflection is counted separately whenever it gives a different set of occupied squares.
 
 The entry gives a general transfer matrix on all admissible row configurations. The note specializes to widths $4k-1$ and $4k$. At the first width, a choice of $k$ among $2k$ odd columns determines the entire board. At the second, the sum over balanced words uses a tree with only $2k+2$ vertices for each word. All three results in the note are mathematical proofs for arbitrary positive $k$. The programs check finite counts independently of the asymptotic argument.

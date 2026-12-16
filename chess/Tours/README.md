@@ -1,5 +1,7 @@
 # One counting trick for nine knight problems
 
+[Left-handed knight](../../problems/A187173.md) · [King-knight](../../problems/A187851.md) · [All problems](../../README.md)
+
 Move a whole trail around the board without turning it. How many places does it fit?
 
 ![A three-square knight route, its translation and the twelve positions of its start on a six by six board.](../../problems/figures/A187173.svg)
