@@ -5,6 +5,7 @@ Start with [ChessProofs.pdf](ChessProofs.pdf). Its opening page links to eleven 
 | Papers and computations | What Lean verifies | Guide |
 |---|---|---|
 | [Bishops and queens](Moves/Border.pdf) | A275815 and A278212, including the small orders, the unique border optimum from order six, and the relation at every positive order. | [Border](lean/Border/README.md) |
+| [Second-highest queen score](Moves/RunnerUp.pdf) | For every $n\ge6$ the next distinct score is $8(n-2)^2-\min(n-5,5)$. | [Runner-up theorem](lean/Border/RunnerUp.md) |
 | [Rook moves](Moves/RookMoves.pdf) | A278211 at all orders. From order eight, all 4,096 optimal boards, their distribution by number of pieces and their 610 symmetry classes. | [Rooks](lean/RookMoves/README.md) |
 | [Semi-bishops](Moves/Semibishops.pdf) | A187235 via a bijection for every piece count and a verified counting algorithm. | [Semi-bishops](lean/SemiBishops/README.md) |
 | [Balanced kings](BalancedKings/BalancedKings.pdf) | A387098 has positive counts exactly at $n\ge4k$ and $(1,1)$ for positive $k$. There are two boards at $n=4k$. | [Balanced kings](BalancedKings/README.md) |
@@ -14,7 +15,7 @@ Start with [ChessProofs.pdf](ChessProofs.pdf). Its opening page links to eleven 
 
 ## Scope and open questions
 
-The [runner-up paper](Moves/RunnerUp.pdf) gives a written argument for the second-highest queen score. [Its Lean guide](lean/Border/RunnerUp.md) lists the parts formalized. The [near-diagonal theorem](Diagonals/NearDiagonal.pdf), asymptotic estimates and separate enumerations in the papers are written or computational results. The general minimum for arbitrary noncollinear rooks and positivity of A309746 at every side from 12 onward remain open here. [ReviewNotes.md](ReviewNotes.md) lists the proposed questions.
+The [near-diagonal theorem](Diagonals/NearDiagonal.pdf), asymptotic estimates and separate enumerations in the papers are written or computational results. The general minimum for arbitrary noncollinear rooks and positivity of A309746 at every side from 12 onward remain open here. [ReviewNotes.md](ReviewNotes.md) lists the proposed questions.
 
 ## Reproduction
 
@@ -26,6 +27,6 @@ python3 -B chess/verify.py Border RookMoves SemiBishops
 python3 -B chess/verify.py BalancedKings RowKings Diagonal HexQueens computations
 ~~~
 
-The root verification command also runs this suite. Lean builds go to temporary directories. All scripts require assertions enabled. Set LEAN to an absolute path if the executable is outside PATH. The small bishop and queen cases use SAT certificates, and the two-diagonal proof uses compiled finite checks. Those steps trust the Lean compiler. The hexagonal queen witnesses use kernel reduction. The guides list dependencies and the commands for the longer C++ searches.
+The root verification command also runs this suite. Lean builds go to temporary directories. All scripts require assertions enabled. Set LEAN to an absolute path if the executable is outside PATH. The small bishop and queen cases use SAT and line weight certificates, and the two-diagonal proof uses compiled finite checks. Those steps trust the Lean compiler. The hexagonal queen witnesses use kernel reduction. The guides list dependencies and the commands for the longer C++ searches.
 
 To assemble the collection, run pdfLaTeX twice on ChessProofs.tex in this directory with pdfpages installed. The individual papers retain their external links. This AI-assisted work is for independent review. No priority, peer review or OEIS acceptance is claimed. No OEIS entries have been edited.

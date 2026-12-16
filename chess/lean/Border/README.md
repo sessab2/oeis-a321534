@@ -34,4 +34,4 @@ The finite part uses the same board and score definitions. A 9-bit comparison is
 
 The file checks explicit lower-bound boards at side lengths 1–5. For upper bounds the `bv_decide` tactic checks all assignments to the occupancy bits. At side 6 the theorem `six_search` requires a score of at most 127 unless the board is precisely the filled border, which attains 128. The finite proofs additionally depend on `Lean.ofReduceBool` and `Lean.trustCompiler` because Lean uses compiled evaluation to check the SAT certificates. These checks are independent of the companion C++ searches.
 
-This AI-assisted proof is for independent review. It formalizes [A278212](https://oeis.org/A278212) and [A275815](https://oeis.org/A275815). See the [separate runner-up results](RunnerUp.md) for partial verification of the second-highest score.
+This AI-assisted proof is for independent review. It formalizes [A278212](https://oeis.org/A278212) and [A275815](https://oeis.org/A275815). See the [separate runner-up results](RunnerUp.md) for the second-highest score at every order from six onward.

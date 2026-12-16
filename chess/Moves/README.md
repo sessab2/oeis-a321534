@@ -30,4 +30,4 @@ python3 -B gap.py
 | check_chess.py | [checks.txt](checks.txt) | Finite line estimates, queen weights and a check of the semi-bishop bijection by direct permutation counts. |
 | gap.py | [gap.txt](gap.txt) | Finite estimates for the second-highest queen score and further checks on the weights. |
 
-For the papers, run pdfLaTeX twice on the matching .tex source with REVTeX 4.2 and TikZ installed. These are written proofs for independent review. See the formal proofs for [rooks](../lean/RookMoves/README.md), [bishops and queens](../lean/Border/README.md) and [semi-bishops](../lean/SemiBishops/README.md). The [runner-up guide](../lean/Border/RunnerUp.md) distinguishes the parts verified in Lean.
+For the papers, run pdfLaTeX twice on the matching .tex source with REVTeX 4.2 and TikZ installed. These are written proofs for independent review. See the formal proofs for [rooks](../lean/RookMoves/README.md), [bishops and queens](../lean/Border/README.md) and [semi-bishops](../lean/SemiBishops/README.md). The [runner-up guide](../lean/Border/RunnerUp.md) describes the complete Lean proof, including independent certificates at orders 7 through 11.

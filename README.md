@@ -5,6 +5,7 @@ The [proof index](chess/README.md) links each result to its Lean source and veri
 | Problem | Main result | Lean |
 |---|---|---|
 | [A275815](https://oeis.org/A275815) and [A278212](https://oeis.org/A278212) | For $n\ge6$ the unique maximizing placement fills the border. Queen and bishop maxima are $8(n-2)^2$ and $4(n-2)^2$. The bishop maximum is half the queen maximum rounded down at every positive order. | [Border](chess/lean/Border/README.md) |
+| [Second-highest queen score](chess/Moves/RunnerUp.pdf) | The gap below the maximum is $\min(n-5,5)$ for every $n\ge6$. | [Runner-up proof](chess/lean/Border/RunnerUp.md) |
 | [A278211](https://oeis.org/A278211) | Exact rook maximum for every order, with 4,096 optimal placements in 610 symmetry classes for $n\ge8$. | [Rook moves](chess/lean/RookMoves/README.md) |
 | [A187235](https://oeis.org/A187235) | A direct bijection between semi-bishop placements and parity-preserving permutations with prescribed cycle count. | [Semi-bishops](chess/lean/SemiBishops/README.md) |
 | [A387098](https://oeis.org/A387098) and [A390419](https://oeis.org/A390419) | Sharp thresholds for balanced and row-restricted kings, and exact counts at the boundary. | [Balanced](chess/BalancedKings/README.md) and [row-restricted](chess/lean/RowKings/README.md) |

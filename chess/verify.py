@@ -14,7 +14,9 @@ STANDARD = {"propext", "Classical.choice", "Quot.sound"}
 COMPILER = {"Lean.ofReduceBool", "Lean.trustCompiler"}
 # Ordered by imports. The file after the module name records its expected output.
 PROOFS = {
-    "Border": [("BorderFull", "full-audit.txt"), ("RunnerUp", "runnerup-audit.txt")],
+    "Border": [("BorderFull", "full-audit.txt"), ("RunnerUp", "runnerup-audit.txt"),
+               ("RunnerOne", "runnerone-audit.txt"), ("RunnerCert", "runnercert-audit.txt"),
+               ("RunnerAll", "runnerall-audit.txt")],
     "RookMoves": [("RooksComplete", "complete-check.txt"), ("RookCounts", "counts-axioms.txt"),
                   ("RookSmall", "small-axioms.txt"), ("RookOrbits", "orbit-check.txt")],
     "RowKings": [("RowKings", "audit.txt"), ("Support", "support-audit.txt"),
@@ -25,6 +27,7 @@ PROOFS = {
                   ("HexWitness", None), ("Placements", None)],
 }
 CHECKS = [
+    ("lean/Border", "check_credits.py", None),
     ("Moves", "count_rooks.py", "rook_counts.txt"),
     ("Moves", "check_rooks.py", "rooks.txt"),
     ("Moves", "check_chess.py", "checks.txt"),
