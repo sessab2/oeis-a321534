@@ -30,7 +30,7 @@
 \date{16 December 2026}
 \maketitle
 
-Let $T(n,k)$ count placements of kings on an $n\times n$ board with exactly $k$ kings in every row and every column. No two occupied squares may share an edge or a corner. We count different sets of occupied squares separately, even when one is a reflection of another.
+Let $T(n,k)$ count sets of squares on an $n\times n$ board with $k$ kings in each row and column. Kings may never touch, even diagonally. Count mirror images separately when they differ.
 
 \term{Theorem.} For positive integers $n,k$, apart from $T(1,1)=1$,
 \[
@@ -45,9 +45,9 @@ This result for \href{https://oeis.org/A387098}{OEIS A387098} is the square case
 
 \term{What equality forces.} Tile the $4k\times4k$ board by $2\times2$ blocks. There are $4k^2$ kings and just as many blocks. Each block holds at most one king, so each holds exactly one.
 
-Record the horizontal position of each king by a bit, $0$ for left and $1$ for right. Along a row of blocks, a $1$ followed by a $0$ would put two kings in adjacent columns at most one row apart. Thus the bits never decrease from left to right. Each column of blocks has exactly $k$ ones, since its right column of squares contains $k$ kings. Equal column sums leave no room for an increase. Hence all kings in block row $i$ have the same horizontal bit $c_i$.
+Write $0$ for a king on the left of its block and $1$ for one on the right. Along a block row, $1$ followed by $0$ would make two kings touch. Thus the bits never decrease. Each block column has exactly $k$ ones, one for each king in its right column of squares. With the total fixed, no bit can increase either. Call the common bit in block row $i$ $\;c_i$.
 
-Likewise, writing $0$ for top and $1$ for bottom, each block column $j$ has a common vertical bit $r_j$. Both strings $c$ and $r$ contain $k$ zeros and $k$ ones.
+Likewise, each block column $j$ has a common vertical bit $r_j$, with $0$ for top and $1$ for bottom. Both strings contain $k$ zeros and $k$ ones.
 
 \term{Only two patterns survive.} If both strings have a $1\to0$ change, the changes meet in a square of four blocks. The kings in its upper left and lower right blocks touch diagonally. Two $0\to1$ changes instead make the upper right and lower left kings touch. Each string must change at least once. Thus one can only increase and the other can only decrease. They are therefore $0^k1^k$ and $1^k0^k$, in either order.
 

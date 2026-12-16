@@ -3,9 +3,12 @@ import Std
 /-!
 # Row-restricted nonattacking kings, OEIS A390419
 
-Coordinates begin at zero. A row is a function on natural numbers taking
-the values zero and one, with zeros outside the board. There is no
-restriction on how many kings are in a column.
+A row is a zero-based sequence of bits, zero outside the board.
+Each row has k kings, with no prescribed column counts.
+
+Two consecutive rows need at least 4k-1 columns. At widths 4k-1 and 4k,
+each column pair has exactly one king in those rows. Its row alternates.
+This gives a word at the smaller width and a word plus a walk at the larger.
 
 AI-assisted proof, using only the standard library of Lean 4.24.0.
 -/
@@ -57,6 +60,9 @@ theorem total_sat (h : ∀ i < n, f i ≤ 1) (all : total n f = n) :
     · subst i; omega
     exact ih h₂ (by omega) i (by omega)
 
+theorem total_zero (n : Nat) : total n (fun _ => 0) = 0 := by
+  induction n <;> simp_all [total]
+
 theorem total_ones (n : Nat) : total n (fun _ => 1) = n := by
   induction n <;> simp_all [total]
 
@@ -67,6 +73,28 @@ theorem total_pairs (m : Nat) (f : Row) :
   | succ m ih =>
     rw [show 2*(m+1) = 2*m+2 by omega]
     simp only [total, ih, Nat.add_assoc]
+
+theorem total_mono (h : m ≤ n) (f : Row) : total m f ≤ total n f := by
+  induction h with
+  | refl => exact Nat.le_refl _
+  | step _ ih => rw [total]; exact Nat.le_trans ih (Nat.le_add_right _ _)
+
+theorem total_prefix (h : m ≤ n) (f : Row) :
+    total n (fun j => if j < m then f j else 0) = total m f := by
+  induction h with
+  | refl => exact total_congr (fun i hi => if_pos hi)
+  | step h ih => rw [total, if_neg (Nat.not_lt.mpr h), Nat.add_zero, ih]
+
+theorem total_less_iff (hi : f c = 1) :
+    total c f < total m f ↔ c < m := by
+  constructor
+  · exact fun h => Nat.lt_of_not_ge fun le => Nat.not_le.mpr h (total_mono le f)
+  intro h
+  have e := total_mono (show c+1 ≤ m from h) f
+  rw [total, hi] at e
+  exact e
+
+/-! ## Counting by bijection -/
 
 /-- The count is witnessed by a duplicate-free enumeration containing
 every solution and no nonsolution. -/
@@ -83,15 +111,10 @@ private theorem bound {α : Type} {xs ys : List α}
     have hx : x ∈ ys := sub (by simp)
     have tail : xs ⊆ ys.erase x := by
       intro y hy
-      have ne : y ≠ x := by
-        intro e
-        exact fresh (e ▸ hy)
+      have ne : y ≠ x := fun e => fresh (e ▸ hy)
       exact (List.mem_erase_of_ne ne).mpr (sub (List.mem_cons.mpr (Or.inr hy)))
     have h := ih rest tail
-    have pos : 0 < ys.length := List.length_pos_iff.mpr (by
-      intro e
-      rw [e] at hx
-      simp at hx)
+    have pos := List.length_pos_of_mem hx
     rw [List.length_erase_of_mem hx] at h
     rw [List.length_cons]
     omega
@@ -106,11 +129,43 @@ theorem HasCount.unique {α : Type} {P : α → Prop} {a b : Nat}
 
 private theorem map_unique {α β : Type} {xs : List α} {F : α → β}
     (nd : xs.Nodup) (inj : ∀ x ∈ xs, ∀ y ∈ xs, F x = F y → x = y) :
-    (xs.map F).Nodup := by
-  apply List.nodup_iff_pairwise_ne.mpr
-  apply List.pairwise_map.mpr
-  refine List.Pairwise.imp_of_mem ?_ (List.nodup_iff_pairwise_ne.mp nd)
-  exact fun {x y} a b ne e => ne (inj x a y b e)
+    (xs.map F).Nodup :=
+  List.pairwise_map.mpr (nd.imp_of_mem fun hx hy ne eq => ne (inj _ hx _ hy eq))
+
+/-- Writing in a position formerly equal to a fixed value preserves uniqueness.
+We use this when appending a bit, a walk vertex, or a whole row. -/
+private theorem write_nodup {α : Type} {xs : List (Nat → α)}
+    (i : Nat) (value old : α) (nd : xs.Nodup) (off : ∀ x ∈ xs, x i = old) :
+    (xs.map fun x j => if j = i then value else x j).Nodup := by
+  apply map_unique nd
+  intro x hx y hy eq
+  funext j
+  by_cases e : j = i
+  · rw [e, off _ hx, off _ hy]
+  simpa only [if_neg e] using congrFun eq j
+
+/-- An injection missing a known element gives a strict inequality. -/
+theorem HasCount.lt_of_missing {α β : Type} {P : α → Prop} {Q : β → Prop}
+    (hp : HasCount P m) (hq : HasCount Q n) (F : α → β)
+    (maps : ∀ x, P x → Q (F x))
+    (inj : ∀ x y, P x → P y → F x = F y → x = y)
+    {extra : β} (ok : Q extra) (miss : ∀ x, P x → F x ≠ extra) : m < n := by
+  obtain ⟨xs, nd, hx, rfl⟩ := hp
+  obtain ⟨ys, _, hy, rfl⟩ := hq
+  have unique : (extra :: xs.map F).Nodup := by
+    refine List.nodup_cons.mpr ⟨?_, map_unique nd ?_⟩
+    · intro h
+      obtain ⟨x, h, eq⟩ := List.mem_map.mp h
+      exact miss x ((hx _).mp h) eq
+    · exact fun x a y b => inj x y ((hx _).mp a) ((hx _).mp b)
+  have sub : extra :: xs.map F ⊆ ys := by
+    intro y h
+    apply (hy y).mpr
+    rcases List.mem_cons.mp h with rfl | elt
+    · exact ok
+    obtain ⟨x, a, rfl⟩ := List.mem_map.mp elt
+    exact maps x ((hx _).mp a)
+  simpa only [List.length_cons, List.length_map] using bound unique sub
 
 theorem by_bijection {α β : Type} {P : α → Prop} {Q : β → Prop}
     (F : α → β) (G : β → α)
@@ -128,6 +183,8 @@ theorem by_bijection {α β : Type} {P : α → Prop} {Q : β → Prop}
     exact (forward x ((mem x).mp a)).1
   · intro h
     exact ⟨G y, (mem _).mpr (backward y h).1, (backward y h).2⟩
+
+/-! ## Binary words with exactly k ones -/
 
 /-- The ordinary binomial coefficient, by Pascal recursion. -/
 def binom : Nat → Nat → Nat
@@ -155,7 +212,6 @@ theorem words_length (m k : Nat) : (words m k).length = binom m k := by
   | succ m ih => cases k <;> simp only [words, binom, List.length_append,
       List.length_map, ih]
 
-
 theorem Word.zero_step (h : Word m k f) : Word (m+1) k f :=
   ⟨h.bit, fun j hj => h.zero j (by omega), by
    rw [total, h.zero m (Nat.le_refl _), h.sum, Nat.add_zero]⟩
@@ -165,16 +221,13 @@ theorem Word.one_step (h : Word m k f) : Word (m+1) (k+1) (setLast m f) := by
   · intro j
     unfold setLast
     split
-    · omega
+    · exact Nat.le_refl _
     exact h.bit j
   · intro j hj
-    simp only [setLast, if_neg (show j ≠ m by omega), h.zero j (by omega)]
-  · have e : total m (setLast m f) = total m f := by
-      apply total_congr
-      intro i hi
-      simp only [setLast, if_neg (show i ≠ m by omega)]
-    rw [total, e, h.sum]
-    simp only [setLast, if_true]
+    rw [setLast, if_neg (by omega), h.zero j (by omega)]
+  · have eq : total m (setLast m f) = total m f :=
+      total_congr (fun _ hi => if_neg (Nat.ne_of_lt hi))
+    rw [total, eq, h.sum, setLast, if_pos rfl]
 
 theorem Word.back_zero (h : Word (m+1) k f) (hm : f m = 0) : Word m k f := by
   refine ⟨h.bit, ?_, ?_⟩
@@ -254,12 +307,8 @@ theorem words_nd (m k : Nat) : (words m k).Nodup := by
     | zero => exact ih _
     | succ k =>
       rw [words, List.nodup_append]
-      refine ⟨ih _, map_unique (ih _) ?_, ?_⟩
-      · intro x hx y hy e
-        funext i
-        by_cases hi : i = m
-        · rw [(words_mem.mp hx).zero i (by omega), (words_mem.mp hy).zero i (by omega)]
-        simpa only [setLast, if_neg hi] using congrFun e i
+      refine ⟨ih _, write_nodup m 1 0 (ih _) ?_, ?_⟩
+      · exact fun x hx => (words_mem.mp hx).zero _ (Nat.le_refl _)
       · intro x hx y hy
         obtain ⟨w, _, rfl⟩ := List.mem_map.mp hy
         intro e
@@ -269,6 +318,7 @@ theorem words_nd (m k : Nat) : (words m k).Nodup := by
 theorem words_count (m k : Nat) : HasCount (Word m k) (binom m k) :=
   ⟨words m k, words_nd _ _, fun _ => words_mem, words_length _ _⟩
 
+/-! ## Adjacent rows and column pairs -/
 
 /-- A board has k occupied squares in every row of [0,n) and no marks
 outside the square. Any two kings in a common 2 by 2 block attack. -/
@@ -296,24 +346,29 @@ theorem legal_of_inside (hn : 2 ≤ n) (rows : ∀ i < n, Word n k (b i))
 
 def pair (b : Board) (i j : Nat) : Nat := b i (2*j) + b i (2*j+1)
 
-/-- Already two adjacent rows require at least 4k-1 columns. -/
+/-- Pair the columns, padding an odd width with one empty column. -/
+private theorem pair_sum (h : Legal n k b) (hr : r < n)
+    (lo : n ≤ 2*m) (hi : 2*m ≤ n+1) : total m (pair b r) = k := by
+  unfold pair
+  rw [← total_pairs]
+  have row := h.row r hr
+  by_cases even : 2*m = n
+  · rw [even, row.sum]
+  rw [show 2*m = n+1 by omega, total, row.zero n (Nat.le_refl _), row.sum, Nat.add_zero]
+
+private theorem pair_cap (h : Legal n k b) (i j : Nat) :
+    pair b i j + pair b (i+1) j ≤ 1 := by
+  unfold pair
+  rw [← Nat.add_assoc]
+  exact h.safe i (2*j)
+
+/-- Two adjacent rows require at least 4k-1 columns. -/
 theorem narrow_bound (hn : 2 ≤ n) (h : Legal n k b) : 4*k-1 ≤ n := by
   let p := (n+1)/2
-  have add (i : Nat) (hi : i < n) : total p (pair b i) = k := by
-    change total p (fun j => b i (2*j) + b i (2*j+1)) = k
-    rw [← total_pairs]
-    have hr := h.row i hi
-    by_cases even : 2*p = n
-    · rw [even, hr.sum]
-    have odd : 2*p = n+1 := by unfold p at *; omega
-    rw [odd, total, hr.zero n (Nat.le_refl _), hr.sum, Nat.add_zero]
-  have upper : total p (fun j => pair b 0 j + pair b 1 j) ≤ p := by
-    apply total_le
-    intro j _
-    have := h.safe 0 (2*j)
-    change b 0 (2*j) + b 0 (2*j+1) + b 1 (2*j) + b 1 (2*j+1) ≤ 1 at this
-    unfold pair
-    omega
+  have add (i : Nat) (hi : i < n) : total p (pair b i) = k :=
+    pair_sum h hi (by unfold p; omega) (by unfold p; omega)
+  have upper : total p (fun j => pair b 0 j + pair b 1 j) ≤ p :=
+    total_le (fun j _ => pair_cap h 0 j)
   rw [total_add _ (pair b 0) (pair b 1), add 0 (by omega), add 1 (by omega)] at upper
   unfold p at upper
   omega
@@ -323,30 +378,22 @@ structure Tight (n k : Nat) : Prop where
   low : 4*k-1 ≤ n
   high : n ≤ 4*k
 
+private theorem tight_narrow (hk : 0 < k) : Tight (4*k-1) k := ⟨hk, by omega, by omega⟩
+private theorem tight_wide (hk : 0 < k) : Tight (4*k) k := ⟨hk, by omega, by omega⟩
+
 theorem Tight.padded (t : Tight n k) (h : Legal n k b) (hi : r < n) :
     total (2*k) (pair b r) = k := by
-  change total (2*k) (fun j => b r (2*j) + b r (2*j+1)) = k
-  rw [← total_pairs]
-  have hr := h.row r hi
   have := t.low
   have := t.high
-  by_cases eq : 2*(2*k) = n
-  · rw [eq, hr.sum]
-  rw [show 2*(2*k) = n+1 by omega, total, hr.zero n (Nat.le_refl _), hr.sum, Nat.add_zero]
+  exact pair_sum h hi (by omega) (by omega)
 
+/-- If the two rows fill every pair on average, they fill each pair exactly. -/
 theorem Tight.block (t : Tight n k) (h : Legal n k b) (hr : r+1 < n) (hc : c < 2*k) :
     pair b r c + pair b (r+1) c = 1 := by
-  let p := fun j => pair b r j + pair b (r+1) j
-  have h₁ : ∀ j < 2*k, p j ≤ 1 := by
-    intro j _
-    have := h.safe r (2*j)
-    unfold p pair
-    omega
-  have h₂ : total (2*k) p = 2*k := by
-    unfold p
+  have full : total (2*k) (fun j => pair b r j + pair b (r+1) j) = 2*k := by
     rw [total_add _ (pair b r) (pair b (r+1)), t.padded h (by omega), t.padded h hr]
     omega
-  exact total_sat h₁ h₂ c hc
+  exact total_sat (fun j _ => pair_cap h r j) full c hc
 
 def initial (b : Board) (j : Nat) : Nat := pair b 0 j
 
@@ -404,7 +451,6 @@ theorem Tight.alternate (t : Tight n k) (h : Legal n k b) (hr : r < n) (hc : c <
     have := owner_step (t.initial_word h) r c
     omega
 
-
 /-- In a pair of neighboring rows, the king of block j sits on its left
 square or on its right square. -/
 def left (b : Board) (i j : Nat) := b i (2*j) + b (i+1) (2*j)
@@ -417,17 +463,16 @@ theorem Tight.lr (t : Tight n k) (h : Legal n k b) (hr : r+1 < n) (hc : c < 2*k)
   unfold left right
   omega
 
+/-- A right choice followed by a left choice would put two kings side by side. -/
 theorem Tight.order (t : Tight n k) (h : Legal n k b) (hr : r+1 < n)
     (i j : Nat) (hi : i ≤ j) (hj : j < 2*k) : left b r j ≤ left b r i := by
-  induction j with
-  | zero => rw [show i = 0 by omega]; omega
-  | succ j ih =>
-    by_cases eq : i = j+1
-    · rw [eq]; omega
-    have h₁ := ih (by omega) (by omega)
+  induction hi with
+  | refl => exact Nat.le_refl _
+  | @step j _ ih =>
+    have h₁ := ih (by omega)
     have h₂ := t.lr h hr (show j < 2*k by omega)
     have h₃ := h.safe r (2*j+1)
-    rw [show 2*j+1+1 = 2*(j+1) by omega] at h₃
+    rw [show 2*j+1+1 = 2*j.succ by omega] at h₃
     unfold left right at *
     omega
 
@@ -465,16 +510,22 @@ theorem Tight.threshold (t : Tight n k) (h : Legal n k b) (hr : r+1 < n) :
     have co := cut j hj <;> have aa := t.lr h hr hj <;>
     unfold left right pair at * <;> split <;> split at co <;> omega
 
+/-- A property proved for both members of each adjacent pair holds at every row. -/
+private theorem row_of_pairs {P : Nat → Prop} (hn : 2 ≤ n) (hr : r < n)
+    (both : ∀ i, i+1 < n → P i ∧ P (i+1)) : P r := by
+  by_cases next : r+1 < n
+  · exact (both r next).1
+  have eq : r-1+1 = r := by omega
+  exact eq ▸ (both (r-1) (by omega)).2
+
 theorem Tight.rows (t : Tight n k) (h : Legal n k b) (hr : r < n) :
     ∃ l ≤ 2*k, Split (2*k) b r l := by
-  by_cases hn : r+1 < n
-  · obtain ⟨l, hl, sp, _⟩ := t.threshold h hn
-    exact ⟨l, hl, sp⟩
   have := t.low
   have := t.pos
-  obtain ⟨l, hl, _, sp⟩ := t.threshold h (show r-1+1 < n by omega)
-  rw [show r-1+1 = r by omega] at sp
-  exact ⟨l, hl, sp⟩
+  apply row_of_pairs (P := fun i => ∃ l ≤ 2*k, Split (2*k) b i l) (by omega) hr
+  intro i hi
+  obtain ⟨l, hl, a, b⟩ := t.threshold h hi
+  exact ⟨⟨l, hl, a⟩, ⟨l, hl, b⟩⟩
 
 theorem Tight.legal_of_blocks (t : Tight n k) (hw : Word (2*k) k f)
     (off : ∀ i j, n ≤ i ∨ n ≤ j → b i j = 0)
@@ -504,6 +555,7 @@ theorem Tight.legal_of_blocks (t : Tight n k) (hw : Word (2*k) k f)
       rw [show 2*(2*k) = n+1 by omega, total, off i n (Or.inr (Nat.le_refl _)),
         Nat.add_zero] at pad
       exact pad
+  -- A 2 × 2 window either is a block or straddles two consecutive blocks.
   intro i hi x
   have small : i < n := by omega
   have blocks (j : Nat) : pair b i j + pair b (i+1) j ≤ 1 := by
@@ -539,6 +591,7 @@ theorem Tight.legal_of_blocks (t : Tight n k) (hw : Word (2*k) k f)
   rw [off i (2*(j+1)) (Or.inr (by omega)), off (i+1) (2*(j+1)) (Or.inr (by omega))]
   omega
 
+/-! ## The narrow board has one solution for each word -/
 
 def narrow (k : Nat) (w : Row) : Board := fun i j =>
   if i < 4*k-1 ∧ j < 4*k-1 ∧ j%2 = 0 then owner w i (j/2) else 0
@@ -551,7 +604,7 @@ theorem narrow_values (hi : r < 4*k-1) (hj : c < 2*k) (w : Row) :
 
 theorem narrow_legal (hk : 0 < k) (hw : Word (2*k) k f) :
     Legal (4*k-1) k (narrow k f) := by
-  have t : Tight (4*k-1) k := ⟨hk, by omega, by omega⟩
+  have t := tight_narrow hk
   have cut (i : Nat) (hi : i < 4*k-1) : Split (2*k) (narrow k f) i (2*k) := by
     intro j hj
     unfold pair
@@ -568,7 +621,7 @@ theorem narrow_legal (hk : 0 < k) (hw : Word (2*k) k f) :
 theorem narrow_initial (hk : 0 < k) (hw : Word (2*k) k f) :
     initial (narrow k f) = f := by
   have h := narrow_legal hk hw
-  have t : Tight (4*k-1) k := ⟨hk, by omega, by omega⟩
+  have t := tight_narrow hk
   funext j
   by_cases hj : j < 2*k
   · obtain ⟨l,r⟩ := narrow_values (show 0 < 4*k-1 by omega) hj f
@@ -577,8 +630,9 @@ theorem narrow_initial (hk : 0 < k) (hw : Word (2*k) k f) :
 
 theorem narrow_forced (hk : 0 < k) (h : Legal (4*k-1) k b) (hi : r < 4*k-1) (hj : c < 2*k) :
     b r (2*c) = owner (initial b) r c ∧ b r (2*c+1) = 0 := by
-  have t : Tight (4*k-1) k := ⟨hk, by omega, by omega⟩
+  have t := tight_narrow hk
   have head (i : Nat) (ha : i+1 < 4*k-1) : right b i c = 0 := by
+    -- The last pair has no right square. Every earlier pair must also use its left.
     let j := 2*k-1
     have clip : 2*j+1 = 4*k-1 := by unfold j; omega
     have edge := t.lr h ha (show j < 2*k by unfold j; omega)
@@ -590,14 +644,11 @@ theorem narrow_forced (hk : 0 < k) (h : Legal (4*k-1) k b) (hi : r < 4*k-1) (hj 
     have := t.lr h ha hj
     omega
   have zero : b r (2*c+1) = 0 := by
-    by_cases h' : r+1 < 4*k-1
-    · have := head r h'
-      unfold right at this
-      omega
-    have := head (r-1) (by omega)
+    apply row_of_pairs (P := fun i => b i (2*c+1) = 0) (by omega) hi
+    intro i ha
+    have := head i ha
     unfold right at this
-    rw [show r-1+1 = r by omega] at this
-    omega
+    exact Nat.add_eq_zero_iff.mp this
   have own := t.alternate h hi hj
   unfold pair at own
   exact ⟨by omega, zero⟩
@@ -621,13 +672,12 @@ theorem narrow_recover (hk : 0 < k) (h : Legal (4*k-1) k b) :
 /-- Exactly binom(2k,k) legal boards have the minimum width. -/
 theorem narrow_count (hk : 0 < k) :
     HasCount (Legal (4*k-1) k) (binom (2*k) k) := by
-  have t : Tight (4*k-1) k := ⟨hk, by omega, by omega⟩
+  have t := tight_narrow hk
   exact by_bijection (narrow k) initial
     (fun _ hw => ⟨narrow_legal hk hw, narrow_initial hk hw⟩)
     (fun _ h => ⟨t.initial_word h, narrow_recover hk h⟩) (words_count _ _)
 #print axioms narrow_bound
 #print axioms narrow_count
-
 
 /-! ## One more column
 
@@ -635,39 +685,6 @@ A step of the walk is permitted if the indicated pair of vertex indices
 is given by the counts of each letter in a common prefix of the word.
 A row chooses the left square exactly in the first p(i) blocks it owns.
 -/
-
-theorem total_mono (h : m ≤ n) (f : Row) : total m f ≤ total n f := by
-  induction n with
-  | zero => rw [show m = 0 by omega]; omega
-  | succ n ih =>
-    by_cases e : m = n+1
-    · rw [e]; omega
-    have := ih (by omega)
-    rw [total]
-    omega
-
-theorem total_prefix (h : m ≤ n) (f : Row) :
-    total n (fun j => if j < m then f j else 0) = total m f := by
-  induction n with
-  | zero => rw [show m = 0 by omega]; rfl
-  | succ n ih =>
-    by_cases e : m = n+1
-    · subst m
-      exact total_congr (fun i hi => if_pos hi)
-    rw [total, if_neg (by omega), Nat.add_zero]
-    exact ih (by omega)
-
-theorem total_less_iff (hi : f c = 1) :
-    total c f < total m f ↔ c < m := by
-  constructor
-  · intro h
-    by_cases le : m ≤ c
-    · exact False.elim (Nat.not_le.mpr h (total_mono le f))
-    omega
-  intro h
-  have e := total_mono (show c+1 ≤ m from h) f
-  rw [total, hi] at e
-  omega
 
 /-- Prefix length l has rank w i l letters owned by row i. -/
 def rank (w : Row) (i l : Nat) : Nat := total l (owner w i)
@@ -694,7 +711,7 @@ def vertex (k : Nat) (b : Board) (i : Nat) :=
 theorem vertex_eq (hk : 0 < k) (h : Legal (4*k) k b)
     (hi : r < 4*k) (hl : m ≤ 2*k) (hc : Split (2*k) b r m) :
     rank (initial b) r m = vertex k b r := by
-  have t : Tight (4*k) k := ⟨hk, by omega, by omega⟩
+  have t := tight_wide hk
   unfold rank vertex
   rw [← total_prefix hl (owner (initial b) r)]
   apply total_congr
@@ -703,7 +720,7 @@ theorem vertex_eq (hk : 0 < k) (h : Legal (4*k) k b)
 
 theorem board_walk (hk : 0 < k) (h : Legal (4*k) k b) :
     Walk k (initial b) (4*k-1) (vertex k b) := by
-  have t : Tight (4*k) k := ⟨hk, by omega, by omega⟩
+  have t := tight_wide hk
   refine ⟨?_, ?_, ?_⟩
   · intro i hi
     obtain ⟨l, hl, cut⟩ := t.rows h (show i < 4*k by omega)
@@ -712,12 +729,7 @@ theorem board_walk (hk : 0 < k) (h : Legal (4*k) k b) :
     exact Nat.le_trans (total_mono hl _) (Nat.le_of_eq (owner_size (t.initial_word h) i))
   · intro i hi
     unfold vertex
-    have e : (fun j => b i (2*j)) = (fun _ => 0) :=
-      funext fun _ => h.outside i (by omega) _
-    rw [e]
-    suffices ∀ n, total n (fun _ => 0) = 0 from this _
-    intro n
-    induction n <;> simp_all only [total, Nat.add_zero]
+    exact (total_congr (fun j _ => h.outside i (by omega) (2*j))).trans (total_zero _)
   · intro i hi
     obtain ⟨l, hl, cut, cut'⟩ := t.threshold h (show i+1 < 4*k by omega)
     exact (connected_spec _ _ _ _).mpr
@@ -758,7 +770,7 @@ theorem display_split {p : Row} (hw : Word (2*k) k f) (hi : r < 4*k)
 
 theorem display_legal {p : Row} (hk : 0 < k) (hw : Word (2*k) k f)
     (hp : Walk k f (4*k-1) p) : Legal (4*k) k (display k f p) := by
-  have t : Tight (4*k) k := ⟨hk, by omega, by omega⟩
+  have t := tight_wide hk
   refine t.legal_of_blocks hw (display_off f p) (fun _ hi _ hj => display_pair hi hj _ _) ?_
   intro i hi
   obtain ⟨l, hl, a, z⟩ := (connected_spec _ _ _ _).mp (hp.edge i (by omega))
@@ -787,18 +799,16 @@ theorem display_vertex {p : Row} (hk : 0 < k) (hw : Word (2*k) k f)
     rw [init, e] at eq
     exact eq.symm
   funext i
-  by_cases hi : i < 4*k-1
-  · obtain ⟨l, hl, e, _⟩ := (connected_spec _ _ _ _).mp (hp.edge i hi)
-    exact atCut i (by omega) l hl e
-  by_cases vi : i < 4*k
-  · obtain ⟨l, hl, _, e⟩ := (connected_spec _ _ _ _).mp (hp.edge (i-1) (by omega))
-    rw [show i-1+1 = i by omega] at e
-    exact atCut i vi l hl e
+  by_cases hi : i < 4*k
+  · apply row_of_pairs (P := fun j => vertex k y j = p j) (by omega) hi
+    intro j hj
+    obtain ⟨l, hl, a, b⟩ := (connected_spec _ _ _ _).mp (hp.edge j (by omega))
+    exact ⟨atCut j (by omega) l hl a, atCut (j+1) hj l hl b⟩
   rw [(board_walk hk h).stop i (by omega), hp.stop i (by omega)]
 
 theorem display_recover (hk : 0 < k) (h : Legal (4*k) k b) :
     display k (initial b) (vertex k b) = b := by
-  have t : Tight (4*k) k := ⟨hk, by omega, by omega⟩
+  have t := tight_wide hk
   let y := display k (initial b) (vertex k b)
   funext i x
   by_cases hi : i < 4*k
@@ -817,7 +827,6 @@ theorem display_recover (hk : 0 < k) (h : Legal (4*k) k b) :
       rcases show x = 2*(x/2) ∨ x = 2*(x/2)+1 by omega with e|e <;> rw [e] <;> omega
     rw [display_off _ _ _ _ (Or.inr (by omega)), (h.row i hi).zero _ (by omega)]
   rw [display_off _ _ _ _ (Or.inl (by omega)), h.outside i (by omega) x]
-
 
 /-! ## Counting walks by their last vertex -/
 
@@ -959,12 +968,7 @@ theorem endings_nd (k : Nat) (w : Row) (m z : Nat) :
       obtain ⟨a, ha, hx⟩ := List.mem_flatMap.mp hx
       exact (sub a ha x hx).1.stop _ (by omega)
     rw [endings]
-    apply map_unique preND
-    intro x hx y hy eq
-    funext j
-    by_cases he : j = i+1
-    · rw [he, off _ hx, off _ hy]
-    simpa only [assign, if_neg he] using congrFun eq j
+    exact write_nodup (i+1) z 0 preND off
 
 def walks (k : Nat) (w : Row) (m : Nat) : List Row :=
   (List.range (k+1)).flatMap (endings k w m)
@@ -984,7 +988,6 @@ theorem walks_nd (k : Nat) (w : Row) (m : Nat) : (walks k w m).Nodup := by
   apply flat_unique (fun x => x m) List.nodup_range (fun a _ => endings_nd _ _ _ a)
   intro z hz p hp
   exact ((endings_mem k w m z (Nat.lt_succ_iff.mp (List.mem_range.mp hz)) p).mp hp).2
-
 
 /-! ## Matrix formula
 
@@ -1046,8 +1049,8 @@ theorem endings_length (k : Nat) (w : Row) (m z : Nat) :
   | succ i ih =>
     rw [endings, List.length_map, List.length_flatMap, vector, mul]
     apply congrArg List.sum
-    apply congrArg (fun F => (List.range (k+1)).map F)
-    funext a
+    apply List.map_congr_left
+    intro a _
     simp only [step_eq]
     split <;> simp [ih]
 
@@ -1123,7 +1126,7 @@ theorem forward (hk : 0 < k) (z : Row × Row) (hz : Valid k z) :
 
 theorem backward (hk : 0 < k) (b : Board) (h : Legal (4*k) k b) :
     Valid k (encode k b) ∧ decode k (encode k b) = b := by
-  have t : Tight (4*k) k := ⟨hk, by omega, by omega⟩
+  have t := tight_wide hk
   exact ⟨⟨t.initial_word h, board_walk hk h⟩, display_recover hk h⟩
 
 /-- The exact all-k formula for U(4k,k), summing the matrix weight over
@@ -1135,7 +1138,6 @@ theorem wide_count (hk : 0 < k) :
 #print axioms forward
 #print axioms backward
 #print axioms wide_count
-
 
 /-! ## Reference count for the original problem
 
@@ -1200,13 +1202,8 @@ theorem arrays_nd (n k m : Nat) : (arrays n k m).Nodup := by
     rw [arrays]
     apply flat_unique (fun a => a m) (words_nd _ _)
     · intro w _
-      apply map_unique ih
-      intro x hx y hy e
-      funext i
-      by_cases he : i = m
-      · funext j
-        rw [(arrays_mem.mp hx).off i (by omega) j, (arrays_mem.mp hy).off i (by omega) j]
-      simpa only [putRow, if_neg he] using congrFun e i
+      exact write_nodup m w (fun _ => 0) ih
+        (fun x hx => funext ((arrays_mem.mp hx).off m (Nat.le_refl _)))
     · intro w _ a ha
       obtain ⟨b, _, rfl⟩ := List.mem_map.mp ha
       simp [putRow]
@@ -1223,18 +1220,16 @@ theorem boards_mem : b ∈ boards n k ↔ Legal n k b := by
   constructor
   · rintro ⟨h, hs⟩
     refine ⟨h.rows, h.off, ?_⟩
+    have zero (i j : Nat) (edge : n ≤ i ∨ n ≤ j) : b i j = 0 := by
+      by_cases hi : i < n
+      · exact (h.rows i hi).zero j (by omega)
+      exact h.off i (by omega) j
     intro i j
-    by_cases hi : i < n
-    · by_cases hj : j < n
-      · exact hs _ hi _ hj
-      rw [(h.rows _ hi).zero j (by omega), (h.rows _ hi).zero (j+1) (by omega)]
-      by_cases edge : i+1 < n
-      · rw [(h.rows _ edge).zero j (by omega), (h.rows _ edge).zero (j+1) (by omega)]
-        omega
-      rw [h.off _ (by omega : n ≤ i+1), h.off _ (by omega : n ≤ i+1)]
-      omega
-    rw [h.off i (by omega), h.off i (by omega), h.off (i+1) (by omega), h.off (i+1) (by omega)]
-    omega
+    by_cases inside : i < n ∧ j < n
+    · exact hs _ inside.1 _ inside.2
+    rw [zero i j (by omega), zero i (j+1) (by omega), zero (i+1) j (by omega),
+      zero (i+1) (j+1) (by omega)]
+    exact Nat.zero_le _
   intro h
   exact ⟨⟨h.row, h.outside⟩, fun i _ j _ => h.safe i j⟩
 
@@ -1245,15 +1240,10 @@ theorem U_count (n k : Nat) : HasCount (Legal n k) (U n k) :=
   ⟨boards n k, List.Nodup.sublist List.filter_sublist (arrays_nd n k n), fun _ => boards_mem, rfl⟩
 
 theorem below_minimum (hn : 2 ≤ n) (small : n < 4*k-1) : U n k = 0 := by
-  have empty : HasCount (Legal n k) 0 := by
-    refine ⟨[], by simp, ?_, rfl⟩
-    intro x
-    constructor
-    · intro e; cases e
-    intro h
-    have := narrow_bound hn h
-    omega
-  exact (U_count _ _).unique empty
+  apply (U_count _ _).unique
+  refine ⟨[], by simp, ?_, rfl⟩
+  intro x
+  exact iff_of_false (List.not_mem_nil) (fun h => Nat.not_le.mpr small (narrow_bound hn h))
 
 theorem narrow_formula (hk : 0 < k) : U (4*k-1) k = binom (2*k) k :=
   (U_count _ _).unique (narrow_count hk)

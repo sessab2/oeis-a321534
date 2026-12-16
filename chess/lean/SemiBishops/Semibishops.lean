@@ -3,11 +3,9 @@ import Std
 /-!
 # Semi-bishops and parity-preserving permutations
 
-A formal bijection for OEIS A187235 and its extension to any piece count.
-This AI-assisted proof is intended for independent review.
-All indices start at zero. Relabeling the symbols by adding one preserves
-the property that a permutation sends each symbol to one of the same parity.
-The only dependency is the standard library of Lean 4.24.0.
+A board and its permutation share an insertion code. A used diagonal
+splices a new symbol into a cycle. An empty one starts a singleton.
+We number from zero. Shifting every label by one preserves parity equality.
 -/
 
 namespace Semibishops
@@ -114,12 +112,15 @@ theorem erase_perm {m x : Nat} {p : Nat → Nat}
   have e : i ≠ x := by omega
   simp [splice, exchange, q, e, hp.fixed i (by omega)]
 
-
 variable {m x i j : Nat} {p a b : Nat → Nat}
 
 theorem not_fixed_image (hp : IsPerm m p) (h : i ≠ m) : p i ≠ m := by
   intro eq
   exact h (hp.inj (eq.trans (hp.fixed m (Nat.le_refl _)).symm))
+
+-- Splicing replaces the arrow x ↦ p x by the two arrows x ↦ m ↦ p x.
+private theorem splice_edge (hp : IsPerm m p) : Together (splice m x p) x m := by
+  simpa [splice, hp.fixed m (Nat.le_refl _)] using Together.edge (p := splice m x p) x
 
 theorem expand (hp : IsPerm m p) (h : Together p i j) :
     Together (splice m x p) i j := by
@@ -130,17 +131,13 @@ theorem expand (hp : IsPerm m p) (h : Together p i j) :
   | edge i =>
     by_cases eq : i = m
     · subst i
-      rw [hp.fixed m (by omega)]
+      rw [hp.fixed m (Nat.le_refl _)]
       exact .refl _
     by_cases e : i = x
     · subst i
-      have h1 := Together.edge (p := splice m x p) x
-      have h2 := Together.edge (p := splice m x p) m
-      rw [show splice m x p x = m by simp [splice, hp.fixed m (by omega)]] at h1
-      rw [show splice m x p m = p x by simp [splice]] at h2
-      exact h1.trans h2
-    have l := Together.edge (p := splice m x p) i
-    rwa [show splice m x p i = p i by simp [splice, exchange, eq, e]] at l
+      apply (splice_edge hp).trans
+      simpa [splice] using Together.edge (p := splice m x p) m
+    simpa [splice, exchange, eq, e] using Together.edge (p := splice m x p) i
 
 def collapse (m x i : Nat) := if i = m then x else i
 
@@ -194,10 +191,7 @@ theorem first_fixed {n : Nat} (hp : IsPerm n p) (he : p m = m) : First p m := by
 theorem first_top (hp : IsPerm m p) (hx : x ≤ m) (he : x % 2 = m % 2) :
     First (splice m x p) m ↔ x = m := by
   constructor
-  · intro u
-    have hu := Together.edge (p := splice m x p) x
-    rw [show splice m x p x = m by simp [splice, hp.fixed m (by omega)]] at hu
-    exact Nat.le_antisymm hx (u x hu.symm)
+  · exact fun u => Nat.le_antisymm hx (u x (splice_edge hp).symm)
   · intro e
     apply first_fixed (insert_perm hp hx he)
     simp [splice, e, hp.fixed m (by omega)]
@@ -214,7 +208,6 @@ theorem cycles_step (hp : IsPerm m p) (hx : x ≤ m) (he : x % 2 = m % 2) :
     exact decide_eq_decide.mpr (first_old hp hx (List.mem_range.mp hi))
   · simp [List.filter_cons, first_top hp hx he]
     split <;> rfl
-
 
 /-- Execute the first m instructions. -/
 def run (a : Nat → Nat) : Nat → Nat → Nat
@@ -275,6 +268,24 @@ theorem run_injective (ha : Valid m a) (hb : Valid m b) (h : run a m = run b m) 
   · exact run_injective_on ha hb h i hi
   rw [ha.fixed i (by omega), hb.fixed i (by omega)]
 
+def setAt (m x : Nat) (a : Nat → Nat) (i : Nat) := if i = m then x else a i
+
+-- The new instruction either starts a cycle (x = m) or selects an older
+-- symbol (x < m). The same extension step is used when listing all codes.
+private theorem extendCode (ha : Valid m a) (hx : x ≤ m) (he : x % 2 = m % 2) :
+    Valid (m+1) (setAt m x a) := by
+  constructor
+  · intro i
+    by_cases h : i = m
+    · subst i; simpa [setAt] using hx
+    · simpa [setAt, h] using ha.bound i
+  · intro i
+    by_cases h : i = m
+    · subst i; simpa [setAt] using he
+    · simpa [setAt, h] using ha.parity i
+  · intro i hi
+    simp [setAt, show i ≠ m by omega, ha.fixed i (by omega)]
+
 theorem run_surjective (hp : IsPerm m p) : ∃ a, Valid m a ∧ run a m = p := by
   induction m generalizing p with
   | zero =>
@@ -284,25 +295,12 @@ theorem run_surjective (hp : IsPerm m p) : ∃ a, Valid m a ∧ run a m = p := b
     obtain ⟨x,u⟩ := hp.onto m
     obtain ⟨hx,he,hp'⟩ := erase_perm hp u
     obtain ⟨a,ha,eq⟩ := ih hp'
-    let b := fun i => if i = m then x else a i
-    have hb : Valid (m+1) b := by
-      refine ⟨?_, ?_, ?_⟩
-      · intro i
-        have := ha.bound i
-        unfold b
-        split <;> omega
-      · intro i
-        have := ha.parity i
-        unfold b
-        split <;> omega
-      · intro i hi
-        simp [b, show i ≠ m by omega, ha.fixed i (by omega)]
-    have low : run b m = run a m := by
+    have low : run (setAt m x a) m = run a m := by
       apply run_congr
       intro i hi
-      simp [b, Nat.ne_of_lt hi]
-    exact ⟨b, hb, by rw [run, low, eq, show b m = x by simp [b], splice_twice]⟩
-
+      simp [setAt, Nat.ne_of_lt hi]
+    refine ⟨_, extendCode ha hx he, ?_⟩
+    rw [run, low, eq, show setAt m x a m = x by simp [setAt], splice_twice]
 
 /-! ## Turning instructions into squares -/
 
@@ -347,7 +345,6 @@ theorem stage_iff (hq : Inside n q) (hr : Inside n r) : stage n q = stage n r �
   unfold Inside at hq hr
   unfold stage diagonal
   split <;> split <;> omega
-
 
 /-- A board is a set of squares. A duplicate-free listing certifies the number
 of pieces but is not part of the data of a board. -/
@@ -448,19 +445,7 @@ theorem instructions_surjective (hB : Safe n B) :
       rw [← f, ← e]
       exact (pack (hB.inside _ bq)).1
   have hvalid : Valid (2*n+1) a := by
-    constructor
-    · intro i
-      have := key i
-      unfold Allowed at this
-      omega
-    · intro i
-      have := key i
-      unfold Allowed at this
-      omega
-    · intro i _
-      have := key i
-      unfold Allowed at this
-      omega
+    constructor <;> intro i <;> have hi := key i <;> unfold Allowed at hi <;> omega
   refine ⟨a, hvalid, ?_⟩
   funext q
   apply propext
@@ -485,7 +470,6 @@ theorem instructions_surjective (hB : Safe n B) :
     · exact mem_used.mpr ⟨v.1.1, by rw [← f]; exact v.1.2.1⟩
     · rw [← f]
       exact v.2
-
 
 /-! ## Assembling the bijections -/
 
@@ -582,7 +566,6 @@ theorem oeis_A187235 (n : Nat) :
 #print axioms placements_and_cycles
 #print axioms oeis_A187235
 
-
 /-! ## Exact cardinalities
 
 The code count has a two-term recurrence. We certify its output by constructing
@@ -603,8 +586,6 @@ theorem choices_spec : x ∈ choices m ↔ x < m ∧ x%2 = m%2 := by
 theorem choices_nodup (m : Nat) : (choices m).Nodup := by
   exact List.nodup_range.map _ (fun i j h e => by omega)
 
-def setAt (m x : Nat) (a : Nat → Nat) (i : Nat) := if i = m then x else a i
-
 theorem setAt_used (a : Nat → Nat) (m x : Nat) :
     (used m (setAt m x a)) = used m a := by
   apply List.filter_congr
@@ -614,38 +595,14 @@ theorem setAt_used (a : Nat → Nat) (m x : Nat) :
 
 theorem clearLast (ha : Valid (m+1) a) : Valid m (setAt m m a) := by
   constructor
-  · intro i
-    unfold setAt
-    split
-    · omega
-    exact ha.bound i
-  · intro i
-    unfold setAt
-    split
-    · omega
-    exact ha.parity i
-  · intro i hi
-    unfold setAt
-    split
-    · omega
-    exact ha.fixed _ (by omega)
+  · intro i; unfold setAt; split <;> first | omega | exact ha.bound i
+  · intro i; unfold setAt; split <;> first | omega | exact ha.parity i
+  · intro i hi; unfold setAt; split <;> first | omega | exact ha.fixed i (by omega)
 
 theorem addLast (ha : Valid m a) (hx : x ∈ choices m) :
     Valid (m+1) (setAt m x a) := by
-  have he := choices_spec.mp hx
-  constructor
-  · intro i
-    unfold setAt
-    split
-    · omega
-    exact ha.bound i
-  · intro i
-    unfold setAt
-    split
-    · omega
-    exact ha.parity i
-  · intro i hi
-    simp [setAt, ha.fixed i (by omega), show i ≠ m by omega]
+  obtain ⟨lt, parity⟩ := choices_spec.mp hx
+  exact extendCode ha (Nat.le_of_lt lt) parity
 
 def codes : Nat → Nat → List (Nat → Nat)
   | 0, 0 => [id]
@@ -706,7 +663,6 @@ theorem codes_spec : a ∈ codes m k ↔ Valid m a ∧ (used m a).length = k := 
           simpa [lt] using j
         · funext i
           by_cases em : i = m <;> simp [setAt, em]
-
 
 theorem codes_nodup (m k : Nat) : (codes m k).Nodup := by
   induction m generalizing k with

@@ -45,63 +45,25 @@ private theorem valid_row {q s t lo : Nat} (ht : t < q) (hq : 2 ≤ q)
     rw [if_neg a, show gap (s+t-q) s = q-t by unfold gap; omega]
     exact ⟨by omega, by omega, by omega, by omega, gd⟩
 
-private theorem primitive_rows (n q s m : Nat) (hn : q ≤ n) (hm : m ≤ q) :
-    ∃ ys : List Nat, ys.Nodup ∧
-      ys.length = total (fun t => if Nat.gcd t q = 1 then 1 else 0) m ∧
-      ∀ y ∈ ys, ∃ t, t < m ∧ Nat.gcd t q = 1 ∧ y = chooseRow n q s t := by
-  induction m with
-  | zero => exact ⟨[], by simp, rfl, by simp⟩
-  | succ m ih =>
-    obtain ⟨ys, nd, len, all⟩ := ih (by omega)
-    by_cases h : Nat.gcd m q = 1
-    · refine ⟨chooseRow n q s m :: ys, ?_, ?_, ?_⟩
-      · refine List.nodup_cons.mpr ⟨?_, nd⟩
-        intro mem
-        obtain ⟨t, ht, _, e⟩ := all _ mem
-        have eq := row_injective (n:=n) (q:=q) (s:=s) (t:=m) (b:=t) hn hm (by omega) e
-        omega
-      · rw [List.length_cons, len, total_succ _ m, if_pos h]
-      · intro y hy
-        rcases List.mem_cons.mp hy with e | e
-        · exact ⟨m, Nat.lt_succ_self m, h, e⟩
-        · obtain ⟨t, ht, hg, eq⟩ := all y e
-          exact ⟨t, Nat.lt_succ_of_lt ht, hg, eq⟩
-    · refine ⟨ys, nd, ?_, ?_⟩
-      · rw [len, total_succ _ m, if_neg h, Nat.add_zero]
-      · intro y hy
-        obtain ⟨t, ht, hg, eq⟩ := all y hy
-        exact ⟨t, Nat.lt_succ_of_lt ht, hg, eq⟩
-
-private def blocked (s : Nat) : List Nat → List Nat
-  | [] => []
-  | a :: ds => (s+a) :: (s-a) :: blocked s ds
+private def blocked (s : Nat) (ds : List Nat) :=
+  ds.flatMap fun a => [s+a, s-a]
 
 private theorem blocked_size (s : Nat) (ds : List Nat) :
     (blocked s ds).length = 2*ds.length := by
-  induction ds with
-  | nil => rfl
-  | cons x xs ih =>
-    rw [blocked, List.length_cons, List.length_cons, ih, List.length_cons]
-    omega
+  rw [blocked, List.length_flatMap]
+  change (ds.map (fun _ => 2)).sum = _
+  rw [List.map_const', List.sum_replicate_nat, Nat.mul_comm]
 
 private theorem mem_blocked (s y : Nat) (ds : List Nat) (h : gap y s ∈ ds) :
     y ∈ blocked s ds := by
-  induction ds with
-  | nil => simp at h
-  | cons x xs ih =>
-    rw [blocked, List.mem_cons, List.mem_cons]
-    rcases List.mem_cons.mp h with e | e
-    · unfold gap at e
-      by_cases hys : s ≤ y
-      · exact Or.inl (by omega)
-      · exact Or.inr (Or.inl (by omega))
-    · exact Or.inr (Or.inr (ih e))
+  refine List.mem_flatMap.mpr ⟨_, h, ?_⟩
+  simp only [List.mem_cons, List.not_mem_nil, gap]
+  omega
 
 open Classical in
-private noncomputable def targets (π : Fin n → Fin n) (u : Fin n) (q : Nat) :
-    List (Fin n) → List Nat
-  | [] => []
-  | v :: vs => if hit π u v q then (π v).val :: targets π u q vs else targets π u q vs
+private noncomputable def targets (π : Fin n → Fin n) (u : Fin n) (q : Nat)
+    (vs : List (Fin n)) :=
+  (vs.filter (fun v => decide (hit π u v q))).map (fun v => (π v).val)
 
 private theorem targets_size (π : Fin n → Fin n) (u : Fin n) (q : Nat)
     (vs : List (Fin n)) :
@@ -109,27 +71,7 @@ private theorem targets_size (π : Fin n → Fin n) (u : Fin n) (q : Nat)
   induction vs with
   | nil => rfl
   | cons v vs ih =>
-    rw [targets, across]
-    by_cases h : hit π u v q
-    · have one : bonus π u v q = 1 := by unfold bonus; rw [if_pos h]
-      rw [if_pos h, List.length_cons, ih, one, Nat.add_comm]
-    · have zero : bonus π u v q = 0 := by unfold bonus; rw [if_neg h]
-      rw [if_neg h, ih, zero, Nat.zero_add]
-
-private theorem mem_targets {π : Fin n → Fin n} {u v : Fin n} {q : Nat}
-    (vs : List (Fin n)) (hv : v ∈ vs) (h : hit π u v q) :
-    (π v).val ∈ targets π u q vs := by
-  induction vs with
-  | nil => simp at hv
-  | cons t ts ih =>
-    rw [targets]
-    rcases List.mem_cons.mp hv with e | e
-    · subst t
-      rw [if_pos h]
-      exact List.mem_cons.mpr (Or.inl rfl)
-    · split
-      · exact List.mem_cons.mpr (Or.inr (ih e))
-      · exact ih e
+    by_cases h : hit π u v q <;> simp [targets, across, bonus, h, Nat.add_comm] at ih ⊢ <;> omega
 
 /-- The total number of primitive opportunities for this q is at most the
 number of excluded rows plus twice the number of existing q-directions
@@ -142,12 +84,18 @@ theorem row_count (π : Fin n → Fin n) (u w : Fin n)
       y ∈ excluded ∨ y = (π u).val ∨ ∃ v ∈ vs, y = (π v).val)
     (seen : ∀ a, present π (a,q) → a ∈ old) :
     phi q ≤ excluded.length + 2*old.length + across (fun v => bonus π u v q) vs := by
-  obtain ⟨ys, nd, len, all⟩ := primitive_rows n q (π w).val q (by omega) (Nat.le_refl q)
+  classical
+  let ys := (residues q).map (chooseRow n q (π w).val)
+  have nd : ys.Nodup := by
+    apply (List.nodup_range.filter _).map_injOn
+    intro t ht b hb
+    exact row_injective (by omega) (mem_residues.mp ht).1 (mem_residues.mp hb).1
   have sub : ys ⊆ (excluded ++ blocked (π w).val old) ++ targets π u q vs := by
     intro y hy
-    obtain ⟨t, ht, hg, eq⟩ := all y hy
+    obtain ⟨t, mem, eq⟩ := List.mem_map.mp hy
+    obtain ⟨ht, hg⟩ := mem_residues.mp mem
     have good := valid_row ht hq hlo hs (π w).isLt hg
-    rw [← eq] at good
+    rw [eq] at good
     obtain ⟨yl, yu, pos, lt, cop⟩ := good
     rw [List.mem_append, List.mem_append]
     by_cases existed : present π (gap y (π w).val, q)
@@ -168,9 +116,9 @@ theorem row_count (π : Fin n → Fin n) (u w : Fin n)
       have actual : hit π u v q :=
         coordinate_hit π u v w hx (by omega) (congrArg (fun z => gap z (π w).val) ey.symm)
           pos lt cop existed
-      exact Or.inr (ey.symm ▸ mem_targets vs hv actual)
+      exact Or.inr (List.mem_map.mpr ⟨v, List.mem_filter.mpr ⟨hv, decide_eq_true actual⟩, ey.symm⟩)
   have count := nd.length_le_of_subset sub
-  rw [len, List.length_append, List.length_append, blocked_size, targets_size] at count
-  exact count
+  simpa only [ys, List.length_map, ← phi_eq_length, List.length_append, blocked_size, targets_size]
+    using count
 
 end RookSwap.Rows

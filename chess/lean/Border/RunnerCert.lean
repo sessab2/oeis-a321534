@@ -53,7 +53,6 @@ def checks (N x y : Nat) (c : Cert) : Bool :=
       decide (budget N c i j true ≤ bound N x y i j ∧
        (¬(i = x ∧ j = y) → budget N c i j false ≤ bound N x y i j))
 
-
 theorem check_at {N x y : Nat} {c : Cert} (h : checks N x y c = true)
     (i j : Nat) (hi : i ≤ N) (hj : j ≤ N) :
     ((List.range 8).all (fun t => lineTest N c t i j) = true) ∧
@@ -71,7 +70,6 @@ theorem line_valid {N x y : Nat} {c : Cert} (h : checks N x y c = true)
          fun i j hi hj => (hv i j hi hj).2.1,
          fun i j hi hj => (hv i j hi hj).2.2⟩
 
-
 def accounting (N : Nat) (c : Cert) (b : Board) (i j : Nat) : Int :=
   adjusted true (line N c 0) b i j +
   adjusted true (line N c 1) (flipX N b) (N-i) j +
@@ -83,32 +81,11 @@ def accounting (N : Nat) (c : Cert) (b : Board) (i j : Nat) : Int :=
    adjusted false (line N c 7) (flipX N (swap b)) (N-j) i)
 
 theorem grid_accounting {N : Nat} {x y : Nat} {c : Cert} (h : checks N x y c = true) (b : Board) :
-    grid N (accounting N c b) = 36 * score true N b := by
-  have flip1 (f : Grid) : grid N (fun i j => f (N-i) j) = grid N f := by
-    exact reverseRow f N
-  have flip2 (f : Grid) : grid N (fun i j => f i (N-j)) = grid N f := by
-    simp only [grid, total_reverse]
-  have flip3 (f : Grid) : grid N (fun i j => f (N-i) (N-j)) = grid N f := by
-    simp only [grid, total_reverse, reverseRow]
-  have swap1 (f : Grid) : grid N (fun i j => f j i) = grid N f := by
-    exact (total_swap f _ _).symm
-  have swap2 (f : Grid) : grid N (fun i j => f (N-j) i) = grid N f :=
-    (swap1 (fun i j => f (N-i) j)).trans (flip1 f)
-  unfold accounting score
-  simp only [grid_add, if_true, grid_four, grid_cross]
-  rw [flip1 (adjusted true (line N c 1) _), flip2 (adjusted true (line N c 2) _),
-    flip3 (adjusted true (line N c 3) _), flip1 (adjusted false (line N c 5) _),
-    swap1 (adjusted false (line N c 6) (swap b)), swap2 (adjusted false (line N c 7) _)]
-  rw [adjusted_grid (d:=true) (line_valid h 0 (by decide)),
-      adjusted_grid (d:=true) (line_valid h 1 (by decide)),
-      adjusted_grid (d:=true) (line_valid h 2 (by decide)),
-      adjusted_grid (d:=true) (line_valid h 3 (by decide)),
-      adjusted_grid (d:=false) (line_valid h 4 (by decide)),
-      adjusted_grid (d:=false) (line_valid h 5 (by decide)),
-      adjusted_grid (d:=false) (line_valid h 6 (by decide)),
-      adjusted_grid (d:=false) (line_valid h 7 (by decide))]
-  omega
-
+    grid N (accounting N c b) = 36 * score true N b :=
+  grid_eight (line_valid h 0 (by decide)) (line_valid h 1 (by decide))
+    (line_valid h 2 (by decide)) (line_valid h 3 (by decide))
+    (line_valid h 4 (by decide)) (line_valid h 5 (by decide))
+    (line_valid h 6 (by decide)) (line_valid h 7 (by decide)) b
 
 theorem accounting_le {N : Nat} {x y : Nat} {c : Cert} (h : checks N x y c = true) (b : Board)
     (i j : Nat) (hi : i ≤ N) (hj : j ≤ N) :
@@ -119,20 +96,12 @@ theorem accounting_le {N : Nat} {x y : Nat} {c : Cert} (h : checks N x y c = tru
   have d2 := adjusted_le (line_valid h 1 (by decide)) (flipX N b) (N-i) j hu hj
   have d3 := adjusted_le (line_valid h 2 (by decide)) (flipY N b) i (N-j) hi hv
   have d4 := adjusted_le (line_valid h 3 (by decide)) (flipY N (flipX N b)) (N-i) (N-j) hu hv
-  have eqX : flipX N b (N-i) j = b i j := by simp [flipX, Nat.sub_sub_self hi]
-  have eqY : flipY N b i (N-j) = b i j := by simp [flipY, Nat.sub_sub_self hj]
-  have eqZ : flipY N (flipX N b) (N-i) (N-j) = b i j := by
-    simp [flipX, flipY, Nat.sub_sub_self hi, Nat.sub_sub_self hj]
-  rw [eqX] at d2
-  rw [eqY] at d3
-  rw [eqZ] at d4
+  simp only [flipX, flipY, Nat.sub_sub_self hi, Nat.sub_sub_self hj] at d2 d3 d4
   have a1 := adjusted_le (line_valid h 4 (by decide)) b i j hi hj
   have a2 := adjusted_le (line_valid h 5 (by decide)) (flipX N b) (N-i) j hu hj
   have a3 := adjusted_le (line_valid h 6 (by decide)) (swap b) j i hj hi
   have a4 := adjusted_le (line_valid h 7 (by decide)) (flipX N (swap b)) (N-j) i hv hi
-  rw [eqX] at a2
-  rw [show flipX N (swap b) (N-j) i = b i j by simp [flipX, swap, Nat.sub_sub_self hj]] at a4
-  rw [show swap b j i = b i j by rfl] at a3
+  simp only [flipX, swap, Nat.sub_sub_self hi, Nat.sub_sub_self hj] at a2 a3 a4
   simp [line, dist, Nat.sub_sub_self hi, Nat.sub_sub_self hj] at d1 d2 d3 d4 a1 a2 a3 a4
   unfold accounting budget
   omega

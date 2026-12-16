@@ -14,7 +14,7 @@
 \date{16 December 2026}
 \maketitle
 
-Place one rook in each row and column of an $n\times n$ board, $n\ge4$. The \emph{score} counts directions between pairs of rooks, identifying proportional gaps up to sign changes and interchange of the axes. Peter Kagey's $\seq{321531}$ asks for the maximum and $\seq{321532}$ counts the maximizers. Here we ask for the least score $L(n)$ after excluding the two straight diagonals, which both score one. These are the only collinear boards since a line through all rooks must span both axes.
+Place one rook in each row and column of an $n\times n$ board, $n\ge4$. Score each direction once, ignoring scale, sign changes and exchange of axes. Peter Kagey's $\seq{321531}$ asks for the maximum and $\seq{321532}$ counts the winners. We seek the minimum $L(n)$ off a straight line. Only the two long diagonals are collinear placements, since a line through all rooks must span both axes.
 
 \section{A theorem for the two diagonals}
 Constrain all rooks to the union of the two long diagonals. Write $D(n)$ for the least score of such a noncollinear board. Set $m=\lfloor n/2\rfloor$. Measure distances from the middle along one coordinate, doubling them on an even board. The positive distances are
@@ -24,7 +24,7 @@ Constrain all rooks to the union of the two long diagonals. Write $D(n)$ for the
  \{1,3,\ldots,2m-1\}& n=2m.
  \end{cases}
 \]
-At each radius $r$, the two opposite columns must use the two corresponding rows. They choose one diagonal together. Color $r$ by this choice. The center, when present, is forced.
+At radius $r$ the two opposite columns must use the two corresponding rows. Color $r$ by the diagonal they choose together. The center, if present, is forced.
 
 \noindent\begin{minipage}[c]{.22\linewidth}
 \centering

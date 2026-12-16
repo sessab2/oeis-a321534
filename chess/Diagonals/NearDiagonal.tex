@@ -11,7 +11,7 @@
 \title{How far from the diagonal must a counterexample lie?}
 \date{16 December 2026}
 \maketitle
-Number the rows and columns from $0$ to $n-1$. Place rooks at $(i,\pi(i))$ for a permutation $\pi$. As in \href{https://oeis.org/A321531}{A321531}, two directions agree if their gaps agree up to scale, sign changes and interchange of coordinates. We seek the \emph{fewest} directions on a noncollinear board. Let $B(n)$ be the best score obtained by swapping two rows of the identity board.
+Place rooks at $(i,\pi(i))$ for a permutation $\pi$ of $0,\ldots,n-1$. As in \href{https://oeis.org/A321531}{A321531}, count directions up to scale, sign changes and exchange of axes. We seek the \emph{fewest} directions off a straight line. Let $B(n)$ be the minimum over all single swaps of two rows of the identity board.
 
 \term{Theorem.} For every $n\ge32$, the minimum among noncollinear placements with at least $15n/16$ rooks on one long diagonal is $B(n)$.
 

@@ -1,6 +1,6 @@
 # A finite parity correction for arbitrary board sizes
 
-Here is an optional correction to any gap-set bound $U_n(D)$ from [HighGap.md](HighGap.md). It needs no limiting statements. Take $D$ among the gaps $d\ge n/2$, and put $W=U_n(D)-\mathrm{score}$. Keep the token and charge definitions from [StripBound.md](StripBound.md), now using genuine coprimality.
+Choose any set $D$ of gaps $d\ge n/2$. We sharpen the [gap bound](HighGap.md) at finite $n$ by bounding $W=U_n(D)-\mathrm{score}$ from below. Use the [tokens and charges](StripBound.md) with exact coprimality tests.
 
 Choose integers $2\le b\le s<n/2$. At each end of an axis call the outermost $s$ positions a strip and the outermost $b$ positions its core. Join opposite strips at even gaps in $D$. Write $u$ for the smallest degree from a core vertex to the opposite core and $v$ for the smallest degree from any strip vertex to the opposite core. Set
 

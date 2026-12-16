@@ -38,34 +38,13 @@ theorem mem_raw (π : Fin n → Fin n) (d : Direction) :
     refine ⟨j, List.mem_finRange j, ?_⟩
     simp [he, hd]
 
-def distinct : List Direction → List Direction
-  | [] => []
-  | x :: xs => if x ∈ xs then distinct xs else x :: distinct xs
+def distinct : List Direction → List Direction := List.keepLast
 
 theorem mem_distinct (xs : List Direction) (d : Direction) :
-    d ∈ distinct xs ↔ d ∈ xs := by
-  induction xs with
-  | nil => simp [distinct]
-  | cons x xs ih =>
-    by_cases h : x ∈ xs
-    · rw [distinct, if_pos h, ih, List.mem_cons]
-      constructor
-      · exact Or.inr
-      · rintro (e | e)
-        · rw [e]
-          exact h
-        · exact e
-    · rw [distinct, if_neg h, List.mem_cons, List.mem_cons, ih]
+    d ∈ distinct xs ↔ d ∈ xs := (List.keepLast_spec xs).2 d
 
-theorem nodup_distinct (xs : List Direction) : (distinct xs).Nodup := by
-  induction xs with
-  | nil => simp [distinct]
-  | cons x xs ih =>
-    by_cases h : x ∈ xs
-    · rw [distinct, if_pos h]
-      exact ih
-    · rw [distinct, if_neg h, List.nodup_cons]
-      exact ⟨fun m => h ((mem_distinct xs x).mp m), ih⟩
+theorem nodup_distinct (xs : List Direction) : (distinct xs).Nodup :=
+  (List.keepLast_spec xs).1
 
 def directions (π : Fin n → Fin n) := distinct (raw π)
 def score (π : Fin n → Fin n) := (directions π).length

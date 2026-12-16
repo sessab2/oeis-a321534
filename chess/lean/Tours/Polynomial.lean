@@ -53,21 +53,28 @@ theorem polynomial (h : bounded xs B = true) (hn : B ≤ n) :
     grind
 
 
-
 variable {f : Nat → Nat} {x y z : Int}
+
+theorem third_eq (hn : 3 ≤ n) :
+    third f n = (f n : Int) - 3*f (n-1) + 3*f (n-2) - f (n-3) := by
+  rw [third, if_pos (show 1 ≤ n by omega), if_pos (show 2 ≤ n by omega), if_pos hn]
+
+theorem quadratic_diff (x y z : Int) (hn : 3 ≤ n) :
+    let Q := fun m : Nat => x*m*m - y*m + z
+    Q n - 3*Q (n-1) + 3*Q (n-2) - Q (n-3) = 0 := by
+  dsimp
+  rw [Int.ofNat_sub (show 1 ≤ n by omega), Int.ofNat_sub (show 2 ≤ n by omega),
+    Int.ofNat_sub hn]
+  grind
 
 /-- The third backward difference vanishes once all four arguments
 are in the quadratic part of the sequence. -/
 theorem third_of_quadratic
     (poly : ∀ n, B ≤ n → (f n : Int) = x * n * n - y * n + z)
     (hn : B+2 < n) : third f n = 0 := by
-  have h1 : 1 ≤ n := by omega
-  have h2 : 2 ≤ n := by omega
-  have h3 : 3 ≤ n := by omega
-  rw [third, if_pos h1, if_pos h2, if_pos h3, poly _ (by omega),
-      poly (n-1) (by omega), poly (n-2) (by omega), poly (n-3) (by omega),
-      Int.ofNat_sub h1, Int.ofNat_sub h2, Int.ofNat_sub h3]
-  grind
+  rw [third_eq (by omega), poly _ (by omega), poly (n-1) (by omega),
+      poly (n-2) (by omega), poly (n-3) (by omega)]
+  exact quadratic_diff x y z (by omega)
 
 theorem third_zero (h : bounded xs B = true) (hn : B+2 < n) :
     third (placements xs) n = 0 :=

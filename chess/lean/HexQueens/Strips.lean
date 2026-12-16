@@ -174,11 +174,12 @@ theorem certified {n d : Nat} {ss : List Segment} (h : verify n d ss = true) (t 
     ∃ ps : List Cell, (∀ p ∈ ps, inside (n+60*t) p) ∧ ps.Pairwise nonattacking ∧
     2*(n+60*t)-1 ≤ ps.length + d := by
   simp only [verify,Bool.and_eq_true,decide_eq_true_eq,List.all_eq_true] at h
-  refine ⟨ss.flatMap (row t), ?_, safe t ss h.2, ?_⟩
+  obtain ⟨⟨⟨count,bound⟩,fit⟩,pairs⟩ := h
+  refine ⟨ss.flatMap (row t), ?_, safe t ss pairs, ?_⟩
   · intro p hp
     obtain ⟨s,hs,hp'⟩ := List.mem_flatMap.mp hp
-    exact on_board (h.1.2 s hs) hp'
-  · rw [size,h.1.1.1]
+    exact on_board (fit s hs) hp'
+  · rw [size,count]
     omega
 
 #print axioms certified

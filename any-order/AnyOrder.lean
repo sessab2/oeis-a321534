@@ -34,29 +34,16 @@ theorem mem_arrange (k : Nat) (rows p : List Nat) :
     cases p with
     | nil => simp [arrange, List.mem_flatMap]
     | cons a t =>
-      rw [arrange, List.mem_flatMap, List.cons_perm_iff_perm_erase]
-      constructor
-      · rintro ⟨x, hx, h⟩
-        obtain ⟨u, hu, e⟩ := List.mem_map.mp h
-        obtain ⟨ex, eu⟩ := List.cons.inj e
-        subst x u
-        obtain ⟨hl, hp⟩ := (ih _ _).mp hu
-        exact ⟨by rw [List.length_cons, hl], hx, hp⟩
-      · rintro ⟨hl, ha, hp⟩
-        rw [List.length_cons] at hl
-        exact ⟨a, ha, List.mem_map.mpr ⟨t, (ih _ _).mpr ⟨by omega, hp⟩, rfl⟩⟩
+      simp [arrange, List.mem_flatMap, List.cons_perm_iff_perm_erase, ih,
+        and_assoc, and_left_comm, and_comm]
 
 def boards (n : Nat) := arrange n (List.range n)
 
 /-- No invalid placement is admitted, and no valid placement is skipped. -/
 theorem mem_boards (n : Nat) (p : List Nat) :
     p ∈ boards n ↔ Board n p := by
-  unfold boards Board
-  rw [mem_arrange]
-  constructor
-  · exact fun h => h.2
-  · intro h
-    exact ⟨h.length_eq.trans (List.length_range), h⟩
+  rw [boards, mem_arrange, Board]
+  exact ⟨And.right, fun h => ⟨h.length_eq.trans List.length_range, h⟩⟩
 
 def direction (dx dy : Nat) : Nat × Nat :=
   let g := Nat.gcd dx dy
@@ -115,22 +102,15 @@ private theorem unique_spec (xs : List (List Nat)) :
   induction xs with
   | nil => simp [uniqueBoards]
   | cons x xs ih =>
-    obtain ⟨nd, ok⟩ := ih
-    by_cases h : x ∈ xs
-    · rw [uniqueBoards, if_pos h]
-      refine ⟨nd, ?_⟩
-      intro p
-      rw [ok, List.mem_cons]
-      constructor
-      · exact Or.inr
-      · rintro (e | e)
-        · rw [e]
-          exact h
-        · exact e
-    · rw [uniqueBoards, if_neg h, List.nodup_cons]
-      refine ⟨⟨fun m => h ((ok x).mp m), nd⟩, ?_⟩
-      intro p
-      rw [List.mem_cons, List.mem_cons, ok]
+    obtain ⟨nd, mem⟩ := ih
+    rw [uniqueBoards]
+    split
+    · rename_i h
+      exact ⟨nd, fun a => by
+        rw [mem, List.mem_cons]
+        exact ⟨Or.inr, fun e => e.elim (· ▸ h) id⟩⟩
+    · simp only [List.nodup_cons, nd, mem, List.mem_cons]
+      simp_all
 
 private theorem fold_le (xs : List (List Nat × Nat)) (start bound : Nat) :
     xs.foldl (fun m x => max m x.2) start ≤ bound ↔
@@ -138,53 +118,21 @@ private theorem fold_le (xs : List (List Nat × Nat)) (start bound : Nat) :
   induction xs generalizing start with
   | nil => simp
   | cons x xs ih =>
-    rw [List.foldl_cons, ih]
-    constructor
-    · rintro ⟨le, ok⟩
-      refine ⟨by omega, ?_⟩
-      intro y hy
-      rcases List.mem_cons.mp hy with e | e
-      · rw [e]
-        omega
-      · exact ok y e
-    · rintro ⟨le, ok⟩
-      have hx : x.2 ≤ bound := ok x (by simp)
-      exact ⟨by omega, fun y hy => ok y (List.mem_cons.mpr (Or.inr hy))⟩
+    simp only [List.foldl_cons, ih, Nat.max_le, List.forall_mem_cons, and_assoc]
 
 theorem maximum_le_iff (n bound : Nat) :
     maximum n ≤ bound ↔ ∀ p, Board n p → score p ≤ bound := by
-  unfold maximum
-  rw [fold_le]
-  constructor
-  · rintro ⟨_, ok⟩ p hp
-    exact ok (p, score p) (List.mem_map.mpr ⟨p, (mem_boards n p).mpr hp, rfl⟩)
-  · intro h
-    refine ⟨Nat.zero_le _, ?_⟩
-    intro x hx
-    obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hx
-    exact h p ((mem_boards n p).mp hp)
+  simp [maximum, fold_le, scoredBoards, mem_boards]
 
 theorem winner_iff (n : Nat) (p : List Nat) : p ∈ winners n ↔ Optimal n p := by
-  change p ∈ uniqueBoards (((scoredBoards n).filter fun x => x.2 == maximum n).map Prod.fst) ↔ _
-  rw [(unique_spec _).2, List.mem_map]
+  simp only [winners, (unique_spec _).2, List.mem_map, List.mem_filter,
+    scoredBoards, mem_boards, beq_iff_eq, Optimal, ← maximum_le_iff]
   have upper := (maximum_le_iff n (maximum n)).mp (Nat.le_refl _)
   constructor
-  · rintro ⟨x, hx, e⟩
-    obtain ⟨hx', hs⟩ := List.mem_filter.mp hx
-    obtain ⟨w, hw, rfl⟩ := List.mem_map.mp hx'
-    change w = p at e
-    subst w
-    have eq : score p = maximum n := eq_of_beq hs
-    refine ⟨(mem_boards n p).mp hw, ?_⟩
-    intro z hz
-    rw [eq]
-    exact upper z hz
+  · rintro ⟨_, ⟨⟨b, hb, rfl⟩, eq⟩, rfl⟩
+    exact ⟨hb, Nat.le_of_eq eq.symm⟩
   · rintro ⟨hp, opt⟩
-    have eq : score p = maximum n :=
-      Nat.le_antisymm (upper p hp) ((maximum_le_iff n (score p)).mpr opt)
-    refine ⟨(p, score p), List.mem_filter.mpr ⟨?_, ?_⟩, rfl⟩
-    · exact List.mem_map.mpr ⟨p, (mem_boards n p).mpr hp, rfl⟩
-    · simp [eq]
+    exact ⟨(p, score p), ⟨⟨p,hp,rfl⟩, Nat.le_antisymm (upper p hp) opt⟩, rfl⟩
 
 theorem winners_eq (n : Nat) :
     ∃ xs : List (List Nat), xs.Nodup ∧ (∀ p, p ∈ xs ↔ Optimal n p) ∧
@@ -364,12 +312,9 @@ theorem atLeast_pos (n t : Nat) : 0 < atLeast n t ↔ t ≤ maximum n := by
     | succ m =>
       apply Classical.byContradiction
       intro empty
-      have upper : maximum n ≤ m := by
-        apply (maximum_le_iff n m).mpr
-        intro p hp
-        have neg : ¬m+1 ≤ score p := fun le => empty ⟨p,hp,le⟩
-        omega
-      omega
+      apply Nat.not_le_of_gt h
+      apply (maximum_le_iff n m).mpr
+      exact fun p hp => Nat.not_lt.mp (fun gt => empty ⟨p,hp,gt⟩)
 
 theorem count_ties (n : Nat) : atLeast n (maximum n) = (counts n).2.1 := by
   obtain ⟨xs, nd, ok, eq, _⟩ := winners_eq n
@@ -391,10 +336,7 @@ theorem count_ties (n : Nat) : atLeast n (maximum n) = (counts n).2.1 := by
 theorem maximum_bound (n : Nat) : maximum n ≤ pairs n := by
   apply (maximum_le_iff n _).mpr
   intro p hp
-  have len := List.Perm.length_eq hp
-  rw [List.length_range] at len
-  have h := score_bound p
-  rwa [len] at h
+  simpa only [List.Perm.length_eq hp, List.length_range] using score_bound p
 
 /-- Start at an upper bound and decrease the threshold until the
 first positive count. All ties are counted on the successful pass. -/
@@ -497,14 +439,8 @@ theorem repeatTally_eq (r k : Nat) (p rows : List Nat) :
           pairs (p.length + (k+1)) - r + pairs p.length := by
       unfold repeats
       omega
-    rw [repeatTally, tally]
-    simp only [prune]
-    split
-    · rfl
-    · apply congrArg List.sum
-      apply List.map_congr_left
-      intro a _
-      rw [ih, List.length_append, List.length_singleton, Nat.add_right_comm p.length 1 k, Nat.add_assoc]
+    simp only [repeatTally, tally, prune, ih, List.length_append, List.length_singleton,
+      Nat.add_assoc, Nat.add_comm 1 k]
 
 def countRepeats (n r : Nat) := repeatTally r n [] (List.range n)
 
@@ -533,32 +469,24 @@ theorem countRepeats_pos (n r : Nat) :
 theorem first_success (n r : Nat) :
     (0 < countRepeats n r ∧ ∀ s < r, countRepeats n s = 0) ↔
       r = pairs n - maximum n := by
+  have zero (s : Nat) : countRepeats n s = 0 ↔ s < pairs n - maximum n := by
+    have := countRepeats_pos n s
+    omega
+  simp only [zero, countRepeats_pos]
   constructor
-  · rintro ⟨pos, least⟩
-    rw [countRepeats_pos] at pos
-    have hits := (countRepeats_pos n (pairs n - maximum n)).mpr (Nat.le_refl _)
-    by_cases e : pairs n - maximum n < r
-    · exact False.elim (Nat.ne_of_gt hits (least _ e))
-    · omega
-  · intro hr
-    constructor
-    · rw [countRepeats_pos, hr]
-      exact Nat.le_refl _
-    · intro s hs
-      have h : ¬0 < countRepeats n s := by rw [countRepeats_pos]; omega
-      omega
+  · rintro ⟨pos,least⟩
+    exact Nat.le_antisymm (Nat.not_lt.mp fun h => Nat.lt_irrefl _ (least _ h)) pos
+  · rintro rfl
+    exact ⟨Nat.le_refl _, fun _ lt => lt⟩
 
 /-- For every order the first successful allowance r yields both entries.
 The score is the total number of pairs minus r. Every survivor is a winner. -/
 theorem repeat_solution (n r : Nat)
     (pos : 0 < countRepeats n r) (least : ∀ s < r, countRepeats n s = 0) :
     (pairs n - r, countRepeats n r) = ((counts n).1, (counts n).2.1) := by
-  have eq := (first_success n r).mp ⟨pos, least⟩
-  have bound := maximum_bound n
-  have target : pairs n - r = maximum n := by omega
-  rw [countRepeats_eq, target, count_ties]
+  rw [countRepeats_eq, (first_success n r).mp ⟨pos, least⟩,
+      Nat.sub_sub_self (maximum_bound n), count_ties]
   rfl
-
 
 /-- A first success always exists, including at order one or on the empty board. -/
 theorem exists_first (n : Nat) :
@@ -591,11 +519,9 @@ theorem repeat_bin (n r : Nat) (hr : r ≤ pairs n) :
   rw [countRepeats_eq, ← score_bin]
   by_cases h : r = 0
   · have empty : atLeast n (pairs n + 1) = 0 := by
-      have h' : ¬ 0 < atLeast n (pairs n + 1) := by
-        rw [atLeast_pos]
-        have bound := maximum_bound n
-        omega
-      omega
+      apply Nat.eq_zero_of_not_pos
+      rw [atLeast_pos]
+      exact Nat.not_lt.mpr (maximum_bound n)
     simp only [h, if_true, Nat.sub_zero, empty]
   · rw [if_neg h, countRepeats_eq, show pairs n - (r - 1) = pairs n - r + 1 by omega]
 

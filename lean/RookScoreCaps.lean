@@ -39,27 +39,6 @@ theorem valid {a q : Nat} (legal : isPerm π) (hd : present π (a,q)) :
   · rw [normalize_comm]
     exact sorted_valid dy (by omega) xlt
 
-private theorem residues (q m : Nat) :
-    ∃ xs : List Nat, xs.length ≤ total (fun a => if Nat.gcd a q = 1 then 1 else 0) m ∧
-      xs.length ≤ m ∧ ∀ a, a < m → Nat.gcd a q = 1 → a ∈ xs := by
-  induction m with
-  | zero => exact ⟨[], Nat.le_refl _, Nat.le_refl _, fun _ h => False.elim (by omega)⟩
-  | succ m ih =>
-    obtain ⟨xs, len, le, ok⟩ := ih
-    rw [total_succ _ m]
-    by_cases h : Nat.gcd m q = 1
-    · rw [if_pos h]
-      refine ⟨m :: xs, by rw [List.length_cons]; omega, by rw [List.length_cons]; omega, ?_⟩
-      intro a ha hg
-      by_cases e : a = m
-      · exact List.mem_cons.mpr (Or.inl e)
-      · exact List.mem_cons.mpr (Or.inr (ok a (by omega) hg))
-    · rw [if_neg h]
-      refine ⟨xs, by omega, by omega, ?_⟩
-      intro a ha hg
-      have ne : a ≠ m := fun e => h (e ▸ hg)
-      exact ok a (by omega) hg
-
 theorem phi_labels (legal : isPerm π) (q : Nat) :
     ∃ ds : List Nat, ds.length ≤ phi q ∧ ds.length ≤ q ∧
       ∀ a, present π (a,q) → a ∈ ds := by
@@ -69,15 +48,15 @@ theorem phi_labels (legal : isPerm π) (q : Nat) :
     intro a ha
     obtain ⟨pos, le, _⟩ := valid legal ha
     exact List.mem_singleton.mpr (by omega)
-  obtain ⟨xs, len, le, ok⟩ := residues q q
-  refine ⟨xs, len, le, ?_⟩
+  rw [phi_eq_length]
+  refine ⟨residues q, Nat.le_refl _, by rw [← phi_eq_length]; exact phi_le q, ?_⟩
   intro a ha
   obtain ⟨_, bound, _, hg⟩ := valid legal ha
   have ne : a ≠ q := by
     intro e
     rw [e, Nat.gcd_self] at hg
     exact h hg
-  exact ok a (by omega) hg
+  exact mem_residues.mpr ⟨by omega, hg⟩
 
 private theorem combined_labels (legal : isPerm π) (bound : Nat → Nat)
     (small : ∀ q, 2*q < n → q ≤ bound q)

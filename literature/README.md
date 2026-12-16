@@ -2,7 +2,7 @@
 
 [Research scoreboard](../SCOREBOARD.md) · [Illustrated index](../README.md) · Reviewed 16 December 2026
 
-A record can hide three different questions. Can a knight jump 61 times on a 10 × 10 board? Can it jump 62 times? How many paths tie at 61? We found earlier answers to the first two. The [third](knight.md) is a possible contribution.
+On a 10 × 10 board, can a knight make 61 uncrossed moves? Can it make 62? How many routes tie at 61? We found earlier answers to the first two questions. The [third](knight.md) is a possible contribution.
 
 | Review | What to look for |
 | --- | --- |
@@ -15,10 +15,10 @@ A record can hide three different questions. Can a knight jump 61 times on a 10 
 
 ## How to read the evidence
 
-We searched by sequence number, problem description, formula and distinctive counts. We followed references in OEIS and checked related papers, preprints, puzzle archives, author pages, computation logs and public proof repositories, including [math0](https://github.com/Foundation-0/math0) and [Open Math Agents](https://github.com/lefttosolve2/open-math-agents). We checked the definitions and ranges of the claims. For example, a result for ordinary slopes can fail for OEIS directions. A proof for a single board size can leave the general case untouched.
+We searched by sequence number, description, formula and distinctive counts. We followed OEIS references into papers, preprints, puzzle archives, author pages, computation logs and proof repositories including [math0](https://github.com/Foundation-0/math0) and [Open Math Agents](https://github.com/lefttosolve2/open-math-agents). We checked definitions and ranges. Ordinary slopes and OEIS directions, for example, give different counts.
 
-The review compares the results in [this snapshot](https://github.com/sessab2/oeis-a321534/tree/4fb9116b9fee8899fbb781aa9c5e7ab5afc4b2b4) with earlier public evidence. An entry can still say “conjecture” after a proof appears elsewhere. We credit an earlier proof even if the entry has yet to cite it. For a numerical extension we compare with the largest exact result we found, including results outside OEIS.
+We compared [this snapshot](https://github.com/sessab2/oeis-a321534/tree/4fb9116b9fee8899fbb781aa9c5e7ab5afc4b2b4) with the earliest proofs and largest exact counts we found, including work outside OEIS. We credit a prior proof even when OEIS still calls the result a conjecture.
 
-This was an AI-assisted literature search. It cannot exclude unindexed papers, private computations, inaccessible archives or work described under other names. The source links document what we located. We did not rerun every external program or audit every earlier proof. Here “open” means unresolved in this project and in the sources we found.
+This AI-assisted review may miss private, inaccessible or unindexed work, especially under other names. We did not audit every proof or rerun every program. “Open” means unresolved here and in the sources we found.
 
-Corrections are welcome. Please give the result, a dated source and the relevant page, theorem or computation in a [GitHub issue](https://github.com/sessab2/oeis-a321534/issues).
+For corrections, please [open an issue](https://github.com/sessab2/oeis-a321534/issues) with a dated source and the relevant page, theorem or computation.

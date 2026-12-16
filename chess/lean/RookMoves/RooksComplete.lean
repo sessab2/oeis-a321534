@@ -170,7 +170,6 @@ theorem along_as_total (N : Nat) (l : Line) : along N l = total (N+2) (reach l) 
   have h : reach l 0 = 0 := by simp [reach, incoming, seen]
   rw [h, Nat.zero_add]
 
-
 theorem mid_congr {N : Nat} {f g : Nat → Nat}
     (h : ∀ x, 1 ≤ x → x ≤ N → f x = g x) : mid N f = mid N g := by
   apply total_congr
@@ -281,7 +280,6 @@ theorem internal (N a : Nat) (l : Line) (h : a+1 ≤ N) :
   rw [mid_add]
   omega
 
-
 /-! ## Moves along the four outer sides -/
 
 def weight (N x : Nat) : Nat := if x = 1 ∨ x = N then 1 else 2
@@ -376,22 +374,26 @@ theorem charges (N : Nat) (hn : 5 ≤ N) (b : Grid) :
   intro y hy hy'
   exact cost_le hn hy hy' hx hx' _
 
+/-- Sum the internal row estimates once. Both the upper bound and its
+equality case compare this sum with the two outer rows. -/
+private theorem interior_bound (N : Nat) (hn : 5 ≤ N) (b : Grid) :
+    mid N (fun x => lineMoves N (b x)) + bill N (tr b 0) +
+      bill N (tr b (N+1)) + used N b ≤ N*(2*N) + charged N b := by
+  unfold bill tr used charged
+  rw [← mid_const N (2*N), ← mid_add, ← mid_add, ← mid_add, ← mid_add]
+  apply mid_le
+  intro x _ _
+  have z : weight N x + 1 ≤ N := by unfold weight; split <;> omega
+  rw [mid_add]
+  have p := internal N (weight N x) (b x) z
+  omega
+
 theorem axes (N : Nat) (hn : 5 ≤ N) (b : Grid) :
     horizontal N b + bill N (tr b 0) + bill N (tr b (N+1)) + used N b ≤
       4 + bill N (b 0) + bill N (b (N+1)) + N*(2*N) + charged N b := by
   have A := side N (b 0) (by omega)
   have B := side N (b (N+1)) (by omega)
-  have C :
-      mid N (fun x => lineMoves N (b x)) + bill N (tr b 0) +
-        bill N (tr b (N+1)) + used N b ≤ N*(2*N) + charged N b := by
-    unfold bill tr used charged
-    rw [← mid_const N (2*N), ← mid_add, ← mid_add, ← mid_add, ← mid_add]
-    apply mid_le
-    intro x hx hx'
-    have z : weight N x + 1 ≤ N := by unfold weight; split <;> omega
-    rw [mid_add]
-    have p := internal N (weight N x) (b x) z
-    omega
+  have C := interior_bound N hn b
   unfold horizontal
   omega
 
@@ -405,7 +407,6 @@ theorem grid_bound (N : Nat) (hn : 5 ≤ N) (b : Grid) :
   rw [Nat.pow_two]
   rw [Nat.mul_left_comm N 2] at h g
   omega
-
 
 /-! ## Attainment and the OEIS statement -/
 
@@ -590,30 +591,17 @@ theorem line_ledger (N : Nat) (l : Line) :
   omega
 
 theorem mid_mono (m n : Nat) (h : m ≤ n) (f : Nat → Nat) : mid m f ≤ mid n f := by
-  induction n with
-  | zero =>
-    have : m=0 := by omega
-    subst m
-    exact Nat.le_refl _
-  | succ n ih =>
-    by_cases t : m=n+1
-    · subst m; exact Nat.le_refl _
-    have q := ih (by omega)
-    rw [mid_step]
-    omega
+  induction h with
+  | refl => exact Nat.le_refl _
+  | step h ih => rw [mid_step]; omega
 
 theorem mid_stop (m n : Nat) (h : m ≤ n) (f : Nat → Nat)
     (z : ∀ x, m < x → x ≤ n → f x = 0) : mid n f = mid m f := by
-  induction n with
-  | zero =>
-    have : m=0 := by omega
-    subst m
-    rfl
-  | succ n ih =>
-    by_cases t : m=n+1
-    · subst m; rfl
-    rw [mid_step, z (n+1) (by omega) (by omega), Nat.add_zero]
-    exact ih (by omega) (fun x hx hx' => z x hx (by omega))
+  induction h with
+  | refl => rfl
+  | @step n h ih =>
+    rw [mid_step, z (n+1) (Nat.lt_succ_of_le h) (Nat.le_refl _), Nat.add_zero]
+    exact ih (fun x hx hx' => z x hx (by omega))
 
 theorem miss_count (N : Nat) (hn : 2 ≤ N) (l : Line) :
     (l 0 = true ∨ l 1 = true ∨ l 2 = true) →
@@ -621,15 +609,9 @@ theorem miss_count (N : Nat) (hn : 2 ≤ N) (l : Line) :
   intro e
   have z : ∀ i, 2 ≤ i → seen l (i+1) = true := by
     intro i hi
-    induction i with
-    | zero => omega
-    | succ i ih =>
-      by_cases g : i = 1
-      · subst i
-        simp [seen]
-        grind
-      · rw [show seen l (i+1+1) = (seen l (i+1) || l (i+1)) by rfl, ih (by omega)]
-        rfl
+    induction hi with
+    | refl => simp [seen]; grind
+    | step _ ih => rw [seen, ih]; rfl
   unfold missing
   rw [mid_stop 1 (N+1) (by omega) _ (fun i hi _ => by simp [z i hi, hole])]
   simp [mid, total, seen]
@@ -669,7 +651,6 @@ theorem side_dir_exact (N : Nat) (hn : 6 ≤ N) (l : Line) :
     simp [sideOk, a, b, c, hole]
     simp only [hole] at T S
     omega
-
 
 theorem side_exact (N : Nat) (hn : 6 ≤ N) (l : Line) :
     lineMoves N l = 2+bill N l ↔ sideOk l ∧ sideOk (rev N l) := by
@@ -741,7 +722,6 @@ theorem int_exact (N a : Nat) (hn : 6 ≤ N) (ha : 1 ≤ a) (ha' : a ≤ 2)
   rw [mid_add]
   omega
 
-
 /-- No rook in an internal row uses any column farther than two from
 both ends. This is required horizontally and vertically. -/
 def clear (N : Nat) (b : Grid) : Prop :=
@@ -767,12 +747,7 @@ theorem interior_exact (N : Nat) (hn : 6 ≤ N) (b : Grid) (hc : clear N b) :
     unfold weight
     split <;> omega
   rw [mid_tight]
-  · apply forall_congr'
-    intro i
-    apply forall_congr'
-    intro h
-    apply forall_congr'
-    intro h'
+  · refine forall_congr' fun i => forall_congr' fun h => forall_congr' fun h' => ?_
     rw [mid_add, ← int_exact N _ hn (hw i).1 (hw i).2 _ (hc i h h')]
     unfold lineExact placed
     rw [Nat.add_assoc (_ + _ + _) _ _]
@@ -788,17 +763,7 @@ theorem axes_exact (N : Nat) (hn : 6 ≤ N) (b : Grid) :
   by_cases hc : clear N b
   · have A := side N (b 0) (by omega)
     have B := side N (b (N+1)) (by omega)
-    have C :
-        mid N (fun x => lineMoves N (b x)) + bill N (tr b 0) +
-          bill N (tr b (N+1)) + used N b ≤ N*(2*N) + charged N b := by
-      unfold bill tr used charged
-      rw [← mid_const N (2*N), ← mid_add, ← mid_add, ← mid_add, ← mid_add]
-      apply mid_le
-      intro x _ _
-      have z : weight N x + 1 ≤ N := by unfold weight; split <;> omega
-      rw [mid_add]
-      have p := internal N (weight N x) (b x) z
-      omega
+    have C := interior_bound N (by omega) b
     rw [← interior_exact N hn b hc, ← @and_assoc (sideOk (b 0)) _ _,
       ← @and_assoc (sideOk (b (N+1))) _ _, ← side_exact N hn _, ← side_exact N hn _]
     unfold horizontal
@@ -866,7 +831,6 @@ theorem grid_exact (N : Nat) (hn : 6 ≤ N) (b : Grid) :
   · rintro ⟨⟨a,b⟩,c,d⟩
     have e := D.mpr ⟨a,c⟩
     omega
-
 
 #print axioms grid_exact
 end RookMoves
@@ -951,24 +915,18 @@ theorem rows_empty {N : Nat} (hn : 6 ≤ N) (b : Grid)
   have P := H.2.2.2.2.2 i (by omega) (by omega)
   have E : ∀ j, 1 ≤ j → j ≤ N → b i j = false :=
     fun j h h' => G.1 j h h' i a c
-  have L := E 1 (by omega) (by omega)
-  have M := E 2 (by omega) (by omega)
-  have R := E (N+1-1) (by omega) (by omega)
-  have S := E (N+1-2) (by omega) (by omega)
+  -- The two nearest internal squares are empty, so each end is occupied.
+  have end_occ (l : Line) (ok : intOk l) (a : l 1 = false) (c : l 2 = false) :
+      l 0 = true := by
+    cases e : l 0 <;> simp [intOk, bit, a, c, e] at ok ⊢
   by_cases e : j = 0
   · subst j
-    have h := P.1
-    unfold intOk at h
-    rw [L,M] at h
-    cases p : b i 0 <;> simp [p,bit] at h ⊢
+    simpa using end_occ _ P.1 (E 1 (by omega) (by omega)) (E 2 (by omega) (by omega))
   by_cases e' : j = N+1
   · subst j
-    have h := P.2
-    unfold intOk rev at h
-    rw [R,S, Nat.sub_zero] at h
-    cases p : b i (N+1) <;> simp [p,bit] at h ⊢
+    simpa [rev] using end_occ _ P.2 (E (N+1-1) (by omega) (by omega))
+      (E (N+1-2) (by omega) (by omega))
   simp [E j (by omega) (by omega), e, e']
-
 
 theorem rows_given {N : Nat} (hn : 6 ≤ N) (b : Grid) (H : clearRows N b)
     (G : clearRows N (tr b)) (C : ∀ u v, localRows (corner N b u v)) : rowConditions N b := by
@@ -1055,7 +1013,6 @@ theorem build_corner {N : Nat} (hn : 6 ≤ N) (w : Choices) (u v : Bool) :
       e 1 0 (by omega) (by omega), e 1 1 (by omega) (by omega), e 1 2 (by omega) (by omega),
       e 2 0 (by omega) (by omega), e 2 1 (by omega) (by omega), e 2 2 (by omega) (by omega)]
   rfl
-
 
 theorem build_optimal (N : Nat) (hn : 6 ≤ N) (w : Choices) :
     moves N (build N w) = 4*N^2+8 := by

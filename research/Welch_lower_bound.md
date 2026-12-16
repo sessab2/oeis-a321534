@@ -1,13 +1,13 @@
 # A uniform lower bound for the maximum number of rook directions
 
-Let $S(N)$ denote A321531. A legal placement consists of $N$ nonattacking rooks on an $N$ by $N$ board. Reduce the two absolute coordinate differences of a pair of rooks by their greatest common divisor, then sort the two entries. The score is the number of distinct resulting pairs. We prove
+For $N$ nonattacking rooks on an $N\times N$ board, sort each pair’s absolute gaps and divide by their gcd. Let $S(N)$ be the largest possible number of distinct directions so obtained (A321531). We prove
 
 ```math
 \liminf_{N\to\infty}\frac{S(N)}{N^2}\ \ge\ C,
 \qquad 0.175649974842044751<C<0.175649974842044752.
 ```
 
-The proof supplies a lower bound at every sufficiently large order. Existence of a limit remains open in this argument.
+The bound holds asymptotically over all orders. Convergence remains open.
 
 For $u,v\ge0$ put
 

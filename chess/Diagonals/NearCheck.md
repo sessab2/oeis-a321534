@@ -1,6 +1,6 @@
 # The near-diagonal theorem from order 32 to 262144
 
-This is the finite part of the proof in [NearDiagonal.pdf](NearDiagonal.pdf). The check uses inequalities for possible direction labels. It never enumerates the placements. Run [near.cpp](near.cpp) with a C++17 compiler.
+[near.cpp](near.cpp) checks the finite inequalities in [NearDiagonal.pdf](NearDiagonal.pdf) using possible direction labels. No board enumeration is needed.
 
 ```sh
 c++ -std=c++17 -O3 near.cpp -o near
@@ -21,7 +21,7 @@ $$
 
 Indeed $u=d$ would use a moved column. Two different positive numerators coincide in direction only if their product is $d^2$. Count such pairs by their larger member. For odd $d=a$ this member is an odd divisor $t>a$ of $a^2$ with $n\ge1+(t+a)/2$. For even $d=2a$ the larger member is $2t$ with $t>a$ dividing $a^2$ and $n\ge1+t+a$.
 
-Let $S$ be the maximum of these pair counts over all jumps. The routine `single_jump` sorts divisors of each $a^2$ and records when the successive savings or losses first become possible. For odd $a$ the bound for $d=a$ covers $d=2a$ as well, because it starts earlier. Taking running maxima gives $G$ and $S$ at every order.
+Let $S$ be the largest pair count over all jumps. `single_jump` sorts the divisors of each $a^2$ and records when each pair first becomes possible. For odd $a$, the bound for $d=a$ also covers $d=2a$ because it starts earlier. Running maxima give $G$ and $S$ at every order.
 
 ## Two distinct jumps
 
@@ -41,7 +41,9 @@ $$
 \lceil(n-l)/2\rceil + \lceil(m-l)/2\rceil -2S-T.
 $$
 
-If it falls short, the code verifies that $n\le136$ and checks all pairs $d>e$. The second summand improves to $\lceil(n-\lceil n/A\rceil-l+2)/2\rceil$ because both moved columns at the ends of jump $d$ are in the excluded residue class. If necessary, replace $2S+T$ by the exact number of duplicate labels in the combined possible numerator lists. Restricting a list to realized numerators cannot increase its number of duplicates. Labels are reduced fractions, identifying reciprocals by putting the smaller entry first.
+If this falls short, the code verifies $n\le136$ and tests all $d>e$. Both endpoints of jump $d$ are in the excluded residue class, improving the second summand to $\lceil(n-\lceil n/A\rceil-l+2)/2\rceil$.
+
+If needed, replace $2S+T$ by the exact duplicate count in the two possible numerator lists combined. Reduce each label and put the smaller entry first to identify reciprocals. Restricting to realized numerators can only decrease the duplicate count or leave it unchanged.
 
 ## Equal jumps
 
@@ -66,6 +68,6 @@ $$
 W=\min\left(S,\left\lfloor\frac{2(M-1)^2}{n+M-2}\right\rfloor\right).
 $$
 
-For $M>6(S-G+3)$ this is already greater than $m-G$ because $K_*-M/2\ge M/6-2$. The code checks every smaller $M\le m$. If this bound falls short the program verifies $n\le70$ and replaces $W$ by the actual number of offsets satisfying the divisibility condition.
+For $M>6(S-G+3)$ this exceeds $m-G$ since $K_*-M/2\ge M/6-2$. The code checks the remaining $M\le m$. If the bound falls short, it verifies $n\le70$ and counts the offsets satisfying the divisibility condition exactly.
 
-All computations use integers. In particular the divisors of $a^2$ use 64-bit arithmetic and the square root bound is rounded up by integer comparisons. This is a reproducible computer-assisted proof of the finite inequalities. It is separate from the Lean sources for other results.
+The check uses integer arithmetic, including 64-bit divisors of $a^2$ and integer comparisons to round square roots up. This finite argument is separate from the Lean proofs.

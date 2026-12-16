@@ -1,9 +1,9 @@
 import Std
 
 /-!
-Noncrossing knight paths, OEIS A003192.  Coordinates begin at zero.
-A segment is split at vertical grid lines.  Each resulting piece spans
-one column.  Heights at the two ends are doubled to keep them integral.
+Uncrossed knight paths, OEIS A003192. Coordinates start at zero.
+Split jumps at vertical grid lines into pieces one column wide.
+Doubling endpoint heights keeps midpoint coordinates integral.
 -/
 namespace Uncrossed
 
@@ -129,12 +129,10 @@ theorem construction {w k n : Nat} (he : w%2=0) (hw : w+5 ≤ n) (hk : 3*k+3 ≤
       omega
   · intro i j _ _ h
     obtain ⟨h₁,h₂⟩ := unique (Nat.mod_lt i hp) (Nat.mod_lt j hp) h
-    have hi := Nat.div_add_mod i (length w)
-    rw [h₁,h₂,Nat.div_add_mod] at hi
-    exact hi.symm
+    rw [← Nat.div_add_mod i (length w), h₁, h₂, Nat.div_add_mod]
   · intro i _
     rw [next_pos]
-    exact (step (t:=i / length w) he (Nat.mod_lt _ hp)).1
+    exact (step (t:=i / length w) he (Nat.mod_lt i hp)).1
   · intro i j _ _ x a b c d hi hj
     rw [next_pos] at hi hj
     exact compatible ((step (t:=i / length w) he (Nat.mod_lt i hp)).2 x a b hi)

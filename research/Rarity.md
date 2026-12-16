@@ -1,6 +1,6 @@
 # How rare are optimal boards?
 
-Let $B(n)$ be the number of placements attaining $M(n)$. A placement means a permutation, so there are $n!$ possibilities. Let $S$ be the score of a uniformly random placement, and put $\mu_n=\mathbb E S$.
+Of the $n!$ permutations, let $B(n)$ count those attaining the maximum score $M(n)$. Write $S$ for a uniform random permutation’s score and $\mu_n=\mathbb E S$.
 
 **Theorem.** For $n\ge3$,
 $$

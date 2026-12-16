@@ -21,12 +21,8 @@ private theorem adjacent_order {n k : Nat} {p : Nat → Point} (h : Path n k p)
   obtain ⟨i,hi,g⟩ := h₁
   obtain ⟨j,hj,f⟩ := h₂
   apply h.order i j hi hj x a b c d
-  · rcases g with ⟨rfl,rfl⟩|⟨rfl,rfl⟩
-    · exact ha
-    · exact Or.symm ha
-  · rcases f with ⟨rfl,rfl⟩|⟨rfl,rfl⟩
-    · exact hb
-    · exact Or.symm hb
+  · rcases g with ⟨rfl,rfl⟩|⟨rfl,rfl⟩ <;> first | exact ha | exact Or.symm ha
+  · rcases f with ⟨rfl,rfl⟩|⟨rfl,rfl⟩ <;> first | exact hb | exact Or.symm hb
 
 /-- Doubled tangential coordinate after one step in the inward direction. -/
 def hit (p q : Point) := if p.2+1 = q.2 ∨ q.2+1=p.2 then 2*q.1 else p.1+q.1
@@ -36,9 +32,7 @@ def Ahead (u v : Nat) : Prop := u ≤ v ∧ (u=v → u%2=0)
 private theorem horizontal {p q s t : Point} (h : Knight p q) (g : Knight s t)
     (he : p.2=s.2) (hi : p.1<s.1) (hd : (p.2<q.2 ∧ s.2<t.2) ∨ (q.2<p.2 ∧ t.2<s.2))
     (hw : ¬ Ahead (hit p q) (hit s t)) :
-
     ∃ x a b c d, Piece p q x a b ∧ Piece s t x c d ∧ ¬ Ordered a b c d := by
-
   unfold Knight at h g
   unfold Ahead hit at hw
   unfold Ordered Piece Forward
@@ -106,72 +100,55 @@ private theorem adjacent {p : Nat → Point} {n k : Nat} {u v : Point} (h : Path
   cases b <;> rcases g with ⟨rfl,rfl⟩|⟨rfl,rfl⟩
   all_goals simp only [view, Bool.false_eq_true, if_false, if_true] <;> omega
 
+/-- Look one column toward the interior. A rightward move reaching the
+cut at a half-integer continues through a second strip. -/
+private theorem right_strip {u v : Point} (h : Knight u v) (hd : u.1 < v.1) :
+    let a := hit (view true u) (view true v)
+    Piece u v u.1 (2*u.2) a ∧
+    (a%2 ≠ 0 → a = u.2+v.2 ∧ Piece u v (u.1+1) a (2*v.2)) := by
+  unfold Knight at h
+  simp only [hit, view, if_true]
+  split
+  · exact ⟨Or.inl (Or.inl (by omega)), fun odd => by omega⟩
+  · refine ⟨Or.inl (Or.inr ⟨by omega, Or.inl ?_⟩), fun _ =>
+      ⟨rfl, Or.inl (Or.inr ⟨by omega, Or.inr ?_⟩)⟩⟩ <;> exact ⟨rfl,rfl,rfl⟩
+
+private theorem left_strip {u v : Point} (h : Knight u v) (hd : v.1 < u.1) :
+    Piece u v (u.1-1) (hit (view true u) (view true v)) (2*u.2) := by
+  unfold Knight at h
+  right
+  simp only [Forward, hit, view, if_true, and_true]
+  split
+  · left; omega
+  · right; exact ⟨by omega, Or.inr (by omega)⟩
+
 private theorem vertical {u v s t : Point} {p : Nat → Point} {n k : Nat}
     (h : Path n k p) (ha : Adj p k u v) (hb : Adj p k s t)
     (he : u.1=s.1) (hi : u.2<s.2) (hd : (u.1<v.1 ∧ s.1<t.1) ∨ (v.1<u.1 ∧ t.1<s.1)) :
     Ahead (hit (view true u) (view true v)) (hit (view true s) (view true t)) := by
   have h₁ : Knight u v := adjacent h ha false
   have h₂ : Knight s t := adjacent h hb false
-  unfold Knight at h₁ h₂
-  let a := hit (view true u) (view true v)
-  let b := hit (view true s) (view true t)
-  change Ahead a b
-  rcases hd with f|f
-  · have h₃ : Piece u v u.1 (2*u.2) a := by
-      left
-      simp only [Forward, a, hit, view, if_true, true_and]
-      split
-      · left; omega
-      · right; exact ⟨by omega, Or.inl (by omega)⟩
-    have h₄ : Piece s t u.1 (2*s.2) b := by
-      left
-      simp only [Forward, b, hit, view, if_true, true_and]
-      split
-      · left; omega
-      · right; exact ⟨by omega, Or.inl (by omega)⟩
-    have h₅ := adjacent_order h ha hb h₃ h₄
-    unfold Ordered at h₅
-    refine ⟨by omega,?_⟩
-    intro ab
-    by_cases even : a%2=0
-    · exact even
-    have h₆ : Piece u v (u.1+1) a (2*v.2) := by
-      left; right
-      refine ⟨?_, Or.inr ?_⟩
-      · simp only [a, hit, view, if_true] at even
-        split at even <;> omega
-      · simp only [a, hit, view, if_true, true_and, and_true] at even ⊢
-        split at even <;> split <;> omega
-    have h₇ : Piece s t (u.1+1) b (2*t.2) := by
-      have odd : b%2 ≠ 0 := ab ▸ even
-      left; right
-      refine ⟨?_, Or.inr ?_⟩
-      · simp only [b, hit, view, if_true] at odd
-        split at odd <;> omega
-      · simp only [b, hit, view, if_true, and_true] at odd ⊢
-        split at odd <;> split <;> omega
-    have h₈ := adjacent_order h ha hb h₆ h₇
-    unfold Ordered at h₈
-    have av : a=u.2+v.2 := by simp only [a, hit, view, if_true] at even ⊢; split at even <;> split <;> omega
-    have bv : b=s.2+t.2 := by
-      have odd : b%2 ≠ 0 := ab ▸ even
-      simp only [b, hit, view, if_true] at odd ⊢
-      split at odd <;> split <;> omega
+  rcases hd with ⟨hu,hs⟩ | ⟨hu,hs⟩
+  · obtain ⟨a,fa⟩ := right_strip h₁ hu
+    obtain ⟨b,fb⟩ := right_strip h₂ hs
+    rw [← he] at b fb
+    have first := adjacent_order h ha hb a b
+    unfold Ordered at first
+    refine ⟨by omega, ?_⟩
+    intro eq
+    -- If the hits coincide at an odd height, their outgoing halves
+    -- coincide too. Equal midpoints and endpoints force equal starts.
+    apply Classical.byContradiction
+    intro odd
+    obtain ⟨sa,pa⟩ := fa odd
+    obtain ⟨sb,pb⟩ := fb (eq ▸ odd)
+    have second := adjacent_order h ha hb pa pb
+    unfold Ordered at second
     omega
-  · have h₃ : Piece u v (u.1-1) a (2*u.2) := by
-      right
-      simp only [Forward, a, hit, view, if_true, and_true]
-      split
-      · left; omega
-      · right; exact ⟨by omega, Or.inr (by omega)⟩
-    have h₄ : Piece s t (u.1-1) b (2*s.2) := by
-      right
-      simp only [Forward, b, hit, view, if_true, and_true]
-      split
-      · left; omega
-      · right; exact ⟨by omega, Or.inr (by omega)⟩
-    have h₅ := adjacent_order h ha hb h₃ h₄
-    unfold Ordered at h₅
+  · have b := left_strip h₂ hs
+    rw [← he] at b
+    have first := adjacent_order h ha hb (left_strip h₁ hu) b
+    unfold Ordered at first
     unfold Ahead
     omega
 
@@ -204,17 +181,15 @@ private theorem centers {p q r : Point} {n : Nat} (hq : Knight p q) (hr : Knight
     exact hg (Prod.ext e (by omega))
   unfold Knight at hq hr
   unfold hit
+  -- Shift toward the jumps only when both point to the same side.
   by_cases hl : q.1 < p.1 ∧ r.1 < p.1
   · refine ⟨p.1-1, by omega, by omega, ?_⟩
-    repeat' split
-    all_goals omega
+    split <;> split <;> omega
   by_cases ht : p.1 < q.1 ∧ p.1 < r.1
   · refine ⟨p.1+1, by omega, by omega, ?_⟩
-    repeat' split
-    all_goals omega
+    split <;> split <;> omega
   refine ⟨p.1, by omega, by omega, ?_⟩
-  repeat' split
-  all_goals omega
+  split <;> split <;> omega
 
 def AtSide (n : Nat) (p : Point) : Prop := p.2=0 ∨ p.2+1=n
 
@@ -282,12 +257,8 @@ private theorem slot_lt {n k c : Nat} {p : Nat → Point} {b : Bool} {u : Point}
 private theorem side_inj {n k c d : Nat} {p : Nat → Point} {b g : Bool} {u v : Point}
     (h : Path n k p) (a : Reserved n k p b u c) (e : Reserved n k p g v d)
     (he : sideSlot n b u c = sideSlot n g v d) : u=v := by
-  have t := a.2.1
-  have w := a.2.2.1
-  have s := e.2.1
-  have r := e.2.2.1
-  have z := a.1
-  have z' := e.1
+  have ⟨z, t, w, _⟩ := a
+  have ⟨z', s, r, _⟩ := e
   unfold AtSide at z z'
   unfold sideSlot at he
   have eq : b = g := by
@@ -301,13 +272,10 @@ private theorem side_inj {n k c d : Nat} {p : Nat → Point} {b g : Bool} {u v :
     all_goals omega
   apply view_inj (b:=b)
   refine Prod.ext ?_ f.1
-  by_cases l : (view b u).1 < (view b v).1
-  · have := separate h a e f.1 l
-    omega
-  by_cases l' : (view b v).1 < (view b u).1
-  · have := separate h e a f.1.symm l'
-    omega
-  omega
+  rcases Nat.lt_trichotomy (view b u).1 (view b v).1 with lt|eq|gt
+  · have := separate h a e f.1 lt; omega
+  · exact eq
+  · have := separate h e a f.1.symm gt; omega
 
 def Interior (n : Nat) (u : Point) : Prop :=
   1 ≤ u.1 ∧ u.1+1<n ∧ 1 ≤ u.2 ∧ u.2+1<n
@@ -403,15 +371,11 @@ theorem upper_bound {n k : Nat} {p : Nat → Point} (h : Path n k p) :
     rcases used i hi with ⟨a,e⟩|⟨b,c,a,e⟩
     · have := cell_lt a; omega
     · have := slot_lt a; omega
-  have hg : ∀ i j, i<k-1 → j<k-1 → f i=f j → i=j := by
-    intro i j hi hj eq
-    have hi' := used i hi
-    rw [eq] at hi'
-    have hm := slot_inj h hi' (used j hj)
-    have := h.simple _ _ (by omega) (by omega) hm
-    omega
-  have := pigeon f hb hg
-  omega
+  suffices k-1 ≤ (n-2)*(n-2) + 4*((n-1)/2) by omega
+  apply pigeon f hb
+  intro i j hi hj eq
+  have same := slot_inj h (eq ▸ used i hi) (used j hj)
+  exact Nat.succ.inj (h.simple _ _ (by omega) (by omega) same)
 
 #print axioms upper_bound
 end Uncrossed.Rim

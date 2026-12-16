@@ -10,11 +10,11 @@
 \date{16 December 2026}
 \maketitle
 
-A semi-bishop attacks along only one family of diagonals. Thus a legal placement uses at most one square on each attacking diagonal. A permutation preserves parity when it sends odd numbers to odd numbers and even numbers to even numbers.
+A semi-bishop attacks along one family of diagonals. Each such diagonal holds at most one piece. A permutation preserves parity if every cycle consists entirely of odd or entirely of even numbers.
 
-\term{Theorem.} For $n\ge1$ and $0\le k\le 2n-1$, the number of ways to place $k$ nonattacking semi-bishops on an $n\times n$ board equals the number of parity-preserving permutations of $\{1,\dots,2n+1\}$ with $2n+1-k$ cycles, counting fixed points.
+\term{Theorem.} For $n\ge1$ and $0\le k\le 2n-1$, placements of $k$ nonattacking semi-bishops on an $n\times n$ board correspond bijectively to parity-preserving permutations of $\{1,\dots,2n+1\}$ with $2n+1-k$ cycles, including fixed points.
 
-At $k=n$ this proves the conjecture of Peter Luschny in \href{https://oeis.org/A187235}{OEIS A187235}, which asks for exactly $n+1$ cycles.
+At $k=n$ this gives $n+1$ cycles, as Peter Luschny conjectured in \href{https://oeis.org/A187235}{OEIS A187235}.
 
 \term{The idea.} List the attacking diagonals in order of length, breaking ties by the topmost endpoint and numbering the squares from top to bottom. The lengths are
 \[

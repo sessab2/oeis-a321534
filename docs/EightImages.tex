@@ -12,21 +12,20 @@
 \newcommand{\pos}[1]{\left[#1\right]_+}
 \newcommand{\ph}{\varphi}
 \newcommand{\term}[1]{\par\smallskip\noindent\textbf{#1}\enspace}
-\newcommand{\source}{\href{https://github.com/sessab2/oeis-a321534/tree/2594743b8514bed4f60386d8523de7a524c946c7}{Lean 4.24.0 proof}}
+\newcommand{\source}{\href{https://github.com/sessab2/oeis-a321534/blob/main/A321534.lean}{Lean 4.24.0 proof}}
 \raggedbottom
 \begin{document}
 \title{Why an optimal rook placement has eight distinct images}
 \date{16 December 2026}
 \maketitle
 
-Place one rook in each row and column of an $n\times n$ board. Each pair of rooks gives a \emph{direction}.
-Take the absolute horizontal and vertical gaps, put the smaller first and reduce the ratio.
-For instance, $(1,2)$ and $(-4,2)$ both give $(1,2)$.
-Score one point per distinct direction. Let $M(n)$ be the highest score.
+Place one rook in each row and column of an $n\times n$ board. For each pair, sort the absolute
+coordinate gaps and reduce the ratio. Thus $(1,2)$ and $(-4,2)$ give the same \emph{direction}.
+Let $M(n)$ be the largest number of distinct directions.
 
-\term{Theorem (conjectured by Peter Kagey).} For $n\ge4$, every board scoring $M(n)$ has eight distinct
-images under rotations and reflections. All have the same score, so the number of optimal boards
-is eight times the number of symmetry classes,
+\term{Theorem (conjectured by Peter Kagey).} For $n\ge4$, every board scoring $M(n)$ has eight
+distinct images under rotations and reflections. All eight score $M(n)$, so
+
 \[
   \boxed{\seq{321532}(n)=8\,\seq{321534}(n)}.
 \]
@@ -55,14 +54,14 @@ is eight times the number of symmetry classes,
 $(1,1)$ and $(1,2)$. Exchange the rows of the two rightmost rooks. Both directions survive, and the
 highlighted lines add $(2,3)$ and $(1,3)$.
 
-Why does this work? On a symmetric board many pairs have a second copy, so changing a few rooks costs very little.
+Symmetry duplicates directions. A swap can leave one copy intact while creating new directions.
 \end{minipage}
 
 \section{Count what a swap can lose and gain}
 
-If two images coincide, undoing one operation after the other gives a nonidentity symmetry fixing the board.
+If two images coincide, composing one symmetry with the inverse of the other fixes the board nontrivially.
 A horizontal or vertical reflection would put two rooks in one row or column. Repeating a quarter-turn gives a half-turn.
-Reorienting the board if necessary leaves two cases, a half-turn and a reflection in the main diagonal.
+After reorienting the board we need only exclude a half-turn and reflection across the main diagonal.
 
 \term{Losses.} Suppose one of these symmetries fixes an optimal board. Write $u'$ for the image of rook $u$.
 Choose $u,v$ so that $u,u',v,v'$ are distinct. Exchange the rows of $u$ and $v$.
@@ -220,6 +219,7 @@ suffices. This excludes both symmetries in every case and proves the theorem. \h
 \smallskip\noindent{\small
 \textit{Verification.} The problem is \(\seq{321531}\) and the conjecture is \(\seq{321534}\).
 Run \texttt{python3 check\_paper.py} beside \texttt{A321534.lean} to repeat the finite checks.
-The \source{} establishes the same theorem with different arithmetic estimates. Its finite evaluations
-use the Lean compiler. This AI-assisted exposition is a draft for review.}
+The \source{} uses different arithmetic estimates and runs its finite checks with the Lean compiler.
+AI-assisted draft for review.}
+
 \end{document}

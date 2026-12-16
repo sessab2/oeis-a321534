@@ -2,9 +2,9 @@ import Uncrossed
 
 /-!
 A finite verifier for the open knight paths in A003192.
-Robin Merson achieved 61 moves on a 10 × 10 board in 1990
-(see G. P. Jelliss, https://mayhematics.com/t/2n.htm).
-The coordinates below were found by an independent beam search.
+An independent beam search recovered the 61-move path attributed to
+Bernard Lemaire (1976). See literature/knight.md for the coordinate match.
+This file verifies one path. The exhaustive search runs separately in C++.
 -/
 namespace Uncrossed
 
@@ -59,7 +59,6 @@ theorem of_checkPath {n k : Nat} {p : Nat → Point} (h : checkPath n k p = true
   refine ⟨inside, fun i j hi hj => simple i hi j hj, move, ?_⟩
   intro i j hi hj x a b c d h₁ h₂
   simpa only [ordered, if_true, decide_eq_true_eq] using order _ (recorded hi h₁) _ (recorded hj h₂)
-
 
 /-- A 61-move example. Each entry is a (column, row), starting from zero. -/
 def tenSquares : List Point :=

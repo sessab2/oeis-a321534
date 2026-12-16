@@ -35,18 +35,28 @@ theorem total_succ (f : Nat → Nat) (n : Nat) : total f (n+1) = total f n + f n
 
 theorem total_mono (f : Nat → Nat) {a b : Nat} (h : a ≤ b) :
     total f a ≤ total f b := by
-  induction b with
-  | zero =>
-    have hz : a = 0 := by omega
-    rw [hz]
-    exact Nat.le_refl _
+  induction h with
+  | refl => exact Nat.le_refl _
+  | step h ih => exact Nat.le_trans ih (Nat.le_add_right _ _)
+
+theorem total_add {f g h : Nat → Nat} (e : ∀ b, f b = g b + h b) (m : Nat) :
+    total f m = total g m + total h m := by
+  induction m with
+  | zero => rfl
   | succ b ih =>
-    by_cases hh : a = b + 1
-    · rw [hh]
-      exact Nat.le_refl _
-    · have := ih (by omega)
-      rw [total_succ f b]
-      omega
+    rw [total_succ f b, total_succ g b, total_succ h b, e b]
+    omega
+
+/-- Convert an indicator sum to the size of the corresponding list.
+Used both for reduced residues and for new directions after a swap. -/
+theorem total_indicator (p : Nat → Prop) [DecidablePred p] (m : Nat) :
+    total (fun i => if p i then 1 else 0) m =
+    ((List.range m).filter (fun i => decide (p i))).length := by
+  induction m with
+  | zero => rfl
+  | succ m ih =>
+    rw [total_succ _ m, ih, List.range_succ]
+    by_cases h : p m <;> simp [List.filter_append, h]
 
 theorem total_at (f : Nat → Nat) {a b : Nat} (h : a < b) :
     total f a + f a ≤ total f b :=
@@ -68,6 +78,18 @@ theorem total_four (f : Nat → Nat) {x y z w b : Nat}
   omega
 
 def phi (q : Nat) := total (fun a => if Nat.gcd a q = 1 then 1 else 0) q
+
+def residues (q : Nat) := (List.range q).filter fun a => decide (Nat.gcd a q = 1)
+
+theorem mem_residues {a q : Nat} : a ∈ residues q ↔ a < q ∧ Nat.gcd a q = 1 := by
+  simp [residues]
+
+theorem phi_eq_length (q : Nat) : phi q = (residues q).length :=
+  total_indicator (fun a => Nat.gcd a q = 1) q
+
+theorem phi_le (q : Nat) : phi q ≤ q := by
+  rw [phi_eq_length]
+  exact Nat.le_trans (List.length_filter_le _ _) (Nat.le_of_eq List.length_range)
 
 def halfCap (φ : Nat → Nat) (n : Nat) :=
   total (fun q => min (φ q) (n-q+(n-q)%2)) n
@@ -391,6 +413,60 @@ theorem Nodup.length_le_of_subset (hl : l.Nodup) (sub : l ⊆ r) : l.length ≤ 
     obtain ⟨_,h,_⟩ := mem_iff_getElem.mp hm
     rw [length_cons]
     omega
+
+/-! Finite lists serve as sets throughout. These lemmas keep the counting
+arguments independent of the element type and of the order of enumeration. -/
+
+theorem nodup_finRange (n : Nat) : (finRange n).Nodup := by
+  apply nodup_iff_eq_of_getElem_eq.mpr
+  intro i j hi hj e
+  simpa using congrArg Fin.val e
+
+theorem Nodup.filter (h : l.Nodup) (f : α → Bool) : (l.filter f).Nodup :=
+  h.sublist filter_sublist
+
+theorem Nodup.map_injOn {β : Type} {f : α → β} (h : l.Nodup)
+    (inj : ∀ a ∈ l, ∀ b ∈ l, f a = f b → a = b) : (l.map f).Nodup :=
+  pairwise_map.mpr (Pairwise.imp_of_mem (fun ha hb ne e => ne (inj _ ha _ hb e)) h)
+
+theorem Nodup.append_of_disjoint (hl : l.Nodup) (hr : r.Nodup)
+    (sep : ∀ a ∈ l, a ∉ r) : (l ++ r).Nodup := by
+  refine nodup_append.mpr ⟨hl, hr, ?_⟩
+  rintro a ha _ hb rfl
+  exact sep a ha hb
+
+/-- Retain the last occurrence of each direction or winning placement. -/
+def keepLast [DecidableEq α] : List α → List α
+  | [] => []
+  | x :: xs => if x ∈ xs then keepLast xs else x :: keepLast xs
+
+theorem keepLast_spec [DecidableEq α] (xs : List α) :
+    xs.keepLast.Nodup ∧ ∀ a, a ∈ xs.keepLast ↔ a ∈ xs := by
+  induction xs with
+  | nil => simp [keepLast]
+  | cons x xs ih =>
+    obtain ⟨nd, mem⟩ := ih
+    rw [keepLast]
+    split
+    · rename_i h
+      exact ⟨nd, fun a => by rw [mem, mem_cons]; exact ⟨Or.inr, fun e => e.elim (· ▸ h) id⟩⟩
+    · simp only [nodup_cons, nd, mem, mem_cons]
+      simp_all
+
+/-- Lexicographic representatives and closest moved columns both minimize
+a key on a nonempty list. -/
+theorem exists_least_by {β : Type} [LE β] [Std.IsLinearOrder β]
+    (f : α → β) (x : α) (xs : List α) :
+    ∃ y ∈ x :: xs, ∀ z ∈ x :: xs, f y ≤ f z := by
+  induction xs generalizing x with
+  | nil => exact ⟨x, by simp, by simp [Std.le_refl]⟩
+  | cons a xs ih =>
+    obtain ⟨y, mem, least⟩ := ih a
+    rcases Std.le_total (a := f x) (b := f y) with h | h
+    · exact ⟨x, mem_cons_self, forall_mem_cons.mpr
+        ⟨Std.le_refl _, fun z hz => Std.le_trans h (least z hz)⟩⟩
+    · exact ⟨y, mem_cons.mpr (Or.inr mem), forall_mem_cons.mpr ⟨h, least⟩⟩
+
 end List
 
 /- RookSwap.lean -/
@@ -426,25 +502,14 @@ theorem dir_comm (π : Fin n → Fin n) (i j : Fin n) :
 
 private theorem swap_index_twice (u v i : Fin n) :
     swap id u v (swap id u v i) = i := by
-  by_cases a : i = u
-  · subst i
-    by_cases h : v = u
-    · subst v
-      simp [swap]
-    · simp [swap, h]
-  · by_cases b : i = v
-    · subst i
-      simp [swap, a]
-    · simp [swap, a, b]
+  by_cases h : u = v
+  · subst v
+    by_cases e : i = u <;> simp [swap, e]
+  · by_cases a : i = u <;> by_cases b : i = v <;> simp_all [swap, Ne.symm h]
 
 private theorem swap_index (π : Fin n → Fin n) (u v i : Fin n) :
     swap π u v i = π (swap id u v i) := by
-  by_cases a : i = u
-  · simp only [swap, if_pos a, id_eq]
-  · simp only [swap, if_neg a]
-    by_cases b : i = v
-    · simp only [if_pos b, id_eq]
-    · simp only [if_neg b, id_eq]
+  simp [swap, apply_ite π]
 
 theorem swap_isPerm {π : Fin n → Fin n} (hπ : isPerm π) (u v : Fin n) :
     isPerm (swap π u v) := by
@@ -563,52 +628,17 @@ theorem lost_halfTurn (π : Fin n → Fin n) (u v : Fin n)
 
 /- To find two untouched columns, first find one outside any five. -/
 
-private def openSlot (a x : Nat) := if x < a then x else x+1
-private def closeSlot (a y : Nat) := if y < a then y else y-1
-
-private theorem close_open (a x : Nat) : closeSlot a (openSlot a x) = x := by
-  by_cases h : x < a
-  · simp [openSlot, closeSlot, h]
-  · have h' : ¬ x+1 < a := by omega
-    simp [openSlot, closeSlot, h, h']
-
-private theorem fresh_nat (k : Nat) :
-    ∀ l : List Nat, l.length = k → ∃ x, x ≤ k ∧ ∀ y ∈ l, x ≠ y := by
-  induction k with
-  | zero =>
-    intro l h
-    cases l with
-    | nil => exact ⟨0, Nat.le_refl 0, by simp⟩
-    | cons => simp at h
-  | succ k ih =>
-    intro l h
-    cases l with
-    | nil => simp at h
-    | cons a l =>
-      obtain ⟨x, hx, ha⟩ := ih (l.map (closeSlot a)) (by simpa using h)
-      refine ⟨openSlot a x, ?_, ?_⟩
-      · unfold openSlot
-        split <;> omega
-      · intro y hy
-        rcases List.mem_cons.mp hy with e | e
-        · unfold openSlot
-          split <;> omega
-        · intro eq
-          have mem : closeSlot a y ∈ l.map (closeSlot a) :=
-            List.mem_map.mpr ⟨y, e, rfl⟩
-          apply ha _ mem
-          rw [← eq, close_open]
-
 private theorem fresh5 (hn : 6 ≤ n) (a b c d e : Fin n) :
     ∃ t : Fin n, t ≠ a ∧ t ≠ b ∧ t ≠ c ∧ t ≠ d ∧ t ≠ e := by
-  obtain ⟨m, hm, hf⟩ := fresh_nat 5 [a.val,b.val,c.val,d.val,e.val] rfl
-  let t : Fin n := ⟨m, by omega⟩
-  refine ⟨t, ?_, ?_, ?_, ?_, ?_⟩
-  · exact fun h => hf a.val (by simp) (congrArg Fin.val h)
-  · exact fun h => hf b.val (by simp) (congrArg Fin.val h)
-  · exact fun h => hf c.val (by simp) (congrArg Fin.val h)
-  · exact fun h => hf d.val (by simp) (congrArg Fin.val h)
-  · exact fun h => hf e.val (by simp) (congrArg Fin.val h)
+  have missing : ∃ t : Fin n, t ∉ [a,b,c,d,e] := by
+    apply Classical.byContradiction
+    intro h
+    have cover : List.finRange n ⊆ [a,b,c,d,e] :=
+      fun {t} _ => Classical.byContradiction (fun miss => h ⟨t, miss⟩)
+    have size := (List.nodup_finRange n).length_le_of_subset cover
+    simp only [List.length_finRange, List.length_cons, List.length_nil] at size
+    omega
+  simpa only [List.mem_cons, List.not_mem_nil, or_false, not_or, ne_eq] using missing
 
 theorem dir_partner (π : Fin n → Fin n) (hinv : ∀ i, π (π i) = i)
     (i : Fin n) (hi : π i ≠ i) : dir π i (π i) = (1,1) := by
@@ -699,34 +729,13 @@ theorem mem_raw (π : Fin n → Fin n) (d : Direction) :
     refine ⟨j, List.mem_finRange j, ?_⟩
     simp [he, hd]
 
-def distinct : List Direction → List Direction
-  | [] => []
-  | x :: xs => if x ∈ xs then distinct xs else x :: distinct xs
+def distinct : List Direction → List Direction := List.keepLast
 
 theorem mem_distinct (xs : List Direction) (d : Direction) :
-    d ∈ distinct xs ↔ d ∈ xs := by
-  induction xs with
-  | nil => simp [distinct]
-  | cons x xs ih =>
-    by_cases h : x ∈ xs
-    · rw [distinct, if_pos h, ih, List.mem_cons]
-      constructor
-      · exact Or.inr
-      · rintro (e | e)
-        · rw [e]
-          exact h
-        · exact e
-    · rw [distinct, if_neg h, List.mem_cons, List.mem_cons, ih]
+    d ∈ distinct xs ↔ d ∈ xs := (List.keepLast_spec xs).2 d
 
-theorem nodup_distinct (xs : List Direction) : (distinct xs).Nodup := by
-  induction xs with
-  | nil => simp [distinct]
-  | cons x xs ih =>
-    by_cases h : x ∈ xs
-    · rw [distinct, if_pos h]
-      exact ih
-    · rw [distinct, if_neg h, List.nodup_cons]
-      exact ⟨fun m => h ((mem_distinct xs x).mp m), ih⟩
+theorem nodup_distinct (xs : List Direction) : (distinct xs).Nodup :=
+  (List.keepLast_spec xs).1
 
 def directions (π : Fin n → Fin n) := distinct (raw π)
 def score (π : Fin n → Fin n) := (directions π).length
@@ -819,29 +828,16 @@ theorem mem_arrange (k : Nat) (rows p : List Nat) :
     cases p with
     | nil => simp [arrange, List.mem_flatMap]
     | cons a t =>
-      rw [arrange, List.mem_flatMap, List.cons_perm_iff_perm_erase]
-      constructor
-      · rintro ⟨x, hx, h⟩
-        obtain ⟨u, hu, e⟩ := List.mem_map.mp h
-        obtain ⟨ex, eu⟩ := List.cons.inj e
-        subst x u
-        obtain ⟨hl, hp⟩ := (ih _ _).mp hu
-        exact ⟨by rw [List.length_cons, hl], hx, hp⟩
-      · rintro ⟨hl, ha, hp⟩
-        rw [List.length_cons] at hl
-        exact ⟨a, ha, List.mem_map.mpr ⟨t, (ih _ _).mpr ⟨by omega, hp⟩, rfl⟩⟩
+      simp [arrange, List.mem_flatMap, List.cons_perm_iff_perm_erase, ih,
+        and_assoc, and_left_comm, and_comm]
 
 def boards (n : Nat) := arrange n (List.range n)
 
 /-- No invalid placement is admitted, and no valid placement is skipped. -/
 theorem mem_boards (n : Nat) (p : List Nat) :
     p ∈ boards n ↔ Board n p := by
-  unfold boards Board
-  rw [mem_arrange]
-  constructor
-  · exact fun h => h.2
-  · intro h
-    exact ⟨h.length_eq.trans (List.length_range), h⟩
+  rw [boards, mem_arrange, Board]
+  exact ⟨And.right, fun h => ⟨h.length_eq.trans List.length_range, h⟩⟩
 
 def direction (dx dy : Nat) : Nat × Nat :=
   let g := Nat.gcd dx dy
@@ -898,21 +894,14 @@ theorem order8 : audit 8 14 = true := by native_decide
 theorem small_asymmetry (n : Nat) (lo : 4 ≤ n) (hi : n ≤ 8) :
     AsymmetricOptima n := by
   have hn : n = 4 ∨ n = 5 ∨ n = 6 ∨ n = 7 ∨ n = 8 := by omega
-  rcases hn with h | h | h | h | h
-  · subst n
-    exact audit_sound order4
-  · subst n
-    exact audit_sound order5
-  · subst n
-    exact audit_sound order6
-  · subst n
-    exact audit_sound order7
-  · subst n
-    exact audit_sound order8
+  rcases hn with rfl | rfl | rfl | rfl | rfl
+  · exact audit_sound order4
+  · exact audit_sound order5
+  · exact audit_sound order6
+  · exact audit_sound order7
+  · exact audit_sound order8
 
-def uniqueBoards : List (List Nat) → List (List Nat)
-  | [] => []
-  | x :: xs => if x ∈ xs then uniqueBoards xs else x :: uniqueBoards xs
+def uniqueBoards : List (List Nat) → List (List Nat) := List.keepLast
 
 def scoredBoards (n : Nat) := (boards n).map fun p => (p, score p)
 
@@ -968,17 +957,8 @@ theorem row_at (π : Fin n → Fin n) (i : Fin n) :
 
 theorem valid_rows {π : Fin n → Fin n} (hp : isPerm π) :
     RookSmall.Board n (rows π) := by
-  have nd : (rows π).Nodup := by
-    apply List.nodup_iff_eq_of_getElem_eq.mpr
-    intro i j hi hj eq
-    have ai : i < n := by simpa only [rows_length] using hi
-    have aj : j < n := by simpa only [rows_length] using hj
-    have eq' : (rows π)[i]! = (rows π)[j]! := by
-      rw [getElem!_pos (rows π) i hi, getElem!_pos (rows π) j hj]
-      exact eq
-    have ep : (π ⟨i, ai⟩).val = (π ⟨j, aj⟩).val :=
-      (row_at π ⟨i, ai⟩).symm.trans (eq'.trans (row_at π ⟨j, aj⟩))
-    exact congrArg Fin.val (hp _ _ (Fin.ext ep))
+  have nd : (rows π).Nodup :=
+    (List.nodup_finRange n).map_injOn (fun i _ j _ e => hp i j (Fin.ext e))
   have subset : rows π ⊆ List.range n := by
     intro y h
     unfold rows at h
@@ -1068,13 +1048,8 @@ theorem score_eq (π : Fin n → Fin n) :
     RookSmall.score (rows π) = Gain.score π := by
   let s := Std.HashSet.ofList (RookSmall.directionList (rows π))
   have nd : s.toList.Nodup := by
-    have pw : List.Pairwise (fun a b => (a == b) = false) s.toList :=
-      Std.HashSet.distinct_toList
-    apply List.nodup_iff_pairwise_ne.mpr
-    refine List.Pairwise.imp ?_ pw
-    intro a b he e
-    rw [e] at he
-    simp at he
+    simpa only [List.nodup_iff_pairwise_ne, beq_eq_false_iff_ne] using
+      (Std.HashSet.distinct_toList (m := s))
   have pm : s.toList.Perm (Gain.directions π) := by
     apply (List.perm_ext_iff_of_nodup nd (Gain.nodup_distinct (Gain.raw π))).mpr
     intro d
@@ -1310,87 +1285,33 @@ placement exactly once. No assumption on its order is made.
 -/
 namespace RookSmall
 
-private theorem unique_spec (xs : List (List Nat)) :
-    (uniqueBoards xs).Nodup ∧ ∀ p, p ∈ uniqueBoards xs ↔ p ∈ xs := by
-  induction xs with
-  | nil => simp [uniqueBoards]
-  | cons x xs ih =>
-    obtain ⟨nd, ok⟩ := ih
-    by_cases h : x ∈ xs
-    · rw [uniqueBoards, if_pos h]
-      refine ⟨nd, ?_⟩
-      intro p
-      rw [ok, List.mem_cons]
-      constructor
-      · exact Or.inr
-      · rintro (e | e)
-        · rw [e]
-          exact h
-        · exact e
-    · rw [uniqueBoards, if_neg h, List.nodup_cons]
-      refine ⟨⟨fun m => h ((ok x).mp m), nd⟩, ?_⟩
-      intro p
-      rw [List.mem_cons, List.mem_cons, ok]
-
 private theorem fold_le (xs : List (List Nat × Nat)) (start bound : Nat) :
     xs.foldl (fun m x => max m x.2) start ≤ bound ↔
     start ≤ bound ∧ ∀ x ∈ xs, x.2 ≤ bound := by
   induction xs generalizing start with
   | nil => simp
   | cons x xs ih =>
-    rw [List.foldl_cons, ih]
-    constructor
-    · rintro ⟨le, ok⟩
-      refine ⟨by omega, ?_⟩
-      intro y hy
-      rcases List.mem_cons.mp hy with e | e
-      · rw [e]
-        omega
-      · exact ok y e
-    · rintro ⟨le, ok⟩
-      have hx : x.2 ≤ bound := ok x (by simp)
-      exact ⟨by omega, fun y hy => ok y (List.mem_cons.mpr (Or.inr hy))⟩
+    simp only [List.foldl_cons, ih, Nat.max_le, List.forall_mem_cons, and_assoc]
 
 theorem maximum_le_iff (n bound : Nat) :
     maximum n ≤ bound ↔ ∀ p, Board n p → score p ≤ bound := by
-  unfold maximum
-  rw [fold_le]
-  constructor
-  · rintro ⟨_, ok⟩ p hp
-    exact ok (p, score p) (List.mem_map.mpr ⟨p, (mem_boards n p).mpr hp, rfl⟩)
-  · intro h
-    refine ⟨Nat.zero_le _, ?_⟩
-    intro x hx
-    obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hx
-    exact h p ((mem_boards n p).mp hp)
+  simp [maximum, fold_le, scoredBoards, mem_boards]
 
 theorem winner_iff (n : Nat) (p : List Nat) : p ∈ winners n ↔ Optimal n p := by
-  change p ∈ uniqueBoards (((scoredBoards n).filter fun x => x.2 == maximum n).map Prod.fst) ↔ _
-  rw [(unique_spec _).2, List.mem_map]
+  simp only [winners, uniqueBoards, (List.keepLast_spec _).2, List.mem_map, List.mem_filter,
+    scoredBoards, mem_boards, beq_iff_eq, Optimal, ← maximum_le_iff]
   have upper := (maximum_le_iff n (maximum n)).mp (Nat.le_refl _)
   constructor
-  · rintro ⟨x, hx, e⟩
-    obtain ⟨hx', hs⟩ := List.mem_filter.mp hx
-    obtain ⟨w, hw, rfl⟩ := List.mem_map.mp hx'
-    change w = p at e
-    subst w
-    have eq : score p = maximum n := eq_of_beq hs
-    refine ⟨(mem_boards n p).mp hw, ?_⟩
-    intro z hz
-    rw [eq]
-    exact upper z hz
+  · rintro ⟨_, ⟨⟨b, hb, rfl⟩, eq⟩, rfl⟩
+    exact ⟨hb, Nat.le_of_eq eq.symm⟩
   · rintro ⟨hp, opt⟩
-    have eq : score p = maximum n :=
-      Nat.le_antisymm (upper p hp) ((maximum_le_iff n (score p)).mpr opt)
-    refine ⟨(p, score p), List.mem_filter.mpr ⟨?_, ?_⟩, rfl⟩
-    · exact List.mem_map.mpr ⟨p, (mem_boards n p).mpr hp, rfl⟩
-    · simp [eq]
+    exact ⟨(p, score p), ⟨⟨p,hp,rfl⟩, Nat.le_antisymm (upper p hp) opt⟩, rfl⟩
 
 theorem winners_eq (n : Nat) :
     ∃ xs : List (List Nat), xs.Nodup ∧ (∀ p, p ∈ xs ↔ Optimal n p) ∧
       (counts n).2.1 = xs.length ∧
       (counts n).2.2 = (xs.filter fun p => (images p).all fun z => decide (p ≤ z)).length := by
-  exact ⟨winners n, (unique_spec _).1, winner_iff n, rfl, rfl⟩
+  exact ⟨winners n, (List.keepLast_spec _).1, winner_iff n, rfl, rfl⟩
 
 #print axioms winners_eq
 
@@ -1442,20 +1363,9 @@ theorem rows_inj (π σ : BoardFn n) (h : rows π = rows σ) : π = σ := by
 
 theorem index_at (xs : List Nat) (nd : xs.Nodup) {i : Nat}
     (h : i < xs.length) : xs.idxOf xs[i] = i := by
-  induction xs generalizing i with
-  | nil => simp at h
-  | cons x xs ih =>
-    obtain ⟨fresh, ns⟩ := List.nodup_cons.mp nd
-    cases i with
-    | zero => simp
-    | succ j =>
-      have hj : j < xs.length := Nat.lt_of_succ_lt_succ h
-      have ne : x ≠ xs[j] := by
-        intro he
-        apply fresh
-        rw [he]
-        exact List.mem_iff_getElem.mpr ⟨j, hj, rfl⟩
-      simp [List.idxOf_cons, beq_eq_false_iff_ne.mpr ne, ih ns hj]
+  have hit := List.idxOf_lt_length_of_mem (List.getElem_mem h)
+  exact List.nodup_iff_eq_of_getElem_eq.mp nd _ _ hit h
+    (eq_of_beq (List.findIdx_getElem (p := (· == xs[i])) (w := hit)))
 
 theorem rowsInv (π σ : BoardFn n) (legal : isPerm π) (right : ∀ i, π (σ i) = i) :
     rows σ = (List.range (rows π).length).map (fun y => (rows π).idxOf y) := by
@@ -1545,21 +1455,11 @@ theorem disjoint {π σ ρ : BoardFn n} (apart : σ ∉ orbit π)
 theorem together {xs ys : List (BoardFn n)}
     (ndx : xs.Nodup) (ndy : ys.Nodup) (sep : ∀ z, z ∈ xs → z ∈ ys → False) :
     (xs ++ ys).Nodup := by
-  refine List.nodup_append.mpr ⟨ndx, ndy, ?_⟩
-  rintro z hx _ hy rfl
-  exact sep z hx hy
+  exact ndx.append_of_disjoint ndy sep
 
 theorem map_rows {xs : List (BoardFn n)} (nd : xs.Nodup) :
-    (xs.map rows).Nodup := by
-  induction xs with
-  | nil => simp
-  | cons x xs ih =>
-    obtain ⟨ne, ns⟩ := List.nodup_cons.mp nd
-    rw [List.map_cons, List.nodup_cons]
-    refine ⟨?_, ih ns⟩
-    intro h
-    obtain ⟨y, m, he⟩ := List.mem_map.mp h
-    exact ne ((rows_inj y x he) ▸ m)
+    (xs.map rows).Nodup :=
+  nd.map_injOn (fun π _ σ _ => rows_inj π σ)
 
 def four (p : List Nat) :=
   [p, p.reverse, RookSmall.flipRows p, (RookSmall.flipRows p).reverse]
@@ -1757,33 +1657,11 @@ private theorem is_selected (p : List Nat) :
 private theorem self_image (p : List Nat) : p ∈ images p := by
   exact List.mem_cons.mpr (Or.inl rfl)
 
-private theorem smallest (p : List Nat) (xs : List (List Nat)) :
-    ∃ q ∈ p :: xs, ∀ z ∈ p :: xs, q ≤ z := by
-  induction xs generalizing p with
-  | nil => exact ⟨p, by simp, by simp [List.le_refl]⟩
-  | cons x xs ih =>
-    obtain ⟨q, hq, least⟩ := ih x
-    rcases List.le_total p q with h | h
-    · refine ⟨p, List.mem_cons.mpr (Or.inl rfl), ?_⟩
-      intro z hz
-      rcases List.mem_cons.mp hz with e | e
-      · subst z
-        exact List.le_refl _
-      · exact List.le_trans h (least z e)
-    · refine ⟨q, List.mem_cons.mpr (Or.inr hq), ?_⟩
-      intro z hz
-      rcases List.mem_cons.mp hz with e | e
-      · rw [e]
-        exact h
-      · exact least z e
-
 variable {n : Nat}
 
 private theorem select_image {p : List Nat} (hp : Optimal n p) :
     ∃ q, Optimal n q ∧ selected q = true ∧ p ∈ images q := by
-  have first : ∃ q ∈ images p, ∀ z ∈ images p, q ≤ z := by
-    unfold images
-    exact smallest p _
+  have first : ∃ q ∈ images p, ∀ z ∈ images p, q ≤ z := List.exists_least_by id p _
   obtain ⟨q, hq, best⟩ := first
   obtain ⟨opt, eq⟩ := images_closed hp hq
   exact ⟨q, opt, (is_selected q).mpr (fun z h => best z ((eq z).mp h)),
@@ -1818,19 +1696,16 @@ private theorem unique_images (asymm : AsymmetricOptima n) (rs : List (List Nat)
 
 private theorem eight (rs : List (List Nat)) :
     (rs.flatMap images).length = 8 * rs.length := by
-  induction rs with
-  | nil => rfl
-  | cons p rs ih =>
-    have k : (images p).length = 8 := rfl
-    rw [List.flatMap_cons, List.length_append, k, ih, List.length_cons]
-    omega
+  rw [List.length_flatMap]
+  change (rs.map (fun _ => 8)).sum = _
+  rw [List.map_const', List.sum_replicate_nat, Nat.mul_comm]
 
 /-- For every order satisfying pointwise asymmetry, A321532 = 8·A321534. -/
 theorem counts_eq (n : Nat) (asymm : AsymmetricOptima n) :
     (counts n).2.1 = 8 * (counts n).2.2 := by
   obtain ⟨xs, nd, ok, allEq, repEq⟩ := winners_eq n
   let rs := xs.filter selected
-  have nd' : rs.Nodup := List.Nodup.sublist List.filter_sublist nd
+  have nd' : rs.Nodup := nd.filter selected
   have rep : ∀ p ∈ rs, Optimal n p ∧ selected p = true := by
     intro p h
     obtain ⟨mem, s⟩ := List.mem_filter.mp h
@@ -1923,50 +1798,21 @@ open Classical in
 noncomputable def bonus (π : Fin n → Fin n) (u v : Fin n) (q : Nat) : Nat :=
   if hit π u v q then 1 else 0
 
-private theorem collect (π : Fin n → Fin n) (u v : Fin n) (b : Nat) :
-    ∃ qs : List Nat, qs.Nodup ∧ qs.length = total (bonus π u v) b ∧
-      ∀ q ∈ qs, q < b ∧ hit π u v q := by
-  induction b with
-  | zero => exact ⟨[], by simp, rfl, by simp⟩
-  | succ b ih =>
-    obtain ⟨qs, nd, len, hall⟩ := ih
-    by_cases h : hit π u v b
-    · refine ⟨b :: qs, ?_, ?_, ?_⟩
-      · exact List.nodup_cons.mpr ⟨fun m => Nat.lt_irrefl b (hall b m).1, nd⟩
-      · rw [List.length_cons, len, total_succ (bonus π u v) b]
-        have hb : bonus π u v b = 1 := by unfold bonus; rw [if_pos h]
-        rw [hb]
-      · intro q hq
-        rcases List.mem_cons.mp hq with e | e
-        · rw [e]
-          exact ⟨Nat.lt_succ_self b, h⟩
-        · exact ⟨Nat.lt_succ_of_lt (hall q e).1, (hall q e).2⟩
-    · refine ⟨qs, nd, ?_, ?_⟩
-      · rw [len, total_succ (bonus π u v) b]
-        have hb : bonus π u v b = 0 := by unfold bonus; rw [if_neg h]
-        rw [hb, Nat.add_zero]
-      · intro q hq
-        exact ⟨Nat.lt_succ_of_lt (hall q hq).1, (hall q hq).2⟩
-
 theorem bonus_bound (π : Fin n → Fin n) (u v : Fin n) (b k : Nat)
     (upper : ∀ ds, gains π (swap π u v) ds → ds.length ≤ k) :
     total (bonus π u v) b ≤ k := by
-  obtain ⟨qs, nd, len, hall⟩ := collect π u v b
-  obtain ⟨ds, good, hd, _⟩ := extract π u v qs nd (fun q h => (hall q h).2)
-  rw [← len, ← hd]
+  classical
+  let qs := (List.range b).filter (fun q => decide (hit π u v q))
+  have nd : qs.Nodup := List.nodup_range.filter _
+  obtain ⟨ds, good, hd, _⟩ := extract π u v qs nd
+    (fun _ h => of_decide_eq_true (List.mem_filter.mp h).2)
+  have len : total (bonus π u v) b = qs.length := total_indicator (hit π u v) b
+  rw [len, ← hd]
   exact upper ds good
 
 def across {α : Type} (f : α → Nat) : List α → Nat
   | [] => 0
   | x :: xs => f x + across f xs
-
-private theorem sum_two (f g : Nat → Nat) (b : Nat) :
-    total (fun x => f x + g x) b = total f b + total g b := by
-  induction b with
-  | zero => rfl
-  | succ b ih =>
-    rw [total_succ _ b, total_succ f b, total_succ g b, ih]
-    omega
 
 theorem double_count {α : Type} (vs : List α) (b k : Nat)
     (f : α → Nat → Nat) (g : Nat → Nat)
@@ -1996,7 +1842,7 @@ theorem double_count {α : Type} (vs : List α) (b k : Nat)
     have one := cols v (by simp)
     have rest := ih (fun w hw => cols w (List.mem_cons.mpr (Or.inr hw)))
     change total (fun q => f v q + across (fun w => f w q) vs) b ≤ _
-    rw [sum_two (f v) (fun q => across (fun w => f w q) vs) b,
+    rw [total_add (g := f v) (h := fun q => across (fun w => f w q) vs) (fun _ => rfl) b,
         List.length_cons, Nat.mul_succ]
     omega
 
@@ -2075,63 +1921,25 @@ private theorem valid_row {q s t lo : Nat} (ht : t < q) (hq : 2 ≤ q)
     rw [if_neg a, show gap (s+t-q) s = q-t by unfold gap; omega]
     exact ⟨by omega, by omega, by omega, by omega, gd⟩
 
-private theorem primitive_rows (n q s m : Nat) (hn : q ≤ n) (hm : m ≤ q) :
-    ∃ ys : List Nat, ys.Nodup ∧
-      ys.length = total (fun t => if Nat.gcd t q = 1 then 1 else 0) m ∧
-      ∀ y ∈ ys, ∃ t, t < m ∧ Nat.gcd t q = 1 ∧ y = chooseRow n q s t := by
-  induction m with
-  | zero => exact ⟨[], by simp, rfl, by simp⟩
-  | succ m ih =>
-    obtain ⟨ys, nd, len, all⟩ := ih (by omega)
-    by_cases h : Nat.gcd m q = 1
-    · refine ⟨chooseRow n q s m :: ys, ?_, ?_, ?_⟩
-      · refine List.nodup_cons.mpr ⟨?_, nd⟩
-        intro mem
-        obtain ⟨t, ht, _, e⟩ := all _ mem
-        have eq := row_injective (n:=n) (q:=q) (s:=s) (t:=m) (b:=t) hn hm (by omega) e
-        omega
-      · rw [List.length_cons, len, total_succ _ m, if_pos h]
-      · intro y hy
-        rcases List.mem_cons.mp hy with e | e
-        · exact ⟨m, Nat.lt_succ_self m, h, e⟩
-        · obtain ⟨t, ht, hg, eq⟩ := all y e
-          exact ⟨t, Nat.lt_succ_of_lt ht, hg, eq⟩
-    · refine ⟨ys, nd, ?_, ?_⟩
-      · rw [len, total_succ _ m, if_neg h, Nat.add_zero]
-      · intro y hy
-        obtain ⟨t, ht, hg, eq⟩ := all y hy
-        exact ⟨t, Nat.lt_succ_of_lt ht, hg, eq⟩
-
-private def blocked (s : Nat) : List Nat → List Nat
-  | [] => []
-  | a :: ds => (s+a) :: (s-a) :: blocked s ds
+private def blocked (s : Nat) (ds : List Nat) :=
+  ds.flatMap fun a => [s+a, s-a]
 
 private theorem blocked_size (s : Nat) (ds : List Nat) :
     (blocked s ds).length = 2*ds.length := by
-  induction ds with
-  | nil => rfl
-  | cons x xs ih =>
-    rw [blocked, List.length_cons, List.length_cons, ih, List.length_cons]
-    omega
+  rw [blocked, List.length_flatMap]
+  change (ds.map (fun _ => 2)).sum = _
+  rw [List.map_const', List.sum_replicate_nat, Nat.mul_comm]
 
 private theorem mem_blocked (s y : Nat) (ds : List Nat) (h : gap y s ∈ ds) :
     y ∈ blocked s ds := by
-  induction ds with
-  | nil => simp at h
-  | cons x xs ih =>
-    rw [blocked, List.mem_cons, List.mem_cons]
-    rcases List.mem_cons.mp h with e | e
-    · unfold gap at e
-      by_cases hys : s ≤ y
-      · exact Or.inl (by omega)
-      · exact Or.inr (Or.inl (by omega))
-    · exact Or.inr (Or.inr (ih e))
+  refine List.mem_flatMap.mpr ⟨_, h, ?_⟩
+  simp only [List.mem_cons, List.not_mem_nil, gap]
+  omega
 
 open Classical in
-private noncomputable def targets (π : Fin n → Fin n) (u : Fin n) (q : Nat) :
-    List (Fin n) → List Nat
-  | [] => []
-  | v :: vs => if hit π u v q then (π v).val :: targets π u q vs else targets π u q vs
+private noncomputable def targets (π : Fin n → Fin n) (u : Fin n) (q : Nat)
+    (vs : List (Fin n)) :=
+  (vs.filter (fun v => decide (hit π u v q))).map (fun v => (π v).val)
 
 private theorem targets_size (π : Fin n → Fin n) (u : Fin n) (q : Nat)
     (vs : List (Fin n)) :
@@ -2139,27 +1947,7 @@ private theorem targets_size (π : Fin n → Fin n) (u : Fin n) (q : Nat)
   induction vs with
   | nil => rfl
   | cons v vs ih =>
-    rw [targets, across]
-    by_cases h : hit π u v q
-    · have one : bonus π u v q = 1 := by unfold bonus; rw [if_pos h]
-      rw [if_pos h, List.length_cons, ih, one, Nat.add_comm]
-    · have zero : bonus π u v q = 0 := by unfold bonus; rw [if_neg h]
-      rw [if_neg h, ih, zero, Nat.zero_add]
-
-private theorem mem_targets {π : Fin n → Fin n} {u v : Fin n} {q : Nat}
-    (vs : List (Fin n)) (hv : v ∈ vs) (h : hit π u v q) :
-    (π v).val ∈ targets π u q vs := by
-  induction vs with
-  | nil => simp at hv
-  | cons t ts ih =>
-    rw [targets]
-    rcases List.mem_cons.mp hv with e | e
-    · subst t
-      rw [if_pos h]
-      exact List.mem_cons.mpr (Or.inl rfl)
-    · split
-      · exact List.mem_cons.mpr (Or.inr (ih e))
-      · exact ih e
+    by_cases h : hit π u v q <;> simp [targets, across, bonus, h, Nat.add_comm] at ih ⊢ <;> omega
 
 /-- The total number of primitive opportunities for this q is at most the
 number of excluded rows plus twice the number of existing q-directions
@@ -2172,12 +1960,18 @@ theorem row_count (π : Fin n → Fin n) (u w : Fin n)
       y ∈ excluded ∨ y = (π u).val ∨ ∃ v ∈ vs, y = (π v).val)
     (seen : ∀ a, present π (a,q) → a ∈ old) :
     phi q ≤ excluded.length + 2*old.length + across (fun v => bonus π u v q) vs := by
-  obtain ⟨ys, nd, len, all⟩ := primitive_rows n q (π w).val q (by omega) (Nat.le_refl q)
+  classical
+  let ys := (residues q).map (chooseRow n q (π w).val)
+  have nd : ys.Nodup := by
+    apply (List.nodup_range.filter _).map_injOn
+    intro t ht b hb
+    exact row_injective (by omega) (mem_residues.mp ht).1 (mem_residues.mp hb).1
   have sub : ys ⊆ (excluded ++ blocked (π w).val old) ++ targets π u q vs := by
     intro y hy
-    obtain ⟨t, ht, hg, eq⟩ := all y hy
+    obtain ⟨t, mem, eq⟩ := List.mem_map.mp hy
+    obtain ⟨ht, hg⟩ := mem_residues.mp mem
     have good := valid_row ht hq hlo hs (π w).isLt hg
-    rw [← eq] at good
+    rw [eq] at good
     obtain ⟨yl, yu, pos, lt, cop⟩ := good
     rw [List.mem_append, List.mem_append]
     by_cases existed : present π (gap y (π w).val, q)
@@ -2198,10 +1992,10 @@ theorem row_count (π : Fin n → Fin n) (u w : Fin n)
       have actual : hit π u v q :=
         coordinate_hit π u v w hx (by omega) (congrArg (fun z => gap z (π w).val) ey.symm)
           pos lt cop existed
-      exact Or.inr (ey.symm ▸ mem_targets vs hv actual)
+      exact Or.inr (List.mem_map.mpr ⟨v, List.mem_filter.mpr ⟨hv, decide_eq_true actual⟩, ey.symm⟩)
   have count := nd.length_le_of_subset sub
-  rw [len, List.length_append, List.length_append, blocked_size, targets_size] at count
-  exact count
+  simpa only [ys, List.length_map, ← phi_eq_length, List.length_append, blocked_size, targets_size]
+    using count
 
 end RookSwap.Rows
 
@@ -2223,14 +2017,6 @@ def moved (g : Fin n → Fin n) :=
 private def partners (g : Fin n → Fin n) (u : Fin n) :=
   (List.finRange n).filter (fun v => decide (g v ≠ v ∧ g u ≠ v ∧ u ≠ v))
 
-private theorem fin_nodup (n : Nat) : (List.finRange n).Nodup := by
-  apply List.nodup_iff_eq_of_getElem_eq.mpr
-  intro i j hi hj e
-  simpa using congrArg Fin.val e
-
-private theorem filter_nodup (f : Fin n → Bool) (xs : List (Fin n)) (h : xs.Nodup) :
-    (xs.filter f).Nodup := List.Nodup.sublist List.filter_sublist h
-
 private theorem mem_moved (g : Fin n → Fin n) (v : Fin n) :
     v ∈ moved g ↔ g v ≠ v := by
   simp [moved, List.mem_finRange]
@@ -2247,7 +2033,7 @@ private theorem partner_bound (g : Fin n → Fin n) (u : Fin n)
     have h1 : u ∉ partners g u := fun h => ((mem_partners g u u).mp h).2.2 rfl
     have h2 : g u ∉ partners g u := fun h => ((mem_partners g u _).mp h).2.1 rfl
     exact ⟨by simp [Ne.symm hu, h1], h2,
-      filter_nodup (fun v => decide (g v ≠ v ∧ g u ≠ v ∧ u ≠ v)) _ (fin_nodup n)⟩
+      (List.nodup_finRange n).filter _⟩
   have sub : u :: g u :: partners g u ⊆ moved g := by
     intro v hv
     apply (mem_moved g v).mpr
@@ -2316,19 +2102,6 @@ theorem half_swap {π : Fin n → Fin n} (opt : Gain.optimum π)
   · rw [if_neg big]
     exact Nat.zero_le _
 
-private theorem values_nodup (xs : List (Fin n)) (h : xs.Nodup) :
-    (xs.map Fin.val).Nodup := by
-  induction xs with
-  | nil => simp
-  | cons i xs ih =>
-    obtain ⟨hn, ht⟩ := List.nodup_cons.mp h
-    rw [List.map_cons, List.nodup_cons]
-    refine ⟨?_, ih ht⟩
-    intro h
-    obtain ⟨j,hj,he⟩ := List.mem_map.mp h
-    have e : j = i := Fin.ext he
-    exact hn (e ▸ hj)
-
 private def fixedFrom (π : Fin n → Fin n) (lo : Nat) :=
   (List.finRange n).filter (fun i => decide (lo ≤ i.val ∧ π i = i))
 
@@ -2342,12 +2115,9 @@ private theorem support_length (π : Fin n → Fin n) (lo : Nat)
     (moved π).length + (fixedFrom π lo).length ≤ n-lo := by
   let xs := moved π ++ fixedFrom π lo
   have nd : xs.Nodup := by
-    apply List.nodup_append.mpr
-    refine ⟨filter_nodup (fun i => decide (π i ≠ i)) _ (fin_nodup n),
-      filter_nodup (fun i => decide (lo ≤ i.val ∧ π i = i)) _ (fin_nodup n), ?_⟩
-    intro a ha b hb eq
-    subst b
-    exact ((mem_moved π a).mp ha) ((mem_fixed π lo a).mp hb).2
+    have nd := List.nodup_finRange n
+    refine (nd.filter _).append_of_disjoint (nd.filter _) ?_
+    exact fun i hm hf => ((mem_moved π i).mp hm) ((mem_fixed π lo i).mp hf).2
   have sub : xs.map Fin.val ⊆ (List.range (n-lo)).map (fun z => lo+z) := by
     intro y hy
     obtain ⟨i, hi, eq⟩ := List.mem_map.mp hy
@@ -2357,7 +2127,8 @@ private theorem support_length (π : Fin n → Fin n) (lo : Nat)
       · exact ((mem_fixed π lo i).mp h).1
     have lt := i.isLt
     exact List.mem_map.mpr ⟨i.val-lo, List.mem_range.mpr (by omega), by omega⟩
-  have bound := (values_nodup xs nd).length_le_of_subset sub
+  have values : (xs.map Fin.val).Nodup := nd.map_injOn (fun _ _ _ _ => Fin.ext)
+  have bound := values.length_le_of_subset sub
   simpa only [xs, List.length_map, List.length_append, List.length_range] using bound
 
 theorem support_count (π : Fin n → Fin n) (lo : Nat)
@@ -2418,15 +2189,7 @@ theorem diagonal_swap {π : Fin n → Fin n} (opt : Gain.optimum π)
     have ex : excluded.length = (fixedFrom π u.val).length + 1 := by
       simp [excluded]
     unfold cost
-    have small : phi q ≤ q := by
-      unfold phi
-      have haux (b : Nat) : total (fun a => if Nat.gcd a q = 1 then 1 else 0) b ≤ b := by
-        induction b with
-        | zero => exact Nat.le_refl _
-        | succ b ih =>
-          rw [total_succ _ b]
-          split <;> omega
-      exact haux q
+    have small := phi_le q
     have be : B = n-1-u.val := rfl
     omega
   · rw [if_neg big]
@@ -2700,24 +2463,9 @@ private theorem split_moved (π : Fin n → Fin n) (xs : List (Fin n)) :
         simp [above, below, h, lt, gt] at ih ⊢
         omega
 
-private theorem filter_nodup (f : Fin n → Bool) (xs : List (Fin n)) (h : xs.Nodup) :
-    (xs.filter f).Nodup := by
-  induction xs with
-  | nil => simp
-  | cons i xs ih =>
-    obtain ⟨out, nd⟩ := List.nodup_cons.mp h
-    by_cases e : f i = true
-    · rw [List.filter_cons, if_pos e, List.nodup_cons]
-      exact ⟨fun hi => out (List.mem_filter.mp hi).1, ih nd⟩
-    · rw [List.filter_cons, if_neg e]
-      exact ih nd
-
 theorem moved_even {π : Fin n → Fin n} (h : ∀ i, π (π i) = i) :
     ((List.finRange n).filter (fun i => decide (π i ≠ i))).length % 2 = 0 := by
-  have nd : (List.finRange n).Nodup := by
-    apply List.nodup_iff_eq_of_getElem_eq.mpr
-    intro i j hi hj e
-    simpa using congrArg Fin.val e
+  have nd := List.nodup_finRange n
   let A := (List.finRange n).filter (above π)
   let B := (List.finRange n).filter (below π)
   have le : A.length ≤ B.length := by
@@ -2726,14 +2474,14 @@ theorem moved_even {π : Fin n → Fin n} (h : ∀ i, π (π i) = i) :
       have lt : i.val < (π i).val := of_decide_eq_true (List.mem_filter.mp hi).2
       refine List.mem_map.mpr ⟨π i, List.mem_filter.mpr ⟨List.mem_finRange _, ?_⟩, h i⟩
       simp [below, h i, lt]
-    simpa using (filter_nodup (above π) _ nd).length_le_of_subset sub
+    simpa using (nd.filter (above π)).length_le_of_subset sub
   have ge : B.length ≤ A.length := by
     have sub : B ⊆ A.map π := by
       intro i hi
       have gt : (π i).val < i.val := of_decide_eq_true (List.mem_filter.mp hi).2
       refine List.mem_map.mpr ⟨π i, List.mem_filter.mpr ⟨List.mem_finRange _, ?_⟩, h i⟩
       simp [above, h i, gt]
-    simpa using (filter_nodup (below π) _ nd).length_le_of_subset sub
+    simpa using (nd.filter (below π)).length_le_of_subset sub
   rw [split_moved]
   change (A.length + B.length) % 2 = 0
   omega
@@ -2753,54 +2501,6 @@ open RookSwap RookSwap.Gain RookBounds
 
 variable {n : Nat}
 
-private theorem splitAt {α : Type} (a : α) (xs : List α) (h : a ∈ xs) :
-    ∃ l r, xs = l ++ a :: r := by
-  induction xs with
-  | nil => simp at h
-  | cons b bs ih =>
-    rcases List.mem_cons.mp h with e | h
-    · exact ⟨[], bs, by rw [e] <;> rfl⟩
-    · obtain ⟨l,r,eq⟩ := ih h
-      exact ⟨b :: l,r,by rw [eq] <;> rfl⟩
-
-private theorem cover {α : Type} {xs ys : List α} (nd : xs.Nodup)
-    (mem : ∀ p ∈ xs, p ∈ ys) : xs.length ≤ ys.length := by
-  induction xs generalizing ys with
-  | nil => exact Nat.zero_le _
-  | cons x xs ih =>
-    obtain ⟨fresh, ns⟩ := List.nodup_cons.mp nd
-    obtain ⟨l,r,eq⟩ := splitAt x ys (mem x (by simp))
-    have sub : ∀ p ∈ xs, p ∈ l ++ r := by
-      intro p hp
-      have m := mem p (List.mem_cons.mpr (Or.inr hp))
-      rw [eq, List.mem_append, List.mem_cons] at m
-      apply List.mem_append.mpr
-      rcases m with h | h | h
-      · exact Or.inl h
-      · exact False.elim (fresh (h ▸ hp))
-      · exact Or.inr h
-    have s := ih ns sub
-    rw [eq]
-    simp only [List.length_append, List.length_cons] at s ⊢
-    omega
-
-private theorem concat {α : Type} {xs ys : List α} (nx : xs.Nodup)
-    (ny : ys.Nodup) (sep : ∀ p ∈ xs, p ∉ ys) : (xs ++ ys).Nodup := by
-  induction xs with
-  | nil => exact ny
-  | cons x xs ih =>
-    obtain ⟨fresh, nd⟩ := List.nodup_cons.mp nx
-    apply List.nodup_cons.mpr
-    exact ⟨fun h => (List.mem_append.mp h).elim fresh (sep x (by simp)),
-      ih nd (fun p hp => sep p (List.mem_cons.mpr (Or.inr hp)))⟩
-
-private theorem partition {α : Type} (xs : List α) (f : α → Bool) :
-    (xs.filter f).length + (xs.filter (fun i => !(f i))).length = xs.length := by
-  induction xs with
-  | nil => rfl
-  | cons i ys ih =>
-    cases h : f i <;> simp [h] <;> omega
-
 private def moved (π : Fin n → Fin n) :=
   (List.finRange n).filter fun x => decide (π x ≠ x)
 
@@ -2814,12 +2514,13 @@ private def pool (π : Fin n → Fin n) (xs : List (Fin n)) :=
 private theorem slots_length (π : Fin n → Fin n) (i : Fin n) (h : π i ≠ i) :
     (slots π i).length ≤ n-2 := by
   let f := fun j => decide (i ≠ j ∧ π i ≠ j)
-  have hit : ∀ x ∈ [i,π i], x ∈ (List.finRange n).filter (fun j => !(f j)) := by
+  have hit : [i,π i] ⊆ (List.finRange n).filter (fun j => !(f j)) := by
     intro x hx
     simp at hx
     rcases hx with rfl | rfl <;> simp [f, List.mem_finRange]
-  have s := cover (xs:=[i,π i]) (by simp [Ne.symm h]) hit
-  have t := partition (List.finRange n) f
+  have s := (show [i,π i].Nodup by simp [Ne.symm h]).length_le_of_subset hit
+  have t := List.length_eq_countP_add_countP f (l := List.finRange n)
+  simp only [List.countP_eq_length_filter, Bool.not_eq_true, Bool.decide_eq_false] at t
   rw [List.length_finRange] at t
   unfold slots
   rw [if_neg h]
@@ -2945,7 +2646,7 @@ private theorem extract {π : Fin n → Fin n} (hinv : ∀ i, π (π i) = i)
         have hh := (mem p h).2
         rw [(qm p hp).2] at hh
         exact fresh hh
-      refine ⟨qs ++ ps,concat nq np sep,?_,?_⟩
+      refine ⟨qs ++ ps,nq.append_of_disjoint np sep,?_,?_⟩
       · rw [List.length_cons, List.length_append, ql]
         simp only [List.mem_cons, Ne.symm hd, false_or]
         omega
@@ -2958,7 +2659,7 @@ theorem score_bound {π : Fin n → Fin n} (hn : 2 ≤ n) (hinv : ∀ i, π (π 
     score π ≤ scoreLimit n ((List.finRange n).filter (fun i => decide (π i ≠ i))).length := by
   obtain ⟨ps,nd,sz,mem⟩ := extract hinv (directions π) (nodup_distinct (raw π))
     (fun d hd => (mem_directions π d).mp hd)
-  have h := cover nd (fun p hp => (mem p hp).1)
+  have h := nd.length_le_of_subset (r := pool π (List.finRange n)) (fun {p} hp => (mem p hp).1)
   let r := (moved π).length
   have b := pool_size π (List.finRange n)
   change (pool π (List.finRange n)).length + r*r ≤ r*(n-2) + (List.finRange n).length*r at b
@@ -3013,27 +2714,6 @@ theorem valid {a q : Nat} (legal : isPerm π) (hd : present π (a,q)) :
   · rw [normalize_comm]
     exact sorted_valid dy (by omega) xlt
 
-private theorem residues (q m : Nat) :
-    ∃ xs : List Nat, xs.length ≤ total (fun a => if Nat.gcd a q = 1 then 1 else 0) m ∧
-      xs.length ≤ m ∧ ∀ a, a < m → Nat.gcd a q = 1 → a ∈ xs := by
-  induction m with
-  | zero => exact ⟨[], Nat.le_refl _, Nat.le_refl _, fun _ h => False.elim (by omega)⟩
-  | succ m ih =>
-    obtain ⟨xs, len, le, ok⟩ := ih
-    rw [total_succ _ m]
-    by_cases h : Nat.gcd m q = 1
-    · rw [if_pos h]
-      refine ⟨m :: xs, by rw [List.length_cons]; omega, by rw [List.length_cons]; omega, ?_⟩
-      intro a ha hg
-      by_cases e : a = m
-      · exact List.mem_cons.mpr (Or.inl e)
-      · exact List.mem_cons.mpr (Or.inr (ok a (by omega) hg))
-    · rw [if_neg h]
-      refine ⟨xs, by omega, by omega, ?_⟩
-      intro a ha hg
-      have ne : a ≠ m := fun e => h (e ▸ hg)
-      exact ok a (by omega) hg
-
 theorem phi_labels (legal : isPerm π) (q : Nat) :
     ∃ ds : List Nat, ds.length ≤ phi q ∧ ds.length ≤ q ∧
       ∀ a, present π (a,q) → a ∈ ds := by
@@ -3043,15 +2723,15 @@ theorem phi_labels (legal : isPerm π) (q : Nat) :
     intro a ha
     obtain ⟨pos, le, _⟩ := valid legal ha
     exact List.mem_singleton.mpr (by omega)
-  obtain ⟨xs, len, le, ok⟩ := residues q q
-  refine ⟨xs, len, le, ?_⟩
+  rw [phi_eq_length]
+  refine ⟨residues q, Nat.le_refl _, by rw [← phi_eq_length]; exact phi_le q, ?_⟩
   intro a ha
   obtain ⟨_, bound, _, hg⟩ := valid legal ha
   have ne : a ≠ q := by
     intro e
     rw [e, Nat.gcd_self] at hg
     exact h hg
-  exact ok a (by omega) hg
+  exact mem_residues.mpr ⟨by omega, hg⟩
 
 private theorem combined_labels (legal : isPerm π) (bound : Nat → Nat)
     (small : ∀ q, 2*q < n → q ≤ bound q)
@@ -3718,18 +3398,7 @@ theorem encode_injective {p q : Nat × Nat} (_hp : good k p) (hq : good k q)
 
 theorem encoded_unique (ps : List (Nat × Nat)) (nd : ps.Nodup)
     (ok : ∀ p ∈ ps, good k p) : (ps.map encode).Nodup := by
-  induction ps with
-  | nil => simp
-  | cons p ps ih =>
-    obtain ⟨hp, hps⟩ := List.nodup_cons.mp nd
-    have tailOk : ∀ q ∈ ps, good k q :=
-      fun q h => ok q (List.mem_cons.mpr (Or.inr h))
-    rw [List.map_cons, List.nodup_cons]
-    refine ⟨?_, ih hps tailOk⟩
-    intro mem
-    obtain ⟨q, hq, heq⟩ := List.mem_map.mp mem
-    have eq := encode_injective (tailOk q hq) (ok p (by simp)) heq
-    exact hp (eq ▸ hq)
+  exact nd.map_injOn (fun p hp q hq => encode_injective (ok p hp) (ok q hq))
 
 theorem blocks_score (h : 4*k ≤ n) (ps : List (Nat × Nat)) (nd : ps.Nodup)
     (ok : ∀ p ∈ ps, good k p) : ps.length ≤ score (blocks h) := by
@@ -3794,14 +3463,6 @@ private theorem point_bound (k i j : Nat) (hi : i < k) :
   have step := total_at (cellLoss k i j) hb
   omega
 
-private theorem split_sum {f g h : Nat → Nat} (e : ∀ b, f b = g b + h b) (m : Nat) :
-    total f m = total g m + total h m := by
-  induction m with
-  | zero => rfl
-  | succ b ih =>
-    rw [total_succ f b, total_succ g b, total_succ h b, e b]
-    omega
-
 private def row (k i : Nat) : Nat → List (Nat × Nat)
   | 0 => []
   | j+1 =>
@@ -3848,7 +3509,7 @@ private theorem row_bound (k i m : Nat) (hi : i < k) :
       by_cases h : Nat.gcd (2*i+1) (2*(k+j)+1) = 1 <;> simp [row, coprimeCell, h]
     have cost : total (rowLoss k i (j+1)) (k-1) =
         total (rowLoss k i j) (k-1) + total (cellLoss k i j) (k-1) := by
-      apply split_sum
+      apply total_add
       intro b
       unfold rowLoss hits cellLoss
       rw [total_succ _ j, Nat.mul_add] <;> rfl
@@ -3858,20 +3519,6 @@ private theorem row_bound (k i m : Nat) (hi : i < k) :
 private def grid (k : Nat) : Nat → List (Nat × Nat)
   | 0 => []
   | i+1 => row k i (2*k) ++ grid k i
-
-private theorem nodup_join {xs ys : List (Nat × Nat)} (hx : xs.Nodup) (hy : ys.Nodup)
-    (sep : ∀ p ∈ xs, p ∉ ys) : (xs ++ ys).Nodup := by
-  induction xs with
-  | nil => exact hy
-  | cons x xs ih =>
-    obtain ⟨out, tail⟩ := List.nodup_cons.mp hx
-    rw [List.cons_append, List.nodup_cons]
-    constructor
-    · intro hm
-      rcases List.mem_append.mp hm with hf | hg
-      · exact out hf
-      · exact sep x (by simp) hg
-    · exact ih tail (fun p hp => sep p (List.mem_cons.mpr (Or.inr hp)))
 
 private theorem grid_members (k m : Nat) :
     (grid k m).Nodup ∧
@@ -3884,7 +3531,7 @@ private theorem grid_members (k m : Nat) :
     obtain ⟨nr, sr⟩ := row_members k i (2*k)
     rw [grid]
     constructor
-    · apply nodup_join nr ng
+    · apply nr.append_of_disjoint ng
       intro p hp1 hp2
       have e := (sr p hp1).1
       have l := (sg p hp2).1
@@ -3908,7 +3555,7 @@ private theorem grid_bound (k m : Nat) (hm : m ≤ k) :
     have nextRow := row_bound k i (2*k) (by omega)
     have step : total (gridLoss k (i+1)) (k-1) =
         total (gridLoss k i) (k-1) + total (rowLoss k i (2*k)) (k-1) := by
-      apply split_sum
+      apply total_add
       intro b
       unfold gridLoss rowLoss hits
       rw [total_succ _ i, Nat.add_mul] <;> rfl
@@ -4001,53 +3648,17 @@ private def radius (i : Fin n) : Nat := min i.val (turn i).val
 
 private theorem closest (xs : List (Fin n)) (h : 0 < xs.length) :
     ∃ u ∈ xs, ∀ i ∈ xs, radius u ≤ radius i := by
-  induction xs with
+  cases xs with
   | nil => simp at h
-  | cons x xs ih =>
-    by_cases t : 0 < xs.length
-    · obtain ⟨u,hu,best⟩ := ih t
-      by_cases e : radius x ≤ radius u
-      · refine ⟨x, by simp, ?_⟩
-        intro i hi
-        rcases List.mem_cons.mp hi with f | f
-        · exact f.symm ▸ Nat.le_refl (radius x)
-        · exact Nat.le_trans e (best i f)
-      · refine ⟨u, List.mem_cons.mpr (Or.inr hu), ?_⟩
-        intro i hi
-        rcases List.mem_cons.mp hi with f | f
-        · rw [f]
-          omega
-        · exact best i f
-    · cases xs with
-      | nil => exact ⟨x, by simp, by simp⟩
-      | cons => simp at t
+  | cons x xs => exact List.exists_least_by radius x xs
 
 private def rotate (π : Fin n → Fin n) (i : Fin n) := turn (π (turn i))
 
 private theorem rotated (opt : optimum π) (hinv : ∀ i, π (π i) = i) :
     optimum (rotate π) ∧ ∀ i, rotate π (rotate π i) = i := by
-  have inv : ∀ i, rotate π (rotate π i) = i := by
-    intro i
-    simp only [rotate, turn_twice, hinv]
-  have legal : isPerm (rotate π) := by
-    intro i j h
-    have e := congrArg (rotate π) h
-    rw [inv i, inv j] at e
-    exact e
-  have sub : directions π ⊆ directions (rotate π) := by
-    intro d hd
-    obtain ⟨i,j,ne,eq⟩ := (mem_directions π d).mp hd
-    have neq : turn i ≠ turn j := by
-      intro e
-      have f := congrArg turn e
-      rw [turn_twice, turn_twice] at f
-      exact ne f
-    apply (mem_directions _ _).mpr
-    refine ⟨turn i, turn j, neq, ?_⟩
-    simp only [dir, rotate, turn_twice, gap_turn]
-    exact eq
-  have le : score π ≤ score (rotate π) := (nodup_distinct (raw π)).length_le_of_subset sub
-  exact ⟨⟨legal, fun σ h => Nat.le_trans (opt.2 σ h) le⟩, inv⟩
+  refine ⟨Images.optimalX _ (Images.optimalY π opt), ?_⟩
+  intro i
+  simp only [rotate, turn_twice, hinv]
 
 private theorem large_excluded (hn : 150 ≤ n) (opt : optimum π)
     (hinv : ∀ i, π (π i) = i) : False := by

@@ -18,14 +18,6 @@ def moved (g : Fin n → Fin n) :=
 private def partners (g : Fin n → Fin n) (u : Fin n) :=
   (List.finRange n).filter (fun v => decide (g v ≠ v ∧ g u ≠ v ∧ u ≠ v))
 
-private theorem fin_nodup (n : Nat) : (List.finRange n).Nodup := by
-  apply List.nodup_iff_eq_of_getElem_eq.mpr
-  intro i j hi hj e
-  simpa using congrArg Fin.val e
-
-private theorem filter_nodup (f : Fin n → Bool) (xs : List (Fin n)) (h : xs.Nodup) :
-    (xs.filter f).Nodup := List.Nodup.sublist List.filter_sublist h
-
 private theorem mem_moved (g : Fin n → Fin n) (v : Fin n) :
     v ∈ moved g ↔ g v ≠ v := by
   simp [moved, List.mem_finRange]
@@ -42,7 +34,7 @@ private theorem partner_bound (g : Fin n → Fin n) (u : Fin n)
     have h1 : u ∉ partners g u := fun h => ((mem_partners g u u).mp h).2.2 rfl
     have h2 : g u ∉ partners g u := fun h => ((mem_partners g u _).mp h).2.1 rfl
     exact ⟨by simp [Ne.symm hu, h1], h2,
-      filter_nodup (fun v => decide (g v ≠ v ∧ g u ≠ v ∧ u ≠ v)) _ (fin_nodup n)⟩
+      (List.nodup_finRange n).filter _⟩
   have sub : u :: g u :: partners g u ⊆ moved g := by
     intro v hv
     apply (mem_moved g v).mpr
@@ -111,19 +103,6 @@ theorem half_swap {π : Fin n → Fin n} (opt : Gain.optimum π)
   · rw [if_neg big]
     exact Nat.zero_le _
 
-private theorem values_nodup (xs : List (Fin n)) (h : xs.Nodup) :
-    (xs.map Fin.val).Nodup := by
-  induction xs with
-  | nil => simp
-  | cons i xs ih =>
-    obtain ⟨hn, ht⟩ := List.nodup_cons.mp h
-    rw [List.map_cons, List.nodup_cons]
-    refine ⟨?_, ih ht⟩
-    intro h
-    obtain ⟨j,hj,he⟩ := List.mem_map.mp h
-    have e : j = i := Fin.ext he
-    exact hn (e ▸ hj)
-
 private def fixedFrom (π : Fin n → Fin n) (lo : Nat) :=
   (List.finRange n).filter (fun i => decide (lo ≤ i.val ∧ π i = i))
 
@@ -137,12 +116,9 @@ private theorem support_length (π : Fin n → Fin n) (lo : Nat)
     (moved π).length + (fixedFrom π lo).length ≤ n-lo := by
   let xs := moved π ++ fixedFrom π lo
   have nd : xs.Nodup := by
-    apply List.nodup_append.mpr
-    refine ⟨filter_nodup (fun i => decide (π i ≠ i)) _ (fin_nodup n),
-      filter_nodup (fun i => decide (lo ≤ i.val ∧ π i = i)) _ (fin_nodup n), ?_⟩
-    intro a ha b hb eq
-    subst b
-    exact ((mem_moved π a).mp ha) ((mem_fixed π lo a).mp hb).2
+    have nd := List.nodup_finRange n
+    refine (nd.filter _).append_of_disjoint (nd.filter _) ?_
+    exact fun i hm hf => ((mem_moved π i).mp hm) ((mem_fixed π lo i).mp hf).2
   have sub : xs.map Fin.val ⊆ (List.range (n-lo)).map (fun z => lo+z) := by
     intro y hy
     obtain ⟨i, hi, eq⟩ := List.mem_map.mp hy
@@ -152,7 +128,8 @@ private theorem support_length (π : Fin n → Fin n) (lo : Nat)
       · exact ((mem_fixed π lo i).mp h).1
     have lt := i.isLt
     exact List.mem_map.mpr ⟨i.val-lo, List.mem_range.mpr (by omega), by omega⟩
-  have bound := (values_nodup xs nd).length_le_of_subset sub
+  have values : (xs.map Fin.val).Nodup := nd.map_injOn (fun _ _ _ _ => Fin.ext)
+  have bound := values.length_le_of_subset sub
   simpa only [xs, List.length_map, List.length_append, List.length_range] using bound
 
 theorem support_count (π : Fin n → Fin n) (lo : Nat)
@@ -213,15 +190,7 @@ theorem diagonal_swap {π : Fin n → Fin n} (opt : Gain.optimum π)
     have ex : excluded.length = (fixedFrom π u.val).length + 1 := by
       simp [excluded]
     unfold cost
-    have small : phi q ≤ q := by
-      unfold phi
-      have haux (b : Nat) : total (fun a => if Nat.gcd a q = 1 then 1 else 0) b ≤ b := by
-        induction b with
-        | zero => exact Nat.le_refl _
-        | succ b ih =>
-          rw [total_succ _ b]
-          split <;> omega
-      exact haux q
+    have small := phi_le q
     have be : B = n-1-u.val := rfl
     omega
   · rw [if_neg big]

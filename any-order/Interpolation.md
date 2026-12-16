@@ -1,6 +1,6 @@
 # Recovering the score counts by interpolation
 
-[coefficient.py](coefficient.py) computes the same score polynomial as the signed sum in [AnyOrder.pdf](AnyOrder.pdf). It provides a separate way to check the answer using polynomial arithmetic. The arrays have $n^n$ entries, so this is only useful at small orders.
+[coefficient.py](coefficient.py) independently recovers the score polynomial in [AnyOrder.pdf](AnyOrder.pdf). Each array needs $n^n$ entries, limiting this check to small orders.
 
 Let $x_i$ be the row chosen in column $i$. Reduce each variable modulo $g(X)=\prod_{j=0}^{n-1}(X-j)$ and call the result $\operatorname{red}$. Reduction preserves values on the entire grid $\{0,\ldots,n-1\}^n$. Two reduced polynomials agreeing on the grid coincide by interpolation in one variable at a time.
 
@@ -42,10 +42,10 @@ $$
  E_p(x)=\prod_{i=0}^{n-1}\ \prod_{\substack{0\le r<n\\r\ne p_i}}(x_i-r).
 $$
 
-On the grid it vanishes everywhere except at $p$, where it equals $V(p)$. Each pair $i<j$ contributes $(p_i-p_j)(p_j-p_i)$. Thus the reduced product in the coefficient formula equals $\sum_p z^{S(p)} E_p(x)$, where $S(p)$ is the score of $p$. Each $E_p$ has the specified coefficient equal to one. This proves the formula, including $n=1$ by empty products.
+On the grid, $E_p$ vanishes except at $p$, where it equals $V(p)$ because each pair contributes $(p_i-p_j)(p_j-p_i)$. Interpolation therefore identifies the reduced product with $\sum_p z^{S(p)} E_p(x)$, where $S(p)$ counts directions. The specified coefficient of every $E_p$ is one, giving the formula even for $n=1$.
 
 ## Exact integer arithmetic
 
 The program evaluates at $z=n!+1$, so the base-$z$ digits are the counts. It stores polynomials in the falling factorial basis $f_j(X)=\prod_{i=0}^{j-1}(X-i)$. Multiplication uses $X f_j=f_{j+1}+j f_j$ with $f_n=0$ after reduction. The coefficient of the highest basis element is unchanged because every basis polynomial is monic.
 
-During the gap tests, any intermediate projection retains an integer linear combination of the $E_p$, up to the single global sign. Each $E_p$ has integer coefficients in the falling factorial basis by the multiplication rule. This explains why the rational denominators in the interpolation formula divide exactly. The program checks every division.
+Each gap test preserves an integer combination of the $E_p$ up to a global sign. The multiplication rule gives each $E_p$ integer coefficients in this basis, so every division is exact. The program checks each one.

@@ -11,13 +11,13 @@
 \date{16 December 2026}
 \maketitle
 
-Place any number of identical pieces of one side on an $n\times n$ chessboard. Count each legal move by its source and destination. A piece may neither jump over a friendly piece nor land on it. Let $B_n$ and $Q_n$ be the largest possible totals for bishops alone and queens alone, respectively.
+On an $n\times n$ board, let $B_n$ and $Q_n$ be the maximum numbers of moves for any number of friendly bishops or queens, respectively. Count each start and destination separately. A piece blocks every move onto or beyond its square.
 
-\term{Theorem.} For every $n\ge6$ the unique maximizing placement for each problem fills the border and leaves the interior empty. In particular,
+\term{Theorem.} For $n\ge6$, only the filled border attains either maximum. The scores are
 \[
  \boxed{B_n=4(n-2)^2,\qquad Q_n=8(n-2)^2.}
 \]
-At all positive orders $B_n=\lfloor Q_n/2\rfloor$. These are the conjectures of Alec Jones in \href{https://oeis.org/A275815}{A275815} and Peter Kagey in \href{https://oeis.org/A278212}{A278212}, together with a uniqueness statement.
+For every $n\ge1$, $B_n=\lfloor Q_n/2\rfloor$. This gives the conjectures of Alec Jones in \href{https://oeis.org/A275815}{A275815} and Peter Kagey in \href{https://oeis.org/A278212}{A278212}, with uniqueness from side six.
 
 \noindent\begin{minipage}{.24\linewidth}
 \centering

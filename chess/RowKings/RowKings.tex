@@ -15,12 +15,12 @@
 \date{16 December 2026}
 \maketitle
 Let $U(n,k)$ count ways to put $k$ nonattacking kings in each row of an $n\times n$ board, as in
-Hamidreza Maleki Tirabadi's \href{https://oeis.org/A390419}{OEIS A390419}. No two kings may share an edge or a corner. The columns have no prescribed counts. Take $k\ge1$ and $n\ge2$.
+Hamidreza Maleki Tirabadi's \href{https://oeis.org/A390419}{OEIS A390419}. Kings cannot touch, even diagonally. Column counts are unrestricted. Take $k\ge1$ and $n\ge2$.
 
 \section{Two exact counts}
 
 \term{The narrowest board.}
-In two neighboring rows the $2k$ kings occupy distinct columns, no two consecutive. Hence $n\ge4k-1$. At equality they must occupy precisely the odd columns. Choose $k$ of those for the first row. Each subsequent row takes the complement of the previous row among the odd columns. This gives
+Two neighboring rows require $2k$ distinct, nonconsecutive columns. Thus $n\ge4k-1$. At equality only the odd columns work. Choose $k$ of them for row one. Each subsequent row takes the complement of its predecessor, giving
 \[
  \boxed{U(4k-1,k)=\binom{2k}{k}.}
 \]

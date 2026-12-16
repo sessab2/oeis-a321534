@@ -75,4 +75,58 @@ theorem Nodup.length_le_of_subset (hl : l.Nodup) (sub : l ⊆ r) : l.length ≤ 
     obtain ⟨_,h,_⟩ := mem_iff_getElem.mp hm
     rw [length_cons]
     omega
+
+/-! Finite lists serve as sets throughout. These lemmas keep the counting
+arguments independent of the element type and of the order of enumeration. -/
+
+theorem nodup_finRange (n : Nat) : (finRange n).Nodup := by
+  apply nodup_iff_eq_of_getElem_eq.mpr
+  intro i j hi hj e
+  simpa using congrArg Fin.val e
+
+theorem Nodup.filter (h : l.Nodup) (f : α → Bool) : (l.filter f).Nodup :=
+  h.sublist filter_sublist
+
+theorem Nodup.map_injOn {β : Type} {f : α → β} (h : l.Nodup)
+    (inj : ∀ a ∈ l, ∀ b ∈ l, f a = f b → a = b) : (l.map f).Nodup :=
+  pairwise_map.mpr (Pairwise.imp_of_mem (fun ha hb ne e => ne (inj _ ha _ hb e)) h)
+
+theorem Nodup.append_of_disjoint (hl : l.Nodup) (hr : r.Nodup)
+    (sep : ∀ a ∈ l, a ∉ r) : (l ++ r).Nodup := by
+  refine nodup_append.mpr ⟨hl, hr, ?_⟩
+  rintro a ha _ hb rfl
+  exact sep a ha hb
+
+/-- Retain the last occurrence of each direction or winning placement. -/
+def keepLast [DecidableEq α] : List α → List α
+  | [] => []
+  | x :: xs => if x ∈ xs then keepLast xs else x :: keepLast xs
+
+theorem keepLast_spec [DecidableEq α] (xs : List α) :
+    xs.keepLast.Nodup ∧ ∀ a, a ∈ xs.keepLast ↔ a ∈ xs := by
+  induction xs with
+  | nil => simp [keepLast]
+  | cons x xs ih =>
+    obtain ⟨nd, mem⟩ := ih
+    rw [keepLast]
+    split
+    · rename_i h
+      exact ⟨nd, fun a => by rw [mem, mem_cons]; exact ⟨Or.inr, fun e => e.elim (· ▸ h) id⟩⟩
+    · simp only [nodup_cons, nd, mem, mem_cons]
+      simp_all
+
+/-- Lexicographic representatives and closest moved columns both minimize
+a key on a nonempty list. -/
+theorem exists_least_by {β : Type} [LE β] [Std.IsLinearOrder β]
+    (f : α → β) (x : α) (xs : List α) :
+    ∃ y ∈ x :: xs, ∀ z ∈ x :: xs, f y ≤ f z := by
+  induction xs generalizing x with
+  | nil => exact ⟨x, by simp, by simp [Std.le_refl]⟩
+  | cons a xs ih =>
+    obtain ⟨y, mem, least⟩ := ih a
+    rcases Std.le_total (a := f x) (b := f y) with h | h
+    · exact ⟨x, mem_cons_self, forall_mem_cons.mpr
+        ⟨Std.le_refl _, fun z hz => Std.le_trans h (least z hz)⟩⟩
+    · exact ⟨y, mem_cons.mpr (Or.inr mem), forall_mem_cons.mpr ⟨h, least⟩⟩
+
 end List

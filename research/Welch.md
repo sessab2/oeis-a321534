@@ -1,6 +1,6 @@
 # A lower bound from quarter-shifted Welch permutations
 
-Let $M(n)$ denote A321531 at order $n$. A permutation of $0,\ldots,n-1$ places a rook in every column, with one in each row. Its score counts distinct primitive directions $(a,b)$ obtained by sorting the two absolute gaps of a pair of rooks and dividing by their gcd. The maximum score is $M(n)$.
+A permutation of $0,\ldots,n-1$ places one rook in each row and column. For each pair, sort the absolute gaps and divide by their gcd. The score counts distinct directions $(a,b)$. Its maximum is $M(n)$ (A321531).
 
 **Theorem.** Define $z_+=\max(z,0)$ and
 

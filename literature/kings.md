@@ -2,15 +2,15 @@
 
 [Scoreboard](../SCOREBOARD.md) · [All six reviews](README.md) · [Problem index](../README.md) · 16 December 2026
 
-The strongest candidates here concern the **tree formula and growth estimates** for kings. An earlier proof of the minimum board size for balanced kings turns up under a different name. Its authors were studying a puzzle about planting trees.
+The **tree formula and growth estimates** for kings look most promising. The minimum board size for balanced kings already appears in a puzzle about planting trees.
 
 ## Kings in every row and column
 
-Let $T(n,k)$ count boards with $k$ kings in each row and column, as in [A387098](https://oeis.org/A387098). In both king problems, $k$ is positive and a single king on a one-square board is exceptional.
+Let $T(n,k)$ count boards with $k$ nonattacking kings per row and column ([A387098](https://oeis.org/A387098)). Both king problems assume $k>0$ and have the exception $(n,k)=(1,1)$.
 
 **Minimum size and exactly two boards at equality are known.** The [2010 IMO shortlist, C3](https://afenu.github.io/Shortlist.pdf#page=7) treated $k=25$. Minevich, Cunningham, Karan and Gyllinsky proved the general case in [*Parks*, Theorem 3, pp. 7–8](https://arxiv.org/pdf/2411.02251#page=7) (2024), before the 2025 OEIS entry. Set their row and column quotas equal to $k$. The proof uses only the quotas and the rule against touching. It gives $n\ge4k$ and $T(4k,k)=2$.
 
-**Larger boards are a separate question.** The [constructions](../chess/BalancedKings/BalancedKings.pdf) cover every $n>4k$ and give lower bounds by counting two families. [Lean](../chess/BalancedKings/KingsComplete.lean) covers existence and the equality count. Stricker, Rutenberg, Nadhani and Retsek’s [Cal Poly poster 43](https://conference.csm.calpoly.edu/index.php/start/mobile/poster/all/all) also studies existence. The indexed abstract leaves the precise range unclear. We could not retrieve the full poster, so priority for the extension remains uncertain.
+**Larger boards.** Two [constructions](../chess/BalancedKings/BalancedKings.pdf) give lower bounds for every $n>4k$. [Lean](../chess/BalancedKings/KingsComplete.lean) proves existence and the count at equality. Stricker, Rutenberg, Nadhani and Retsek also studied existence in [Cal Poly poster 43](https://conference.csm.calpoly.edu/index.php/start/mobile/poster/all/all). The abstract leaves the range unclear. We could not retrieve the poster, so priority remains uncertain.
 
 **The leading asymptotic follows from an older theorem.** Put $N=nk$, $d=3k-1$ and $P_{n,k}=(k!)^{2n}T(n,k)/N!$. Match $k$ labeled slots per row to $k$ per column at random. On each side join slots in the same or neighboring lines. A match is legal exactly when the two graphs share no edge after matching. Each has maximum degree at most $d$ and $s=Nd/2-k^2$ edges. For fixed $k$, $(d^2/s)^2\to0$ and $s^2/\binom N2\to d^2/2$. Thus [Bender and Canfield, Theorem 1](https://www.combinatorics.org/ojs/index.php/eljc/article/download/v6i1r36/pdf/#page=2) (1999) gives $P_{n,k}\to e^{-d^2/2}$.
 
@@ -24,7 +24,7 @@ At $4k$ columns, [Brown, Lemmas 1–2](https://arxiv.org/pdf/2111.10331#page=4) 
 
 ## Semi-bishops and cycles
 
-**The identity follows from known formulas.** Peter Luschny's 2015 conjecture in [A187235](https://oeis.org/A187235) matches Václav Kotešovec's 2011 Stirling sum there with his 2015 formula in [A246117](https://oeis.org/A246117). In fact, for every piece count $k$, choosing the occupied diagonals gives the coefficient of $x^{2n+1-k}$ in
+**The identity follows from known formulas.** Peter Luschny’s 2015 conjecture in [A187235](https://oeis.org/A187235) equates Václav Kotešovec’s 2011 Stirling sum there with his 2015 formula in [A246117](https://oeis.org/A246117). For $k$ pieces, choosing occupied diagonals gives the coefficient of $x^{2n+1-k}$ in
 
 $$
 (x+n)\prod_{j=0}^{n-1}(x+j)^2.

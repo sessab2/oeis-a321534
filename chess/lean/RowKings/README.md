@@ -1,6 +1,6 @@
 # Nonattacking kings with equal row counts
 
-[RowKings.lean](RowKings.lean) formalizes the two exact formulas for [OEIS A390419](https://oeis.org/A390419), introduced by Hamidreza Maleki Tirabadi. There is no prescribed column count. The formula proofs work for every positive integer $k$.
+[RowKings.lean](RowKings.lean) formalizes the two exact formulas for [OEIS A390419](https://oeis.org/A390419), introduced by Hamidreza Maleki Tirabadi. For $k>0$, $U(n,k)$ counts $n\times n$ boards with $k$ kings in each row and no column quota.
 
 | Lean theorem in RowKings | Statement |
 |---|---|
@@ -13,15 +13,19 @@ The [support proof](Support.md) also establishes the exact existence threshold a
 
 ## How to review the model
 
-The reference count `U n k` enumerates all arrays with $k$ kings in every row and keeps those with at most one occupied square in every block of two adjacent rows and two adjacent columns. This includes the boundary blocks by padding the board with zeros. Coordinates begin at zero. Theorem `boards_mem` proves agreement with the predicate `Legal`. Theorem `U_count` also proves that each board occurs just once.
+**Boards.** `U n k` counts boards with $k$ kings per row and at most one king in each $2\times2$ block. Zero padding covers the edges. `boards_mem` identifies these boards with `Legal`, and `U_count` shows that each counts once.
 
-Two consecutive rows fill the available column pairs exactly at either width. At width $4k-1$ this forces all kings to occupy even-numbered columns in zero-based coordinates. At width $4k$ the choices of left and right squares in consecutive rows must share one cut. The code of a board then consists of a balanced binary word $w$ and a walk. Theorems `forward` and `backward` prove legality and both round trips.
+**Encoding.** Number rows and columns from zero. Pair the columns from the left. At either width, two adjacent rows contain $2k$ kings. Each of the $2k$ pairs can hold at most one, so each holds one. If a pair uses its right square and the next pair its left, the kings touch. Thus the left choices form a prefix. At width $4k-1$, the last pair has only a left square, forcing all kings into even columns.
 
-The word $w$ labels column pairs occupied in even rows by 1 and those in odd rows by 0. An entry $P_w(i,j)$ is 1 when some prefix has $i$ ones and $j$ zeros, and 0 otherwise. The function `mul` multiplies a row vector by a matrix with indices $0,\dots,k$. The vector `paired k w m` multiplies the all-ones row by $P_w$ and then by its transpose, repeated $m$ times. The function `weight` performs the last multiplication and sums the coordinates. Theorem `walk_weight` identifies that scalar with the exact number of walks for the given word.
+At width $4k$, a pair used in one row must be empty in the next and used again in the third. Label pairs used by even rows with 1 and the rest with 0. This gives a word $w$ with $k$ of each bit. The cut between left and right choices gives a prefix. `forward` and `backward` prove that the encoding and decoding are inverses.
+
+**Counting walks.** If a prefix has $i$ ones and $j$ zeros, then $i$ kings in the even row and $j$ in the odd row use the left square of their pair. Draw an edge from $i$ on the even side to $j$ on the odd side. Consecutive edges agree at the shared row, forming a walk. Set $P_w(i,j)=1$ for an edge and 0 otherwise.
+
+Starting with an all-ones row vector, `paired k w m` applies `mul` with $P_w$ and then $P_w^T$ for $m$ rounds. `weight` multiplies once more by $P_w$ and sums the entries. `walk_weight` proves this counts exactly the walks for $w$.
 
 ## Reproduction
 
-Use Lean 4.24.0 with the bundled standard library. From this directory run the following in a POSIX shell.
+Run these commands here with Lean 4.24.0 and a POSIX shell.
 
 ```sh
 build=$(mktemp -d)
@@ -31,6 +35,6 @@ LEAN_PATH="$build" lean -DwarningAsError=true Examples.lean > "$build/examples.t
 diff examples.txt "$build/examples.txt"
 ```
 
-The proof alone requires only the first Lean invocation. [audit.txt](audit.txt) lists the declarations and their axiom dependencies. The principal formulas use only `propext`, `Classical.choice` and `Quot.sound`. The numerical evaluations in [Examples.lean](Examples.lean) illustrate the proven formulas. For example, at $k=2$ the six words give 341, 169, 265, 265, 169 and 341 boards, for a total of 1550.
+The first Lean command checks the proof. [audit.txt](audit.txt) reports only `propext`, `Classical.choice` and `Quot.sound` for the main formulas. At $k=2$, [Examples.lean](Examples.lean) gives $341+169+265+265+169+341=1550$ boards across six words.
 
-The asymptotic arguments and the separate C++ and Python implementations have no Lean certificate in this file. This AI-assisted formalization is offered for independent review.
+The asymptotic arguments and C++ and Python programs fall outside this AI-assisted formalization.

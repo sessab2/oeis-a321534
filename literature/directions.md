@@ -2,7 +2,7 @@
 
 [Scoreboard](../SCOREBOARD.md) · [All six reviews](README.md) · [Problem index](../README.md) · 16 December 2026
 
-**The clearest candidate for a new result is the proof of Peter Kagey’s 2018 conjecture in [A321534](https://oeis.org/A321534).** For $n\ge4$, every winning board has eight distinct images under rotations and reflections. Dividing the number of winners by eight therefore counts their symmetry classes. We found no earlier proof covering every such board size. See the [short proof](../docs/EightImages.pdf) and [Lean formalization](../A321534.lean).
+**[A321534](https://oeis.org/A321534) is our strongest candidate for a new proof.** Peter Kagey conjectured the formula in 2018. For $n\ge4$ each winner has eight distinct images under rotations and reflections, so dividing by eight counts the classes. We found no earlier proof for all such $n$. See the [short proof](../docs/EightImages.pdf) and [Lean formalization](../A321534.lean).
 
 [Left to Solve](https://lefttosolve.com/p/oeis-a321534) now flags a mismatch in the formal statement. The apparent [Lean counterexample](https://github.com/lefttosolve2/open-math-agents/pull/59233) used ordinary slopes. The [public review](https://github.com/lefttosolve2/open-math-agents/issues/121456) explains why that matters. Moves $(1,2)$, $(2,1)$ and $(1,-2)$ have three slopes but give one OEIS direction. Already at $n=4$ the two rules give 12 and 8 winning boards respectively.
 
@@ -14,7 +14,9 @@
 | [A321532](https://oeis.org/A321532) · Winners | Through 9 | [ssepic, 1 December 2026](https://github.com/lefttosolve2/open-math-agents/issues/121456) reported 144, 24, 24 at orders 10–12 | 13 · **48** |
 | [A321534](https://oeis.org/A321534) · Classes | Through 10 | The same enumeration gave 3 classes each at 11 and 12 | 13 · **6** |
 
-The last column marks where our [table](../order19/counts4-19.csv) first goes beyond the exact values we located. At 14 the extra step is ruling out 44 or more. At 19 [two searches](../order19/README.md) using the same upper bound establish the maximum of 80 and all 24 winners. Lean checks the 24 examples. Completeness relies on the searches. The [Lean proof of the recurrence](../any-order/AnyOrder.lean) justifies an exact search at any order. Evaluating it can still be expensive. We treat the [recurrence and polynomial formulas](../any-order/README.md) as ways to compute the counts. Recursion, inclusion–exclusion and interpolation are standard techniques.
+The last column gives the first [exact values](../order19/counts4-19.csv) beyond those we found. At 14, the key step is ruling out scores of 44 or more. At 19, [two searches](../order19/README.md) use the same upper bound to establish a score of 80 and exactly 24 winners. Lean verifies the examples. The searches establish completeness.
+
+The [Lean recurrence](../any-order/AnyOrder.lean) works at any order, though evaluation can be expensive. The [computational formulas](../any-order/README.md) use standard recursion, inclusion–exclusion and interpolation.
 
 ## How few directions?
 
@@ -26,4 +28,4 @@ Exhaustive checks support the conjecture through order 29. The general case rema
 
 [Golomb’s Costas arrays](https://doi.org/10.1016/0097-3165(84)90015-3) distinguish full displacements such as $(1,2)$ and $(2,4)$. [Warnke, Correll and Swanson](https://mathweb.ucsd.edu/~lwarnke/CostasArrayExponentialDecay.pdf) proved exponential rarity for those arrays. The OEIS score merges these two displacements. We found no matching [growth bounds](../research/README.md) or [rarity estimate for winners](../research/Rarity.md) under this rule. Both are research drafts. Convergence of the maximum divided by $n^2$ remains open here.
 
-Searches covered sequence IDs, exact counts, rook and permutation directions, slopes and Costas arrays across OEIS, arXiv, GitHub, MathOverflow, Math Stack Exchange and author pages. These comparisons cannot establish priority.
+We searched OEIS, arXiv, GitHub, MathOverflow, Math Stack Exchange and author pages for sequence IDs, counts, rook and permutation directions, slopes and Costas arrays. This cannot establish priority.

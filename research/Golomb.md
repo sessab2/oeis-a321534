@@ -1,15 +1,15 @@
 # A shifted Lempel array realizes more than $0.181171418\,n^2$ rook directions
 
-For a permutation board of order $n$, each column and each row contains one rook. Given two rooks, sort the absolute gaps between their coordinates and divide both gaps by their greatest common divisor. The resulting pair $(a,b)$, with $1\le a\le b$ and $\gcd(a,b)=1$, is their **direction**. Let $M(n)$ be the maximum number of distinct directions on such a board, as in [OEIS A321531](https://oeis.org/A321531).
+Place one rook in each row and column of an $n\times n$ board. Sort each pair’s absolute gaps and divide by their gcd. The result is its **direction** $(a,b)$, with $1\le a\le b$ and $\gcd(a,b)=1$. Let $M(n)$ be the maximum number of distinct directions ([OEIS A321531](https://oeis.org/A321531)).
 
-**Theorem.** There are explicit permutation boards of every sufficiently large order whose number of directions divided by $n^2$ tends to
+**Theorem.** We construct boards of every sufficiently large order whose scores, divided by $n^2$, tend to
 
 $$
  C=\frac{227049854737}{126978969600\,\pi^2}
    \approx 0.181171418387173 .
 $$
 
-In particular $\liminf_{n\to\infty}M(n)/n^2\ge C$. The result concerns a constructed family. The optimal asymptotic constant remains undetermined by this argument.
+Thus $\liminf_{n\to\infty}M(n)/n^2\ge C$. Whether $C$ is optimal remains open.
 
 The construction starts from the symmetric Lempel case of the Golomb Costas array [1]. A cyclic shift of half a period separates the two possible coordinate orders of a direction. The two signs of a displacement also obey a useful half-period identity. These two facts allow a direct count. Counting only primitive displacements already gives the constant $143/(80\pi^2)\approx 0.181111615760679$. Multiples by two and three give the remaining improvement.
 

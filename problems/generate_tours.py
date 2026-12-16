@@ -85,9 +85,8 @@ def fit(size, n):
 def breakdown(groups, n, total):
     rows = [
         f"<details>\n<summary>See how the {n} × {n} count adds up</summary>\n",
-        "List the possible move sequences from a fixed start on an infinite board. "
-        "Discard any that revisit a square. Group the rest by the smallest box that contains them. "
-        "A box and its rotation share a row because they fit in equally many places.\n",
+        "Group routes from a fixed start by their smallest enclosing box. "
+        "A box and its rotation allow the same number of starts.\n",
         "| Box size | Sequences | Starts per sequence | Routes |",
         "| --- | ---: | ---: | ---: |",
     ]
@@ -142,8 +141,8 @@ def page(route, summary, prefix, coeffs):
     else:
         piece = "king-knight"
         moves = [(x, y) for x, y in product(range(-2, 3), repeat=2) if x*x+y*y in (1, 2, 5)]
-        rule = ("At each move, choose either a king’s one-square step in any direction "
-                "or a knight’s jump of two squares along one axis and one along the other.")
+        rule = ("Take one king step in any direction or jump like a knight, "
+                "two squares along one axis and one along the other.")
     steps = len(route)-1
     assert len(set(route)) == len(route) and bound == 2*steps
     for (u, v), (x, y) in zip(route, route[1:]):
@@ -174,17 +173,16 @@ def page(route, summary, prefix, coeffs):
     product_text = f"(n-{w})(n-{h})" if w != h else f"(n-{w})^2"
     if name == "A187173":
         assert groups == {(3, 4): 8, (3, 5): 4} and n == 6 and total == 128
-        example = ("The first jump has four choices. To avoid returning to the start, "
-                   "either repeat the jump or turn in one of two ways. The 8 turning sequences each have 12 starts. "
-                   "The 4 straight sequences each have 8 starts. That makes "
-                   "**8 × 12 + 4 × 8 = 128 routes**.")
+        example = ("After each of four first jumps, go straight or turn either way. "
+                   "Going back would repeat the start. Each of the eight turns gives 12 starts. "
+                   "Each of the four straight paths gives eight. That makes **8 × 12 + 4 × 8 = 128 routes**.")
     else:
-        example = (f"There are {same:,} move sequences with this box size{rotated}. "
-                   f"Together they give {same:,} × {dx*dy} = {same*dx*dy:,} routes. "
-                   f"Including all box sizes gives **{total:,} routes**.")
+        example = (f"{same:,} move sequences use this box{rotated}. "
+                   f"They give {same:,} × {dx*dy} = {same*dx*dy:,} routes. "
+                   f"All box sizes together give **{total:,} routes**.")
     page_text = f"""# {name} · {steps} moves by a {piece}
 
-How many ways can a {piece} visit **{len(route)} different squares** on {article} {n} × {n} board? The starting square is visit 1. Count each distinct order of visits separately.
+How many ways can a {piece} visit **{len(route)} different squares** on {article} {n} × {n} board? Include the start. Order matters.
 
 {rule}
 
@@ -192,7 +190,7 @@ How many ways can a {piece} visit **{len(route)} different squares** on {article
 
 ## Slide the box
 
-The dashed box covers {w+1} columns and {h+1} rows. Its left edge has {dx} possible positions and its top edge has {dy}. That gives **{dx} × {dy} = {dx*dy} starts** for the pictured moves.
+The dashed box spans {w+1} columns and {h+1} rows. It fits {dx} ways across and {dy} ways down, giving **{dx} × {dy} = {dx*dy} starts**.
 
 {example}
 
@@ -200,9 +198,9 @@ The dashed box covers {w+1} columns and {h+1} rows. Its left edge has {dx} possi
 
 ## The answer for any board size
 
-On a board of side $n$, the pictured box has ${product_text}$ possible starts whenever it fits. A box too large for the board contributes zero.
+On side $n$ the pictured box fits in ${product_text}$ places, or zero if it is too large.
 
-In {steps} moves the piece can span at most {bound} gaps between columns or between rows. From side {bound} onward, every factor in these products is nonnegative. Adding the products for all {a:,} move sequences gives the exact number of routes
+A route of {steps} moves spans at most {bound} gaps along either axis. For $n\\ge{bound}$, every factor is nonnegative. Summing over all {a:,} move sequences gives
 
 $$
 a(n)={a}n^2-{b}n+{c}.
@@ -210,12 +208,12 @@ $$
 
 {small_sides(early)}
 
-At side {bound-1}, the formula gives {near:,}, which is {early[-1]-near:,} too low. The [general proof](../chess/Tours/README.md) explains why the quadratic starts exactly at side {bound}.
+One side earlier, at {bound-1}, the formula gives {near:,}. It falls short by {early[-1]-near:,}, so the [cutoff](../chess/Tours/README.md) is exact.
 
 <details>
 <summary>Generating function and recurrence</summary>
 
-The coefficient of $x^n$ stores the count for side $n$. The [common proof](../chess/Tours/README.md) shows that multiplying the series by $(1-x)^3$ leaves only a polynomial.
+The coefficient of $x^n$ counts routes on side $n$. The [proof](../chess/Tours/README.md) gives
 
 $$
 \\sum_{{n\\ge1}}a(n)x^n=\\frac{{P(x)}}{{(1-x)^3}}
@@ -225,7 +223,7 @@ $$
 {numerator(num)}
 $$
 
-Starting at $n={bound+3}$, we can recover each new count from the previous three.
+For $n\\ge{bound+3}$, the last three counts determine the next.
 
 $$
 a(n)=3a(n-1)-3a(n-2)+a(n-3).

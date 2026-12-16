@@ -8,26 +8,24 @@
 
 ## Counting near the smallest board
 
-For a fixed positive $k$, consider boards with at least two rows. The [paper](RowKings.pdf) counts the first two sizes that work.
+For $k>0$ and at least two rows, the [paper](RowKings.pdf) counts the two smallest board sizes that work.
 
 | Side | Counting idea | Example for $k=2$ |
 | --- | --- | --- |
 | $4k-1$ | Choose $k$ of the $2k$ odd columns for row one. Every later row is forced. | 6 boards |
-| $4k$ | Pair the columns. Each pair serves only odd rows or only even rows. For each sequence of these choices, a tree with $2k+2$ vertices records which rows fit together. | 1,550 boards |
+| $4k$ | Label each column pair A for odd rows or B for even rows. Each word gives a tree of $2k+2$ vertices. Its walks count boards. | 1,550 boards |
 
 The [table](RowKings.csv) gives both counts for $1\le k\le14$. The [Lean proofs](../lean/RowKings/README.md) establish both formulas for every positive $k$. The [support theorem](../lean/RowKings/Support.md) gives the exact existence criterion and proves that the count strictly increases as the board grows from side $4k-1$ onward.
 
-The OEIS entry gives a transfer matrix for general sizes. Here the paired columns reduce the problem to counting walks on the small trees above. The paper also uses those trees to estimate growth as $k$ increases at side $4k$.
-
 ## Asymptotic supplement
 
-[RowKingsAsymptotic.pdf](RowKingsAsymptotic.pdf) proves the sharper equivalent using the tree from the first note. Its [source](RowKingsAsymptotic.tex) also needs two passes of pdfLaTeX. The asymptotic result is a written argument for independent mathematical review. It has no claimed numerical accuracy at the small sizes tabulated here.
+At side $4k$, the paper replaces the general OEIS transfer matrix with these trees to estimate growth as $k$ increases. [RowKingsAsymptotic.pdf](RowKingsAsymptotic.pdf) sharpens the estimate in a written proof.
 
-Run `python3 -B check_asymptotic.py` to check the finite marked-run sum by brute force through $k=9$ and reproduce the approximations in [asymptotic-checks.txt](asymptotic-checks.txt). The large-order values in that output refer only to the auxiliary sum. The proof compares the two quantities in the limit.
+Run `python3 -B check_asymptotic.py` to check the marked-run sum by brute force through $k=9$ and reproduce [asymptotic-checks.txt](asymptotic-checks.txt). The large values there describe the auxiliary sum. The proof relates it to the board count in the limit.
 
 ## Reproduce the counts
 
-Run the commands below from the directory containing this file. Use Python 3.9 or newer and a C++17 compiler with 128-bit integer support, such as Clang or GCC.
+Run these commands here with Python 3.9+ and a C++17 compiler supporting 128-bit integers, such as Clang or GCC.
 
 ~~~sh
 python3 -B check_row_kings.py --through 11 > py-output.txt
@@ -41,16 +39,16 @@ diff thresholds.txt from-thresholds.txt
 diff from-walks.txt from-thresholds.txt
 ~~~
 
-The Python output ends with a floating-point approximation. Its last digit may vary. All board counts use exact integers. Both C++ programs detect overflow and stop if it occurs. The default smaller runs work without arguments.
+All counts use exact integers. Both C++ programs stop on overflow. Python’s final approximation may vary in the last digit.
 
-1. [check_row_kings.py](check_row_kings.py) counts walks directly on the edges and also computes both widths by ordinary row transitions for $k=1,2,3,4$. It compares selected values with the OEIS triangle and the columns [A390782](https://oeis.org/A390782), [A390920](https://oeis.org/A390920) and [A390984](https://oeis.org/A390984).
-2. [walks.cpp](walks.cpp) counts vertex walks by finding the consecutive interval of allowed neighbors of each vertex. For a fixed number of A letters in a prefix, the possible numbers of B letters form just such an interval.
-3. [threshold.cpp](threshold.cpp) keeps a count for each possible prefix length at the current pair of rows. Two consecutive lengths are compatible when the intervening letters all belong to the unshared row parity. Thus, on the transition through an even row, the thresholds along each run of A letters can be chosen interchangeably. During a transition through an odd row use the B runs. The inclusive interval of thresholds for a run of length $l$ has $l+1$ members. Replace every count in each interval by the old interval sum.
+1. [check_row_kings.py](check_row_kings.py) counts edge walks and checks both widths independently by row transitions through $k=4$. It compares selected values with the OEIS triangle and [A390782](https://oeis.org/A390782), [A390920](https://oeis.org/A390920) and [A390984](https://oeis.org/A390984).
+2. [walks.cpp](walks.cpp) counts vertex walks. For a fixed number of A’s in a prefix, the possible numbers of B’s form an interval of neighbors.
+3. [threshold.cpp](threshold.cpp) tracks prefix lengths. When two consecutive row pairs share an even row, only A’s can lie between their cuts. Each run of $l$ A’s gives $l+1$ interchangeable cuts. Replace each count in that interval by the old interval sum. For a shared odd row, use B’s.
 
-All three implementations use the same word representation and double the counts for words starting in A. Complementing each letter and reversing the row order gives a bijection to words starting in B. The uncompressed row checks use no such reduction.
+The three word counts double the contribution from words starting in A. Reversing the rows swaps A and B, pairing each such board with one whose word starts in B. The independent row checks skip this shortcut.
 
 ## Rebuild the paper
 
-Run pdfLaTeX twice on [RowKings.tex](RowKings.tex) with REVTeX 4.2 and TikZ installed. All figures are drawn in the source.
+Run pdfLaTeX twice each on [RowKings.tex](RowKings.tex) and [RowKingsAsymptotic.tex](RowKingsAsymptotic.tex) with REVTeX 4.2 and TikZ installed.
 
 AI-assisted work for independent review. No claim of priority or external acceptance.

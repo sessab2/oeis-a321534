@@ -1,8 +1,8 @@
 # The minimum when at most three rooks move
 
-Start with the identity permutation, one rook at each $(i,i)$ for $0\le i<n$. Permute at most three of the rows and require some rook to move. For $n\ge4$, every such board is noncollinear. As in [A321531](https://oeis.org/A321531), count directions by taking the two absolute coordinate gaps, dividing by their gcd and putting the smaller gap first.
+Start with rooks at $(i,i)$ for $0\le i<n$. Permute their rows so that two or three rooks move. For $n\ge4$ this gives a noncollinear board. Count directions as in [A321531](https://oeis.org/A321531) by sorting the absolute coordinate gaps and dividing by their gcd.
 
-**Theorem.** A single transposition attains the least score in this family. The exact minimum at every order $n\ge4$ is
+**A single swap attains the minimum.** Write $F(n)$ for the [two-diagonal minimum](README.md), called $D(n)$ in the [paper](../../Diagonals/Diagonals.pdf). The exact answer for $n\ge4$ is
 
 $$
 T(n) = \min\{F(n),F(n+1)\}.
@@ -29,19 +29,17 @@ For a fixed separation $v-u$, move the midpoint as close as possible to the boar
 
 **Allow a third moved rook.** A permutation moving exactly three indices $u<v<w$ is a three-cycle. Either $u$ goes to $w$ or $w$ goes to $u$. The moved rook at that endpoint reproduces every direction from a fixed rook to the swap of $u,w$, except possibly the direction contributed by the formerly fixed middle index $v$. Its reflection $u+w-v$ is strictly between the endpoints. If distinct from $v$, this reflection is fixed and supplies the missing direction. If equal to $v$, the missing direction is diagonal. The diagonal occurs anyway, from two fixed rooks for $n\ge5$. At order 4, each of the eight three-cycles has two adjacent columns with consecutive rows. This last finite case is proved by arithmetic in Lean.
 
-Thus a three-cycle contains every direction of the swap of its extreme indices. This proves the theorem.
-
 ## Lean verification
 
-[Swaps.lean](Swaps.lean) imports the direction and radius calculations from [Diagonals.lean](Diagonals.lean). The proof uses no prime distribution hypothesis. The [axiom audit](swaps-check.txt) for each of the following theorems lists only Lean's standard principles `propext`, `Classical.choice` and `Quot.sound`. In particular, none of these results depends on the native computations used elsewhere in the diagonal classification.
+[Swaps.lean](Swaps.lean) uses the geometry in [Diagonals.lean](Diagonals.lean). Its [axiom audit](swaps-check.txt) lists only `propext`, `Classical.choice` and `Quot.sound`. These proofs are independent of the prime hypothesis and native computations.
 
 | Declaration in namespace Diagonal | Conclusion |
 |---|---|
-| swap_minimum | The exact minimum over all single swaps is $T(n)$. |
-| cycle_bound | The score of a three-cycle is at least that of the swap of its extremes. |
-| three_lower | Every nonidentity permutation supported on three specified columns scores at least $T(n)$. |
-| small_support_minimum | The minimum for noncollinear placements moving at most three indices is attained by a swap and equals $T(n)$. |
-| unrestricted_upper | Some admissible board scores $T(n)$ even when all noncollinear permutations are allowed. |
+| `swap_minimum` | The exact minimum over all single swaps is $T(n)$. |
+| `cycle_bound` | The score of a three-cycle is at least that of the swap of its extremes. |
+| `three_lower` | Every nonidentity permutation supported on three specified columns scores at least $T(n)$. |
+| `small_support_minimum` | The minimum for noncollinear placements moving at most three indices is attained by a swap and equals $T(n)$. |
+| `unrestricted_upper` | Some admissible board scores $T(n)$ even when all noncollinear permutations are allowed. |
 
 Run these commands in this directory with Lean 4.24.0 and its standard library.
 
@@ -51,6 +49,6 @@ LEAN_PATH=. lean -DwarningAsError=true -o Swaps.olean Swaps.lean
 LEAN_PATH=. lean -DwarningAsError=true SwapExamples.lean
 ```
 
-The first two commands check the proofs. [SwapExamples.lean](SwapExamples.lean) separately enumerates all transpositions and three-cycles at orders 4 through 15, prints $T(n)$ through order 29 and evaluates the order-8 example. See [the recorded output](swap-examples.txt).
+The first two commands check the proofs. [SwapExamples.lean](SwapExamples.lean) checks all swaps and three-cycles at orders 4 through 15, prints $T(n)$ through order 29 and evaluates the order-8 example. See [recorded output](swap-examples.txt).
 
-The conjecture that every noncollinear board scores at least $T(n)$ remains open here. The theorem proves the upper bound and rules out counterexamples with at most three moved indices. This is a proposed minimum problem related to the OEIS maximum problem. No proof of the general maximum or its multiplicity is claimed.
+Any counterexample to the [unrestricted conjecture](../../Diagonals/README.md) must move at least four rooks.

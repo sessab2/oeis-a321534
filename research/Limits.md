@@ -1,10 +1,10 @@
 # Does the normalized maximum converge?
 
-Let $m_n=M(n)/n^2$ and write $\alpha=\liminf m_n$ and $\beta=\limsup m_n$. The results in these notes leave $\alpha=\beta$ undecided. They prove convergence of two other quantities. The first is the best upper bound $U_n$ obtained by choosing a set of large gaps. The second is the score of a specific sequence of boards. Both are divided by $n^2$.
+Let $m_n=M(n)/n^2$, $\alpha=\liminf m_n$ and $\beta=\limsup m_n$. Whether $\alpha=\beta$ remains open. After division by $n^2$, two related quantities do converge — the best large-gap bound $U_n$ and the score of a particular family of boards.
 
 ## What a proof by extending boards would need
 
-Every board extends from order $k$ to order $n\ge k$ by putting the extra rooks on the unused diagonal. Conversely, keep the first $k$ rows and columns of an optimal board of order $n$. This retains at least $s=\max(0,2k-n)$ rooks, since each discarded row or column removes at most one. Complete the remaining partial board by matching unused rows to unused columns. Every direction lost must have had a witnessing pair outside the retained set of pairs. Hence
+Extend any order-$k$ board to order $n\ge k$ by placing the extra rooks on the unused diagonal. Conversely, trim an optimal order-$n$ board to its first $k$ rows and columns. At least $s=\max(0,2k-n)$ rooks survive, since each discarded row or column removes at most one. Match unused rows to unused columns. Each lost direction costs at least one discarded pair, so
 
 $$
  0\le M(n)-M(k)\le \binom n2-\binom s2.

@@ -1,4 +1,5 @@
 import RookLocal
+import RookImageClosure
 import RookFinite
 import RookIntervals
 import RookEven
@@ -70,53 +71,17 @@ private def radius (i : Fin n) : Nat := min i.val (turn i).val
 
 private theorem closest (xs : List (Fin n)) (h : 0 < xs.length) :
     ∃ u ∈ xs, ∀ i ∈ xs, radius u ≤ radius i := by
-  induction xs with
+  cases xs with
   | nil => simp at h
-  | cons x xs ih =>
-    by_cases t : 0 < xs.length
-    · obtain ⟨u,hu,best⟩ := ih t
-      by_cases e : radius x ≤ radius u
-      · refine ⟨x, by simp, ?_⟩
-        intro i hi
-        rcases List.mem_cons.mp hi with f | f
-        · exact f.symm ▸ Nat.le_refl (radius x)
-        · exact Nat.le_trans e (best i f)
-      · refine ⟨u, List.mem_cons.mpr (Or.inr hu), ?_⟩
-        intro i hi
-        rcases List.mem_cons.mp hi with f | f
-        · rw [f]
-          omega
-        · exact best i f
-    · cases xs with
-      | nil => exact ⟨x, by simp, by simp⟩
-      | cons => simp at t
+  | cons x xs => exact List.exists_least_by radius x xs
 
 private def rotate (π : Fin n → Fin n) (i : Fin n) := turn (π (turn i))
 
 private theorem rotated (opt : optimum π) (hinv : ∀ i, π (π i) = i) :
     optimum (rotate π) ∧ ∀ i, rotate π (rotate π i) = i := by
-  have inv : ∀ i, rotate π (rotate π i) = i := by
-    intro i
-    simp only [rotate, turn_twice, hinv]
-  have legal : isPerm (rotate π) := by
-    intro i j h
-    have e := congrArg (rotate π) h
-    rw [inv i, inv j] at e
-    exact e
-  have sub : directions π ⊆ directions (rotate π) := by
-    intro d hd
-    obtain ⟨i,j,ne,eq⟩ := (mem_directions π d).mp hd
-    have neq : turn i ≠ turn j := by
-      intro e
-      have f := congrArg turn e
-      rw [turn_twice, turn_twice] at f
-      exact ne f
-    apply (mem_directions _ _).mpr
-    refine ⟨turn i, turn j, neq, ?_⟩
-    simp only [dir, rotate, turn_twice, gap_turn]
-    exact eq
-  have le : score π ≤ score (rotate π) := (nodup_distinct (raw π)).length_le_of_subset sub
-  exact ⟨⟨legal, fun σ h => Nat.le_trans (opt.2 σ h) le⟩, inv⟩
+  refine ⟨Images.optimalX _ (Images.optimalY π opt), ?_⟩
+  intro i
+  simp only [rotate, turn_twice, hinv]
 
 private theorem large_excluded (hn : 150 ≤ n) (opt : optimum π)
     (hinv : ∀ i, π (π i) = i) : False := by

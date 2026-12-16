@@ -1,4 +1,4 @@
-import Std
+import RookDefs
 
 /-!
 # The finite base cases of the rook asymmetry problem
@@ -31,29 +31,16 @@ theorem mem_arrange (k : Nat) (rows p : List Nat) :
     cases p with
     | nil => simp [arrange, List.mem_flatMap]
     | cons a t =>
-      rw [arrange, List.mem_flatMap, List.cons_perm_iff_perm_erase]
-      constructor
-      · rintro ⟨x, hx, h⟩
-        obtain ⟨u, hu, e⟩ := List.mem_map.mp h
-        obtain ⟨ex, eu⟩ := List.cons.inj e
-        subst x u
-        obtain ⟨hl, hp⟩ := (ih _ _).mp hu
-        exact ⟨by rw [List.length_cons, hl], hx, hp⟩
-      · rintro ⟨hl, ha, hp⟩
-        rw [List.length_cons] at hl
-        exact ⟨a, ha, List.mem_map.mpr ⟨t, (ih _ _).mpr ⟨by omega, hp⟩, rfl⟩⟩
+      simp [arrange, List.mem_flatMap, List.cons_perm_iff_perm_erase, ih,
+        and_assoc, and_left_comm, and_comm]
 
 def boards (n : Nat) := arrange n (List.range n)
 
 /-- No invalid placement is admitted, and no valid placement is skipped. -/
 theorem mem_boards (n : Nat) (p : List Nat) :
     p ∈ boards n ↔ Board n p := by
-  unfold boards Board
-  rw [mem_arrange]
-  constructor
-  · exact fun h => h.2
-  · intro h
-    exact ⟨h.length_eq.trans (List.length_range), h⟩
+  rw [boards, mem_arrange, Board]
+  exact ⟨And.right, fun h => ⟨h.length_eq.trans List.length_range, h⟩⟩
 
 def direction (dx dy : Nat) : Nat × Nat :=
   let g := Nat.gcd dx dy
@@ -110,21 +97,14 @@ theorem order8 : audit 8 14 = true := by native_decide
 theorem small_asymmetry (n : Nat) (lo : 4 ≤ n) (hi : n ≤ 8) :
     AsymmetricOptima n := by
   have hn : n = 4 ∨ n = 5 ∨ n = 6 ∨ n = 7 ∨ n = 8 := by omega
-  rcases hn with h | h | h | h | h
-  · subst n
-    exact audit_sound order4
-  · subst n
-    exact audit_sound order5
-  · subst n
-    exact audit_sound order6
-  · subst n
-    exact audit_sound order7
-  · subst n
-    exact audit_sound order8
+  rcases hn with rfl | rfl | rfl | rfl | rfl
+  · exact audit_sound order4
+  · exact audit_sound order5
+  · exact audit_sound order6
+  · exact audit_sound order7
+  · exact audit_sound order8
 
-def uniqueBoards : List (List Nat) → List (List Nat)
-  | [] => []
-  | x :: xs => if x ∈ xs then uniqueBoards xs else x :: uniqueBoards xs
+def uniqueBoards : List (List Nat) → List (List Nat) := List.keepLast
 
 def scoredBoards (n : Nat) := (boards n).map fun p => (p, score p)
 

@@ -1,6 +1,6 @@
 # How far can cyclic difference constructions go?
 
-Write $S(P)$ for the number of distinct sorted primitive directions of the permutation board $P$ of order $n$. Treat both coordinates as residues modulo $n$ **only** for the following diagnostic. Form the $n(n-1)$ ordered differences $u-v$ of distinct rooks, and let $E(P)$ count the repetitions after the first occurrence of each residue vector.
+Let $S(P)$ count distinct sorted primitive directions on a permutation board $P$ of order $n$. To measure repetition, reduce its $n(n-1)$ ordered rook differences $u-v$ modulo $n$. Let $E(P)$ count each occurrence of a residue vector after its first. Only $E(P)$ uses modular coordinates.
 
 **Theorem.** For any sequence of boards with $n$ tending to infinity and $E(P)=o(n^2)$,
 

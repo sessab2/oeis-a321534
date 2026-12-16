@@ -4,14 +4,10 @@ import Std.Tactic.BVDecide
 /-!
 # Maximizing friendly bishop and queen mobility on a square board
 
-We use (N+1) by (N+1) boards with coordinates 0 through N. A move
-is counted at its empty destination by its approach direction. A ray
-from the destination contains a piece iff one can play such a move:
-the nearest piece supplies its unique source. See the definition
-`incoming` below. The main geometric proofs for bishops n ≥ 6 and
-queens n ≥ 7 need no search over placements. For smaller boards
-we discharge finite goals with bv_decide. The two concluding
-theorems are A275815 (n ≥ 6) and A278212 (every n ≥ 1).
+A board has coordinates 0 through N. At an empty destination each
+nonempty ray contributes one move, from its nearest piece. Geometric
+bounds suffice for bishops from side 6 and queens from side 7. We use
+SAT for smaller boards and conclude with A275815 and A278212.
 -/
 
 namespace Border
@@ -351,29 +347,32 @@ theorem A_range {N : Nat} (h : 6 ≤ N) (j : Nat) (hj : j ≤ N) :
 theorem A_flip (N j : Nat) (h : j ≤ N) : A N (N-j) = A N j := by
   unfold A; rw [Nat.sub_sub_self h]; repeat' first | omega | split
 
+-- The maximum and runner-up proofs use different weights on the same lines.
+theorem valid_diagonal {N : Nat} (w : Nat → Int)
+    (hw : ∀ t ≤ N, 0 ≤ w t ∧ w t ≤ 36 * ((t-1 : Nat) : Int)) :
+    Valid N true (fun i j => w (min i j + min (N-i) (N-j))) := by
+  have ok (i j : Nat) (hi : i ≤ N) (hj : j ≤ N) :=
+    hw (min i j + min (N-i) (N-j)) (by omega)
+  refine ⟨fun i j hi hj => (ok i j hi hj).1, fun i j hi hj => (ok i j hi hj).2, ?_⟩
+  intro i j hi hj hd
+  simp [dist] at hd
+  simp only [Bool.toNat_true]
+  congr 1
+  omega
+
+theorem valid_axial {N : Nat} (a : Nat → Int)
+    (ha : ∀ j ≤ N, 0 ≤ a j ∧ a j ≤ 36 * ((N-1 : Nat) : Int)) :
+    Valid N false (fun _ j => a j) := by
+  refine ⟨fun _ j _ hj => (ha j hj).1, ?_, by intros; rfl⟩
+  intro i j hi hj
+  simp only [dist, Bool.false_eq_true, if_false, Nat.add_sub_of_le hi]
+  exact (ha j hj).2
+
 theorem diagonal_ok {q : Bool} {N : Nat} (h : large q N) :
-    Valid N true (diagonal q N) := by
-  constructor
-  · intro i j hi hj
-    exact (W_range h _ (show min i j + min (N-i) (N-j) ≤ N by omega)).1
-  · intro i j hi hj
-    exact (W_range h _ (show min i j + min (N-i) (N-j) ≤ N by omega)).2
-  · intro i j hi hj hd
-    unfold diagonal
-    congr 1
-    simp [dist] at hd
-    simp only [Bool.toNat_true]
-    omega
+    Valid N true (diagonal q N) := valid_diagonal (W q N) (W_range h)
 
 theorem axial_ok {N : Nat} (h : 6 ≤ N) :
-    Valid N false (axial N) := by
-  constructor
-  · exact fun _ j _ hj => (A_range h j hj).1
-  · intro i j hi hj
-    simp only [dist, Bool.false_eq_true, if_false, axial]
-    rw [show i + (N-i) = N by omega]
-    exact (A_range h j hj).2
-  · intros; rfl
+    Valid N false (axial N) := valid_axial (A N) (A_range h)
 
 /-- The two rays belonging to one line. -/
 def pair (k : Int) (a b : Nat) (o : Bool) : Int := cap k a o + cap k b o
@@ -616,23 +615,54 @@ theorem goodAt_flip (q : Bool) (N i j : Nat) (o : Bool) (h : i ≤ N) :
     goodAt q N i j o ↔ goodAt q N (N-i) j o := by
   unfold goodAt target; rw [budget_flip q N i j o h, border_flip N i j h]
 
+-- Reflect each coordinate into the nearer half, then sort.
+theorem by_symmetry {N : Nat} (P : Nat → Nat → Prop)
+    (swapP : ∀ i j, P i j ↔ P j i) (flipP : ∀ i j, i ≤ N → (P i j ↔ P (N-i) j))
+    (sorted : ∀ i j, i ≤ j → j+j ≤ N → P i j)
+    (i j : Nat) (hi : i ≤ N) (hj : j ≤ N) : P i j := by
+  have fold (x y : Nat) (hx : x ≤ N) : P x y ↔ P (min x (N-x)) y := by
+    rcases Nat.le_total x (N-x) with e|e
+    · rw [Nat.min_eq_left e]
+    · rw [Nat.min_eq_right e]; exact flipP x y hx
+  rw [fold i j hi, swapP, fold j _ hj]
+  rcases Nat.le_total (min j (N-j)) (min i (N-i)) with e|e
+  · exact sorted _ _ e (by omega)
+  · exact (swapP _ _).mpr (sorted _ _ e (by omega))
+
 theorem goodAt_all {q : Bool} {N : Nat} (h : large q N) (i j : Nat) (o : Bool)
-    (hi : i ≤ N) (hj : j ≤ N) : goodAt q N i j o := by
-  have a (x y : Nat) (hx : x+x ≤ N) (hy : y+y ≤ N) : goodAt q N x y o := by
-    by_cases he : x ≤ y
-    · exact goodAt_sorted h _ _ _ he hy
-    · rw [goodAt_swap]
-      exact goodAt_sorted h _ _ _ (by omega) hx
-  have b (x y : Nat) (hx : x ≤ N) (hy : y+y ≤ N) : goodAt q N x y o := by
-    by_cases he : x+x ≤ N
-    · exact a x y he hy
-    · rw [goodAt_flip q N x y o hx]
-      exact a _ _ (by omega) hy
-  rw [goodAt_swap]
-  by_cases e : i+i ≤ N
-  · exact b _ _ hj e
-  rw [goodAt_swap, goodAt_flip q N i j o hi, goodAt_swap]
-  exact b _ _ hj (by omega)
+    (hi : i ≤ N) (hj : j ≤ N) : goodAt q N i j o :=
+  by_symmetry (fun x y => goodAt q N x y o)
+    (fun x y => goodAt_swap q N x y o) (fun x y => goodAt_flip q N x y o)
+    (fun x y => goodAt_sorted h x y o) i j hi hj
+
+-- At a square, group the four ray bounds into two opposite pairs.
+theorem diagonal_pairs {N : Nat} (w : Nat → Int)
+    (v : Valid N true (fun i j => w (min i j + min (N-i) (N-j))))
+    (b : Board) {i j : Nat} (hi : i ≤ N) (hj : j ≤ N) :
+    four N (adjusted true (fun x y => w (min x y + min (N-x) (N-y)))) b i j ≤
+    pair (w (min i j + min (N-i) (N-j))) (min i j) (min (N-i) (N-j)) (b i j) +
+    pair (w (min (N-i) j + min i (N-j))) (min (N-i) j) (min i (N-j)) (b i j) := by
+  have h₁ := adjusted_le v b i j hi hj
+  have h₂ := adjusted_le v (flipX N b) (N-i) j (Nat.sub_le ..) hj
+  have h₃ := adjusted_le v (flipY N b) i (N-j) hi (Nat.sub_le ..)
+  have h₄ := adjusted_le v (flipY N (flipX N b)) (N-i) (N-j) (Nat.sub_le ..) (Nat.sub_le ..)
+  simp only [dist, if_true, flipX, flipY, Nat.sub_sub_self hi, Nat.sub_sub_self hj] at h₁ h₂ h₃ h₄
+  rw [Nat.add_comm (min i (N-j))] at h₃
+  rw [Nat.add_comm (min (N-i) (N-j))] at h₄
+  unfold four pair
+  omega
+
+theorem axial_pairs {N : Nat} (a : Nat → Int) (v : Valid N false (fun _ j => a j))
+    (b : Board) {i j : Nat} (hi : i ≤ N) (hj : j ≤ N) :
+    cross N (adjusted false (fun _ y => a y)) b i j ≤
+    pair (a j) i (N-i) (b i j) + pair (a i) j (N-j) (b i j) := by
+  have h₁ := adjusted_le v b i j hi hj
+  have h₂ := adjusted_le v (flipX N b) (N-i) j (Nat.sub_le ..) hj
+  have h₃ := adjusted_le v (swap b) j i hj hi
+  have h₄ := adjusted_le v (flipX N (swap b)) (N-j) i (Nat.sub_le ..) hi
+  simpa only [dist, Bool.false_eq_true, if_false, cross, pair, flipX, swap, Nat.sub_sub_self hi,
+    Nat.sub_sub_self hj, Int.add_assoc] using
+    Int.add_le_add (Int.add_le_add h₁ h₂) (Int.add_le_add h₃ h₄)
 
 def accounting (q : Bool) (N : Nat) (b : Board) (i j : Nat) : Int :=
   four N (adjusted true (diagonal q N)) b i j +
@@ -655,44 +685,11 @@ theorem grid_accounting {q : Bool} {N : Nat} (h : large q N) (b : Board) :
 theorem accounting_le {q : Bool} {N : Nat} (h : large q N) (b : Board)
     (i j : Nat) (hi : i ≤ N) (hj : j ≤ N) :
     accounting q N b i j ≤ budget q N i j (b i j) := by
-  have hu : N-i ≤ N := by omega
-  have hv : N-j ≤ N := by omega
-  have vd := diagonal_ok h
-  have d1 := adjusted_le vd b i j hi hj
-  have d2 := adjusted_le vd (flipX N b) (N-i) j hu hj
-  have d3 := adjusted_le vd (flipY N b) i (N-j) hi hv
-  have d4 := adjusted_le vd (flipY N (flipX N b)) (N-i) (N-j) hu hv
-  have eqX : flipX N b (N-i) j = b i j := by simp [flipX, Nat.sub_sub_self hi]
-  have eqY : flipY N b i (N-j) = b i j := by simp [flipY, Nat.sub_sub_self hj]
-  have eqZ : flipY N (flipX N b) (N-i) (N-j) = b i j := by
-    simp [flipX, flipY, Nat.sub_sub_self hi, Nat.sub_sub_self hj]
-  rw [eqX] at d2
-  rw [eqY] at d3
-  rw [eqZ] at d4
-  have diagBound : four N (adjusted true (diagonal q N)) b i j ≤
-      dp q N (min i j) (min (N-i) (N-j)) (b i j) +
-      dp q N (min (N-i) j) (min i (N-j)) (b i j) := by
-    simp only [dist, if_true, diagonal, Nat.sub_sub_self hi, Nat.sub_sub_self hj] at d1 d2 d3 d4
-    rw [Nat.add_comm (min i (N-j)) (min (N-i) j)] at d3
-    rw [Nat.add_comm (min (N-i) (N-j)) (min i j)] at d4
-    unfold four dp pair
-    omega
   unfold accounting budget
-  apply Int.add_le_add diagBound
+  apply Int.add_le_add (diagonal_pairs (W q N) (diagonal_ok h) b hi hj)
   split
-  · next he =>
-    have va := axial_ok (h.2 he)
-    have a1 := adjusted_le va b i j hi hj
-    have a2 := adjusted_le va (flipX N b) (N-i) j hu hj
-    have a3 := adjusted_le va (swap b) j i hj hi
-    have a4 := adjusted_le va (flipX N (swap b)) (N-j) i hv hi
-    rw [eqX] at a2
-    rw [show flipX N (swap b) (N-j) i = b i j by simp [flipX, swap, Nat.sub_sub_self hj]] at a4
-    rw [show swap b j i = b i j by rfl] at a3
-    simp only [dist, Bool.false_eq_true, if_false, axial] at a1 a2 a3 a4
-    unfold cross pair
-    omega
-  · omega
+  · next he => exact axial_pairs (A N) (axial_ok (h.2 he)) b hi hj
+  · exact Int.le_refl _
 
 end Border
 
@@ -874,93 +871,49 @@ def IsBest (q : Bool) (N : Nat) (m : Int) : Prop :=
 theorem of_if1 (a : Bool) : BitVec.ofInt 9 (if a then (1 : Int) else 0) =
     (if a then 1#9 else 0#9) := by cases a <;> rfl
 
--- Small-board results. Each witness is a binary encoding in row-major order.
+-- A row-major mask certifies attainment. For the upper bound expand
+-- each ray into occupancy bits, then check the resulting SAT proof.
+private theorem best_of_mask (q : Bool) (N m mask : Nat) (hn : N ≤ 5)
+    (hw : score q N (witness N mask) = m)
+    (hu : ∀ b, BitVec.ofInt 9 (score q N b) ≤ BitVec.ofNat 9 m) : IsBest q N m :=
+  ⟨⟨_, hw⟩, fun b => lift_small q N b hn m (hu b)⟩
 
-theorem bishop1 : IsBest false 0 0 := by
-  refine ⟨⟨witness 0 0, by decide⟩, ?_⟩
+local macro "check_board" : tactic => `(tactic| (
   intro b
-  have h : BitVec.ofInt 9 (score false 0 b) ≤ 0#9 := by
-    simp [score, grid, total, four, incoming, seen]
-  exact lift_small false 0 b (by decide) 0 h
+  simp only [BitVec.ofInt_add, score, grid, total, four, cross, incoming, seen,
+    flipX, flipY, swap, Bool.false_eq_true, if_false, if_true, of_if1]
+  simp
+  bv_decide (config := { timeout := 120 })))
 
-theorem bishop2 : IsBest false 1 2 := by
-  refine ⟨⟨witness 1 12, by decide⟩, ?_⟩
-  intro b
-  have h : BitVec.ofInt 9 (score false 1 b) ≤ 2#9 := by
-    simp only [BitVec.ofInt_add,score,grid,total,four,incoming,seen,flipX,flipY,Bool.false_eq_true,if_false,of_if1]
-    simp
-    bv_decide (config := { timeout := 120 })
-  exact lift_small false 1 b (by decide) 2 h
+theorem bishop1 : IsBest false 0 0 :=
+  best_of_mask false 0 0 0 (by decide) (by decide) (by simp [score, grid, total, four, incoming, seen])
 
-theorem bishop3 : IsBest false 2 8 := by
-  refine ⟨⟨witness 2 56, by decide⟩, ?_⟩
-  intro b
-  have h : BitVec.ofInt 9 (score false 2 b) ≤ 8#9 := by
-    simp only [BitVec.ofInt_add,score,grid,total,four,incoming,seen,flipX,flipY,Bool.false_eq_true,if_false,of_if1]
-    simp
-    bv_decide (config := { timeout := 120 })
-  exact lift_small false 2 b (by decide) 8 h
+theorem bishop2 : IsBest false 1 2 :=
+  best_of_mask false 1 2 12 (by decide) (by decide) (by check_board)
 
-theorem bishop4 : IsBest false 3 20 := by
-  refine ⟨⟨witness 3 39321, by decide⟩, ?_⟩
-  intro b
-  have h : BitVec.ofInt 9 (score false 3 b) ≤ 20#9 := by
-    simp only [BitVec.ofInt_add,score,grid,total,four,incoming,seen,flipX,flipY,Bool.false_eq_true,if_false,of_if1]
-    simp
-    bv_decide (config := { timeout := 120 })
-  exact lift_small false 3 b (by decide) 20 h
+theorem bishop3 : IsBest false 2 8 :=
+  best_of_mask false 2 8 56 (by decide) (by decide) (by check_board)
 
-theorem bishop5 : IsBest false 4 38 := by
-  refine ⟨⟨witness 4 28329649, by decide⟩, ?_⟩
-  intro b
-  have h : BitVec.ofInt 9 (score false 4 b) ≤ 38#9 := by
-    simp only [BitVec.ofInt_add,score,grid,total,four,incoming,seen,flipX,flipY,Bool.false_eq_true,if_false,of_if1]
-    simp
-    bv_decide (config := { timeout := 120 })
-  exact lift_small false 4 b (by decide) 38 h
+theorem bishop4 : IsBest false 3 20 :=
+  best_of_mask false 3 20 39321 (by decide) (by decide) (by check_board)
 
-theorem queen1 : IsBest true 0 0 := by
-  refine ⟨⟨witness 0 0, by decide⟩, ?_⟩
-  intro b
-  have h : BitVec.ofInt 9 (score true 0 b) ≤ 0#9 := by
-    simp [score, grid, total, four, incoming, seen, cross]
-  exact lift_small true 0 b (by decide) 0 h
+theorem bishop5 : IsBest false 4 38 :=
+  best_of_mask false 4 38 28329649 (by decide) (by decide) (by check_board)
 
-theorem queen2 : IsBest true 1 4 := by
-  refine ⟨⟨witness 1 12, by decide⟩, ?_⟩
-  intro b
-  have h : BitVec.ofInt 9 (score true 1 b) ≤ 4#9 := by
-    simp only [BitVec.ofInt_add,score,grid,total,four,cross,incoming,seen,flipX,flipY,swap,if_true,of_if1]
-    simp
-    bv_decide (config := { timeout := 120 })
-  exact lift_small true 1 b (by decide) 4 h
+theorem queen1 : IsBest true 0 0 :=
+  best_of_mask true 0 0 0 (by decide) (by decide) (by simp [score, grid, total, four, cross, incoming, seen])
 
-theorem queen3 : IsBest true 2 17 := by
-  refine ⟨⟨witness 2 396, by decide⟩, ?_⟩
-  intro b
-  have h : BitVec.ofInt 9 (score true 2 b) ≤ 17#9 := by
-    simp only [BitVec.ofInt_add,score,grid,total,four,cross,incoming,seen,flipX,flipY,swap,if_true,of_if1]
-    simp
-    bv_decide (config := { timeout := 120 })
-  exact lift_small true 2 b (by decide) 17 h
+theorem queen2 : IsBest true 1 4 :=
+  best_of_mask true 1 4 12 (by decide) (by decide) (by check_board)
 
-theorem queen4 : IsBest true 3 40 := by
-  refine ⟨⟨witness 3 47124, by decide⟩, ?_⟩
-  intro b
-  have h : BitVec.ofInt 9 (score true 3 b) ≤ 40#9 := by
-    simp only [BitVec.ofInt_add,score,grid,total,four,cross,incoming,seen,flipX,flipY,swap,if_true,of_if1]
-    simp
-    bv_decide (config := { timeout := 120 })
-  exact lift_small true 3 b (by decide) 40 h
+theorem queen3 : IsBest true 2 17 :=
+  best_of_mask true 2 17 396 (by decide) (by decide) (by check_board)
 
-theorem queen5 : IsBest true 4 76 := by
-  refine ⟨⟨witness 4 11064874, by decide⟩, ?_⟩
-  intro b
-  have h : BitVec.ofInt 9 (score true 4 b) ≤ 76#9 := by
-    simp only [BitVec.ofInt_add,score,grid,total,four,cross,incoming,seen,flipX,flipY,swap,if_true,of_if1]
-    simp
-    bv_decide (config := { timeout := 120 })
-  exact lift_small true 4 b (by decide) 76 h
+theorem queen4 : IsBest true 3 40 :=
+  best_of_mask true 3 40 47124 (by decide) (by decide) (by check_board)
+
+theorem queen5 : IsBest true 4 76 :=
+  best_of_mask true 4 76 11064874 (by decide) (by decide) (by check_board)
 
 end Border
 
@@ -992,7 +945,7 @@ theorem same_ok (N : Nat) (b : Board) (h : same N b = true) : isBorder N b := by
   exact beq_iff_eq.mp (walk_ok _ _ (walk_ok _ _ h i (by omega)) j (by omega))
 
 theorem of_ite (a : Bool) : BitVec.ofInt 9 (if a then (1 : Int) else 0) =
-    (if a then 1#9 else 0#9) := by cases a <;> rfl
+    (if a then 1#9 else 0#9) := of_if1 a
 
 theorem six_search (b : Board) : BitVec.ofInt 9 (score true 5 b) ≤ 127#9 ∨ same 5 b = true := by
   simp only [BitVec.ofInt_add,score,grid,total,four,cross,incoming,seen,flipX,flipY,swap,if_true,of_ite,same,walk]

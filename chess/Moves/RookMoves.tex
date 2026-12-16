@@ -15,19 +15,19 @@
 \date{16 December 2026}
 \maketitle
 
-Place any number of identical rooks of one side on an $n\times n$ board. Count moves by their starting and ending squares. Rooks cannot jump or capture one another.
+Place any number of friendly rooks on an $n\times n$ board. Count each start and destination separately. A rook slides until blocked.
 
 \term{Theorem.} The maximum in Peter Kagey's \href{https://oeis.org/A278211}{OEIS A278211} is
 \[
  \boxed{4(n-2)^2+8\quad\text{for all } n\ge7.}
 \]
-For every $n\ge8$ exactly $8^4=4096$ sets of occupied squares attain it, in 610 symmetry classes. The count treats distinct placements separately even when related by symmetry.
+For $n\ge8$ exactly $8^4=4096$ placements attain this maximum. Rotations and reflections group them into 610 classes.
 
 \term{Attainment.} Fill only the border and leave its four corners empty, as in Chai Wah Wu's lower bound in A278211. Each of the $(n-2)^2$ interior squares can be reached from four directions and each corner from two.
 
 \section{Why no placement scores more}
 
-Call a row or column that is not a side of the board an \emph{internal line}. Give such a line weight $a=1$ if next to a side, and $a=2$ otherwise. Write $v$ for its number of vacant endpoints.
+An \emph{internal line} is a row or column other than a side. Give it weight $a=1$ if adjacent to a side and $a=2$ otherwise. Let $v$ count its vacant endpoints.
 
 \term{Moves along the sides.} At each end of a side, consider the corner and the next square together. If that next square is occupied, the pair admits at most one move along the side. If empty, the pair admits at most two. Indeed, when both are empty, only the nearer rook along that side could reach them. Every remaining vacant square on the side admits at most two moves along it. Summing over the eight ends gives the upper bound
 \[

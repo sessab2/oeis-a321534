@@ -18,18 +18,28 @@ theorem total_succ (f : Nat → Nat) (n : Nat) : total f (n+1) = total f n + f n
 
 theorem total_mono (f : Nat → Nat) {a b : Nat} (h : a ≤ b) :
     total f a ≤ total f b := by
-  induction b with
-  | zero =>
-    have hz : a = 0 := by omega
-    rw [hz]
-    exact Nat.le_refl _
+  induction h with
+  | refl => exact Nat.le_refl _
+  | step h ih => exact Nat.le_trans ih (Nat.le_add_right _ _)
+
+theorem total_add {f g h : Nat → Nat} (e : ∀ b, f b = g b + h b) (m : Nat) :
+    total f m = total g m + total h m := by
+  induction m with
+  | zero => rfl
   | succ b ih =>
-    by_cases hh : a = b + 1
-    · rw [hh]
-      exact Nat.le_refl _
-    · have := ih (by omega)
-      rw [total_succ f b]
-      omega
+    rw [total_succ f b, total_succ g b, total_succ h b, e b]
+    omega
+
+/-- Convert an indicator sum to the size of the corresponding list.
+Used both for reduced residues and for new directions after a swap. -/
+theorem total_indicator (p : Nat → Prop) [DecidablePred p] (m : Nat) :
+    total (fun i => if p i then 1 else 0) m =
+    ((List.range m).filter (fun i => decide (p i))).length := by
+  induction m with
+  | zero => rfl
+  | succ m ih =>
+    rw [total_succ _ m, ih, List.range_succ]
+    by_cases h : p m <;> simp [List.filter_append, h]
 
 theorem total_at (f : Nat → Nat) {a b : Nat} (h : a < b) :
     total f a + f a ≤ total f b :=
@@ -51,6 +61,18 @@ theorem total_four (f : Nat → Nat) {x y z w b : Nat}
   omega
 
 def phi (q : Nat) := total (fun a => if Nat.gcd a q = 1 then 1 else 0) q
+
+def residues (q : Nat) := (List.range q).filter fun a => decide (Nat.gcd a q = 1)
+
+theorem mem_residues {a q : Nat} : a ∈ residues q ↔ a < q ∧ Nat.gcd a q = 1 := by
+  simp [residues]
+
+theorem phi_eq_length (q : Nat) : phi q = (residues q).length :=
+  total_indicator (fun a => Nat.gcd a q = 1) q
+
+theorem phi_le (q : Nat) : phi q ≤ q := by
+  rw [phi_eq_length]
+  exact Nat.le_trans (List.length_filter_le _ _) (Nat.le_of_eq List.length_range)
 
 def halfCap (φ : Nat → Nat) (n : Nat) :=
   total (fun q => min (φ q) (n-q+(n-q)%2)) n

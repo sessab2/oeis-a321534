@@ -21,33 +21,11 @@ private theorem is_selected (p : List Nat) :
 private theorem self_image (p : List Nat) : p ∈ images p := by
   exact List.mem_cons.mpr (Or.inl rfl)
 
-private theorem smallest (p : List Nat) (xs : List (List Nat)) :
-    ∃ q ∈ p :: xs, ∀ z ∈ p :: xs, q ≤ z := by
-  induction xs generalizing p with
-  | nil => exact ⟨p, by simp, by simp [List.le_refl]⟩
-  | cons x xs ih =>
-    obtain ⟨q, hq, least⟩ := ih x
-    rcases List.le_total p q with h | h
-    · refine ⟨p, List.mem_cons.mpr (Or.inl rfl), ?_⟩
-      intro z hz
-      rcases List.mem_cons.mp hz with e | e
-      · subst z
-        exact List.le_refl _
-      · exact List.le_trans h (least z e)
-    · refine ⟨q, List.mem_cons.mpr (Or.inr hq), ?_⟩
-      intro z hz
-      rcases List.mem_cons.mp hz with e | e
-      · rw [e]
-        exact h
-      · exact least z e
-
 variable {n : Nat}
 
 private theorem select_image {p : List Nat} (hp : Optimal n p) :
     ∃ q, Optimal n q ∧ selected q = true ∧ p ∈ images q := by
-  have first : ∃ q ∈ images p, ∀ z ∈ images p, q ≤ z := by
-    unfold images
-    exact smallest p _
+  have first : ∃ q ∈ images p, ∀ z ∈ images p, q ≤ z := List.exists_least_by id p _
   obtain ⟨q, hq, best⟩ := first
   obtain ⟨opt, eq⟩ := images_closed hp hq
   exact ⟨q, opt, (is_selected q).mpr (fun z h => best z ((eq z).mp h)),
@@ -82,19 +60,16 @@ private theorem unique_images (asymm : AsymmetricOptima n) (rs : List (List Nat)
 
 private theorem eight (rs : List (List Nat)) :
     (rs.flatMap images).length = 8 * rs.length := by
-  induction rs with
-  | nil => rfl
-  | cons p rs ih =>
-    have k : (images p).length = 8 := rfl
-    rw [List.flatMap_cons, List.length_append, k, ih, List.length_cons]
-    omega
+  rw [List.length_flatMap]
+  change (rs.map (fun _ => 8)).sum = _
+  rw [List.map_const', List.sum_replicate_nat, Nat.mul_comm]
 
 /-- For every order satisfying pointwise asymmetry, A321532 = 8·A321534. -/
 theorem counts_eq (n : Nat) (asymm : AsymmetricOptima n) :
     (counts n).2.1 = 8 * (counts n).2.2 := by
   obtain ⟨xs, nd, ok, allEq, repEq⟩ := winners_eq n
   let rs := xs.filter selected
-  have nd' : rs.Nodup := List.Nodup.sublist List.filter_sublist nd
+  have nd' : rs.Nodup := nd.filter selected
   have rep : ∀ p ∈ rs, Optimal n p ∧ selected p = true := by
     intro p h
     obtain ⟨mem, s⟩ := List.mem_filter.mp h

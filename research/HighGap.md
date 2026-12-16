@@ -1,6 +1,6 @@
 # An optimized upper bound for the number of rook directions
 
-Let $M(n)$ be the maximum number of distinct directions between $n$ nonattacking rooks on an $n$ by $n$ board, as in [OEIS A321531](https://oeis.org/A321531). A direction is the pair of positive coordinate gaps, divided by their greatest common divisor and sorted in increasing order. For instance, gaps $(6,4)$ give direction $(2,3)$.
+Let $M(n)$ be the maximum number of directions among $n$ nonattacking rooks on an $n\times n$ board ([OEIS A321531](https://oeis.org/A321531)). Sort each pair’s absolute gaps and divide by their gcd. For example, $(6,4)$ gives $(2,3)$.
 
 We prove
 

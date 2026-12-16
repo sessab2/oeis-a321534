@@ -49,20 +49,20 @@
 \color{ink}
 {\sffamily\bfseries\fontsize{24}{28}\selectfont How many directions can rooks determine?\par}
 \vspace{3pt}
-Place $n$ rooks, one per row and column. Reduce the absolute gaps between a pair by their gcd and
-sort the result. Thus $(6,4)$ and $(2,-3)$ both give $(2,3)$. Peter Kagey's \oeis{321531}
-asks for the maximum number $M(n)$ of different directions. \oeis{321532} counts the $B(n)$
-boards that reach it. \oeis{321534} counts their classes under the symmetries of the square.
+Place one rook per row and column. Sort each pair's absolute gaps and divide by their gcd.
+Thus $(6,4)$ and $(2,-3)$ both give $(2,3)$. Peter Kagey's \oeis{321531} asks for the maximum
+number $M(n)$ of directions. \oeis{321532} counts the $B(n)$ winning boards and \oeis{321534}
+counts their symmetry classes.
 
 \subsection{The asymptotic question}
-Does $M(n)/n^2$ converge? These arguments leave that question open. We can bound every subsequential limit.
+Does $M(n)/n^2$ converge? We leave convergence open but bound every subsequential limit.
 \[
 \boxed{\displaystyle
  0.181171418<\liminf_{n\to\infty}\frac{M(n)}{n^2}
  \le\limsup_{n\to\infty}\frac{M(n)}{n^2}\le 0.22361540085904 .}
 \]
-An explicit family gives the lower endpoint estimate. For the upper estimate, we count how many directions can use each large row or column gap. The optimized counting bound itself converges
-after normalization, but a parity obstruction keeps every board strictly below it in the limit.
+An explicit family gives the lower bound. The upper bound counts large gaps and uses a parity
+obstruction. A later \href{https://github.com/sessab2/oeis-a321534/blob/main/research/StripBound.md}{boundary argument} sharpens the upper bound to $0.223614701$.
 
 The score of a uniform random board has mean close to $0.157976n^2$. A concentration argument
 then gives $B(n)/n!\le e^{-n/3800}$ for all sufficiently large $n$. This bounds the fraction of

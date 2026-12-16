@@ -1,11 +1,11 @@
 # A strict gap below the optimized two-coordinate bound
 
-Write $S_n$ for the maximum number of sorted primitive directions of a permutation on $0,\ldots,n-1$. For any set $D\subseteq\{\lceil n/2\rceil,\ldots,n-1\}$ put
+Let $S_n$ be the maximum number of sorted primitive directions of a permutation on $0,\ldots,n-1$. For $D\subseteq\{\lceil n/2\rceil,\ldots,n-1\}$ put
 $$
  U_n(D)=2\sum_{d\in D}(n-d)
  +\#\{1\le a\le q<n:(a,q)=1,\ a,q\notin D\}.
 $$
-Here $(a,q)$ denotes the gcd in the counting condition. A direction is outside $D$ when both its coordinates are outside $D$.
+Here $(a,q)=\gcd(a,q)$. A direction lies outside $D$ if neither coordinate belongs to $D$.
 
 **Theorem.** For all sufficiently large $n$,
 $$

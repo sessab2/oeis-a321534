@@ -32,25 +32,14 @@ theorem dir_comm (π : Fin n → Fin n) (i j : Fin n) :
 
 private theorem swap_index_twice (u v i : Fin n) :
     swap id u v (swap id u v i) = i := by
-  by_cases a : i = u
-  · subst i
-    by_cases h : v = u
-    · subst v
-      simp [swap]
-    · simp [swap, h]
-  · by_cases b : i = v
-    · subst i
-      simp [swap, a]
-    · simp [swap, a, b]
+  by_cases h : u = v
+  · subst v
+    by_cases e : i = u <;> simp [swap, e]
+  · by_cases a : i = u <;> by_cases b : i = v <;> simp_all [swap, Ne.symm h]
 
 private theorem swap_index (π : Fin n → Fin n) (u v i : Fin n) :
     swap π u v i = π (swap id u v i) := by
-  by_cases a : i = u
-  · simp only [swap, if_pos a, id_eq]
-  · simp only [swap, if_neg a]
-    by_cases b : i = v
-    · simp only [if_pos b, id_eq]
-    · simp only [if_neg b, id_eq]
+  simp [swap, apply_ite π]
 
 theorem swap_isPerm {π : Fin n → Fin n} (hπ : isPerm π) (u v : Fin n) :
     isPerm (swap π u v) := by
@@ -169,52 +158,17 @@ theorem lost_halfTurn (π : Fin n → Fin n) (u v : Fin n)
 
 /- To find two untouched columns, first find one outside any five. -/
 
-private def openSlot (a x : Nat) := if x < a then x else x+1
-private def closeSlot (a y : Nat) := if y < a then y else y-1
-
-private theorem close_open (a x : Nat) : closeSlot a (openSlot a x) = x := by
-  by_cases h : x < a
-  · simp [openSlot, closeSlot, h]
-  · have h' : ¬ x+1 < a := by omega
-    simp [openSlot, closeSlot, h, h']
-
-private theorem fresh_nat (k : Nat) :
-    ∀ l : List Nat, l.length = k → ∃ x, x ≤ k ∧ ∀ y ∈ l, x ≠ y := by
-  induction k with
-  | zero =>
-    intro l h
-    cases l with
-    | nil => exact ⟨0, Nat.le_refl 0, by simp⟩
-    | cons => simp at h
-  | succ k ih =>
-    intro l h
-    cases l with
-    | nil => simp at h
-    | cons a l =>
-      obtain ⟨x, hx, ha⟩ := ih (l.map (closeSlot a)) (by simpa using h)
-      refine ⟨openSlot a x, ?_, ?_⟩
-      · unfold openSlot
-        split <;> omega
-      · intro y hy
-        rcases List.mem_cons.mp hy with e | e
-        · unfold openSlot
-          split <;> omega
-        · intro eq
-          have mem : closeSlot a y ∈ l.map (closeSlot a) :=
-            List.mem_map.mpr ⟨y, e, rfl⟩
-          apply ha _ mem
-          rw [← eq, close_open]
-
 private theorem fresh5 (hn : 6 ≤ n) (a b c d e : Fin n) :
     ∃ t : Fin n, t ≠ a ∧ t ≠ b ∧ t ≠ c ∧ t ≠ d ∧ t ≠ e := by
-  obtain ⟨m, hm, hf⟩ := fresh_nat 5 [a.val,b.val,c.val,d.val,e.val] rfl
-  let t : Fin n := ⟨m, by omega⟩
-  refine ⟨t, ?_, ?_, ?_, ?_, ?_⟩
-  · exact fun h => hf a.val (by simp) (congrArg Fin.val h)
-  · exact fun h => hf b.val (by simp) (congrArg Fin.val h)
-  · exact fun h => hf c.val (by simp) (congrArg Fin.val h)
-  · exact fun h => hf d.val (by simp) (congrArg Fin.val h)
-  · exact fun h => hf e.val (by simp) (congrArg Fin.val h)
+  have missing : ∃ t : Fin n, t ∉ [a,b,c,d,e] := by
+    apply Classical.byContradiction
+    intro h
+    have cover : List.finRange n ⊆ [a,b,c,d,e] :=
+      fun {t} _ => Classical.byContradiction (fun miss => h ⟨t, miss⟩)
+    have size := (List.nodup_finRange n).length_le_of_subset cover
+    simp only [List.length_finRange, List.length_cons, List.length_nil] at size
+    omega
+  simpa only [List.mem_cons, List.not_mem_nil, or_false, not_or, ne_eq] using missing
 
 theorem dir_partner (π : Fin n → Fin n) (hinv : ∀ i, π (π i) = i)
     (i : Fin n) (hi : π i ≠ i) : dir π i (π i) = (1,1) := by

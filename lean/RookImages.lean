@@ -45,20 +45,9 @@ theorem rows_inj (π σ : BoardFn n) (h : rows π = rows σ) : π = σ := by
 
 theorem index_at (xs : List Nat) (nd : xs.Nodup) {i : Nat}
     (h : i < xs.length) : xs.idxOf xs[i] = i := by
-  induction xs generalizing i with
-  | nil => simp at h
-  | cons x xs ih =>
-    obtain ⟨fresh, ns⟩ := List.nodup_cons.mp nd
-    cases i with
-    | zero => simp
-    | succ j =>
-      have hj : j < xs.length := Nat.lt_of_succ_lt_succ h
-      have ne : x ≠ xs[j] := by
-        intro he
-        apply fresh
-        rw [he]
-        exact List.mem_iff_getElem.mpr ⟨j, hj, rfl⟩
-      simp [List.idxOf_cons, beq_eq_false_iff_ne.mpr ne, ih ns hj]
+  have hit := List.idxOf_lt_length_of_mem (List.getElem_mem h)
+  exact List.nodup_iff_eq_of_getElem_eq.mp nd _ _ hit h
+    (eq_of_beq (List.findIdx_getElem (p := (· == xs[i])) (w := hit)))
 
 theorem rowsInv (π σ : BoardFn n) (legal : isPerm π) (right : ∀ i, π (σ i) = i) :
     rows σ = (List.range (rows π).length).map (fun y => (rows π).idxOf y) := by
@@ -148,21 +137,11 @@ theorem disjoint {π σ ρ : BoardFn n} (apart : σ ∉ orbit π)
 theorem together {xs ys : List (BoardFn n)}
     (ndx : xs.Nodup) (ndy : ys.Nodup) (sep : ∀ z, z ∈ xs → z ∈ ys → False) :
     (xs ++ ys).Nodup := by
-  refine List.nodup_append.mpr ⟨ndx, ndy, ?_⟩
-  rintro z hx _ hy rfl
-  exact sep z hx hy
+  exact ndx.append_of_disjoint ndy sep
 
 theorem map_rows {xs : List (BoardFn n)} (nd : xs.Nodup) :
-    (xs.map rows).Nodup := by
-  induction xs with
-  | nil => simp
-  | cons x xs ih =>
-    obtain ⟨ne, ns⟩ := List.nodup_cons.mp nd
-    rw [List.map_cons, List.nodup_cons]
-    refine ⟨?_, ih ns⟩
-    intro h
-    obtain ⟨y, m, he⟩ := List.mem_map.mp h
-    exact ne ((rows_inj y x he) ▸ m)
+    (xs.map rows).Nodup :=
+  nd.map_injOn (fun π _ σ _ => rows_inj π σ)
 
 def four (p : List Nat) :=
   [p, p.reverse, RookSmall.flipRows p, (RookSmall.flipRows p).reverse]

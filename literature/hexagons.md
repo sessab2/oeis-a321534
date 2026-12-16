@@ -2,13 +2,13 @@
 
 [Scoreboard](../SCOREBOARD.md) · [All six reviews](README.md) · [Problem index](../README.md) · 16 December 2026
 
-A hexagon of side $n$ has $2n-1$ rows. The [construction](../chess/HexQueens/NearFull.pdf) leaves **at most six rows empty** for every $n\ge12$. The [Lean proof](../chess/lean/HexQueens/NearFull.md) covers all those sizes. Whether we can always fill every row remains open here.
+A hexagon of side $n$ has $2n-1$ rows. For every $n\ge12$, our [construction](../chess/HexQueens/NearFull.pdf) leaves **at most six rows empty**. [Lean](../chess/lean/HexQueens/NearFull.md) verifies the bound. Can we always fill every row? This remains open here.
 
 ## What was known
 
 In [*Kvant*, November 1985](https://www.kvant.digital/issues/1985/11/gik-zadachi_na_geksagonalnoy_doske-809c7e92/), E. Ya. Gik asked how many queens could coexist on the standard Polish hexagonal chessboard. Václav Kotešovec's 2019 [A309746](https://oeis.org/A309746) counts full placements on boards of any side. [A309669](https://oeis.org/A309669) counts them up to rotation and reflection. Call these counts $A(n)$ and $B(n)$.
 
-Both entries list counts through side 15. Kotešovec also reported full placements for sides 12–20. Our [verified examples](../chess/lean/HexQueens/Placements.lean) cover 12–60. **Sides 21–60 extend that published range of examples.** Counting all solutions is a separate problem.
+Both entries give counts through side 15. Kotešovec reported full placements for sides 12–20. Our [verified examples](../chess/lean/HexQueens/Placements.lean) cover 12–60, extending the existence check to **sides 21–60**. These examples give no exact counts beyond side 15.
 
 ## Which results have precedents?
 
@@ -22,6 +22,6 @@ Both entries list counts through side 15. Kotešovec also reported full placemen
 
 At side $3t+1$, [Skolem's pairing problem (1957)](https://doi.org/10.7146/math.scand.a-10490) supplies a precedent for partitioning $1,\ldots,3t$ into triples $\{a,b,a+b\}$ with $a<b$. The [extra test](../chess/HexQueens/HexQueens.pdf) comes from the bishop moves. All $3t$ values of $b-a$, $2a+b$ and $a+2b$ across the triples must be distinct.
 
-Each passing partition gives exactly $2^t$ placements fixed by a 60° turn. At side 25 the [exhaustive check](../chess/HexQueens/checks.txt) finds five partitions, giving $5\cdot256=1{,}280$ such placements. At side 28 there are $2{,}048$. These are counts for the symmetric subset. The [general existence conjecture](../chess/HexQueens/README.md) for this subset has been checked through $t=43$.
+Each valid partition gives $2^t$ placements fixed by a 60° turn. At side 25 the [search](../chess/HexQueens/checks.txt) finds five partitions, hence $5\cdot256=1{,}280$ symmetric placements. At side 28 there are $2{,}048$. The [existence conjecture](../chess/HexQueens/README.md) for this symmetry holds through $t=43$.
 
 We found no earlier statement of the six-row bound or the full partition test. We checked OEIS cross-references and preprints and searched in several languages for hexagonal queens, rooks and zero-sum arrays. Earlier work under other terminology may still exist.

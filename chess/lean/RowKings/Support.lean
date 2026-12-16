@@ -20,10 +20,7 @@ private theorem pattern_sum (i d k : Nat) :
   induction k with
   | zero =>
     simp only [Nat.mul_zero, Nat.add_zero]
-    have zero : ∀ m, total m (fun _ => 0) = 0 := by
-      intro m
-      induction m <;> simp_all only [total, Nat.add_zero]
-    rw [← zero d]
+    rw [← total_zero d]
     apply total_congr
     intro j hj
     unfold pattern
@@ -70,10 +67,8 @@ theorem stagger_legal (hk : 0 < k) (wide : 4*k-1 ≤ n) :
         pattern (i+1) d (j+1) ≤ 1 := by
       unfold pattern
       split <;> split <;> split <;> split <;> omega
-    have := cap i j
-    have := cap i (j+1)
-    have := cap (i+1) j
-    have := cap (i+1) (j+1)
+    have top := Nat.add_le_add (cap i j) (cap i (j+1))
+    have bottom := Nat.add_le_add (cap (i+1) j) (cap (i+1) (j+1))
     omega
 
 theorem stagger_last (hk : 0 < k) (wide : 4*k-1 ≤ n) :
@@ -100,6 +95,7 @@ theorem exists_iff (hn : 0 < n) (hk : 0 < k) :
   · exact List.length_pos_of_mem (boards_mem.mpr (stagger_legal hk wide))
   decide
 
+/-- Copy the penultimate row. The last two rows now recur in reverse order. -/
 def extend (n : Nat) (b : Board) : Board := putRow n (b (n-2)) b
 
 theorem extend_legal (hn : 2 ≤ n) (h : Legal n k b) : Legal (n+1) k (extend n b) := by
@@ -131,58 +127,17 @@ theorem extend_injective {a : Board} (h : Legal n k b) (h' : Legal n k a)
   · rw [h.outside i (by omega), h'.outside i (by omega)]
   simpa only [extend, putRow, if_neg hj] using congrFun (congrFun he i) j
 
-
-private theorem packing {α : Type} {xs ys : List α}
-    (nd : xs.Nodup) (sub : xs ⊆ ys) : xs.length ≤ ys.length := by
-  classical
-  induction xs generalizing ys with
-  | nil => exact Nat.zero_le _
-  | cons x xs ih =>
-    obtain ⟨fresh, rest⟩ := List.nodup_cons.mp nd
-    have hx : x ∈ ys := sub (by simp)
-    have tail : xs ⊆ ys.erase x := by
-      intro y hy
-      have ne : y ≠ x := by
-        intro e
-        exact fresh (e ▸ hy)
-      exact (List.mem_erase_of_ne ne).mpr (sub (List.mem_cons.mpr (Or.inr hy)))
-    have h := ih rest tail
-    have pos := List.length_pos_of_mem hx
-    rw [List.length_erase_of_mem hx] at h
-    rw [List.length_cons]
-    omega
-
 /-- Extend every board by a blank column and a copy of its penultimate
 row. The staggered layout with a king in the last column is missed. -/
 theorem strict_increase (hk : 0 < k) (wide : 4*k-1 ≤ n) :
     U n k < U (n+1) k := by
-  let extra := stagger (n+1) k
-  have hit : extra 0 n = 1 := stagger_last hk (by omega : 4*k-1 ≤ n+1)
-  obtain ⟨xs, nd, mem, eq⟩ := U_count n k
-  obtain ⟨ys, _, mem', eq'⟩ := U_count (n+1) k
-  have unique : (extra :: xs.map (extend n)).Nodup := by
-    apply List.nodup_cons.mpr
-    constructor
-    · intro he
-      obtain ⟨x, hx, e⟩ := List.mem_map.mp he
-      have z := ((mem x).mp hx).row 0 (by omega)
-      rw [← e, extend, putRow, if_neg (by omega), z.zero n (Nat.le_refl _)] at hit
-      omega
-    apply List.nodup_iff_pairwise_ne.mpr
-    apply List.pairwise_map.mpr
-    refine List.Pairwise.imp_of_mem ?_ (List.nodup_iff_pairwise_ne.mp nd)
-    exact fun {x y} hx hy ne e => ne
-      (extend_injective ((mem x).mp hx) ((mem y).mp hy) e)
-  have sub : extra :: xs.map (extend n) ⊆ ys := by
-    intro a ha
-    apply (mem' a).mpr
-    rcases List.mem_cons.mp ha with rfl | elt
-    · exact stagger_legal hk (by omega)
-    obtain ⟨x, hx, rfl⟩ := List.mem_map.mp elt
-    exact extend_legal (by omega) ((mem x).mp hx)
-  have h := packing unique sub
-  rw [List.length_cons, List.length_map, eq, eq'] at h
-  exact h
+  refine (U_count n k).lt_of_missing (U_count (n+1) k) (extend n)
+    (fun _ h => extend_legal (by omega) h)
+    (fun _ _ h h' => extend_injective h h') (stagger_legal hk (by omega)) ?_
+  intro x hx eq
+  have hit : stagger (n+1) k 0 n = 1 := stagger_last hk (by omega : 4*k-1 ≤ n+1)
+  rw [← eq, extend, putRow, if_neg (by omega), (hx.row 0 (by omega)).zero n (Nat.le_refl _)] at hit
+  contradiction
 
 #print axioms exists_iff
 #print axioms strict_increase

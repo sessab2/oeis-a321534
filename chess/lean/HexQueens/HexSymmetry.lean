@@ -9,34 +9,17 @@ namespace HexQueens
 
 private theorem covers {α : Type} {xs ys : List α} (nd : xs.Nodup)
     (incl : ∀ x, x ∈ xs → x ∈ ys) (len : xs.length = ys.length) : xs.Perm ys := by
-  classical
-  induction xs generalizing ys with
-  | nil =>
-    have e := List.eq_nil_of_length_eq_zero len.symm
-    rw [e]
-  | cons x xs ih =>
-    rw [List.nodup_cons] at nd
-    have hx := incl x List.mem_cons_self
-    have sub : ∀ y, y ∈ xs → y ∈ ys.erase x := by
-      intro y hy
-      rw [List.mem_erase_of_ne (show y ≠ x by intro e; subst y; exact nd.1 hy)]
-      exact incl y (List.mem_cons.mpr (.inr hy))
-    have len' : xs.length = (ys.erase x).length := by
-      rw [List.length_erase_of_mem hx]; rw [List.length_cons] at len; omega
-    exact (List.Perm.cons x (ih nd.2 sub len')).trans (List.perm_cons_erase hx).symm
+  obtain ⟨zs,hz⟩ := perm_remainder nd incl
+  have sizes := hz.length_eq
+  rw [List.length_append] at sizes
+  have empty := List.eq_nil_of_length_eq_zero (show zs.length = 0 by omega)
+  simpa [empty] using hz.symm
 
 private def total {α : Type} (l : List α) (f : α → Nat) := (l.map f).sum
 
 private theorem total_perm {α : Type} {l r : List α} (f : α → Nat) (p : l.Perm r) :
-    total l f = total r f := by
-  induction p with
-  | nil => rfl
-  | cons x h ih => simp only [total,List.map_cons,List.sum_cons] at ih ⊢; omega
-  | swap => simp only [total,List.map_cons,List.sum_cons]; omega
-  | trans _ _ ih jh => exact ih.trans jh
-
-private theorem total_map {α β : Type} (l : List α) (f : α → β) (g : β → Nat) :
-    total (l.map f) g = total l (fun x => g (f x)) := by simp [total,Function.comp_def]
+    total l f = total r f :=
+  (p.map f).foldr_eq' (f := (· + ·)) (fun x _ y _ z => Nat.add_left_comm y x z) 0
 
 private theorem total_cons {α : Type} (x : α) (xs : List α) (f : α → Nat) :
     total (x::xs) f = f x + total xs f := rfl
@@ -191,12 +174,7 @@ def T (P : Board) : Board := fun p => P (swap p)
 private theorem ccc (P : Board) : C (C (C P)) = P := rfl
 private theorem nn (P : Board) : N (N P) = P := by
   funext p; simp [N,neg]
-private theorem tt (P : Board) : T (T P) = P := rfl
 private theorem nc (P : Board) : N (C P) = C (N P) := rfl
-private theorem nt (P : Board) : N (T P) = T (N P) := rfl
-private theorem tc (P : Board) : T (C P) = C (C (T P)) := rfl
-private theorem tcc (P : Board) : T (C (C P)) = C (T P) := rfl
-
 private theorem legal_pull {n : Nat} {P : Board} (h : Legal n P)
     (f g : Cell → Cell) (fg : ∀ p, f (g p) = p) (gf : ∀ p, g (f p) = p)
     (insideF : ∀ p, inside n (f p) → inside n p)
@@ -317,8 +295,12 @@ private theorem three_eq {P Q : Board} (h : Q ∈ three P) : (three Q).Perm (thr
   · exact three_C _
   · exact (three_C _).trans (three_C _)
 
-private theorem six_C (P : Board) : (six (C P)).Perm (six P) :=
-  (three_C P).append (three_C (N P))
+private theorem six_of_three {P Q : Board} (h : Q ∈ three P) :
+    (six Q).Perm (six P) := by
+  have hn : N Q ∈ three (N P) := by
+    change N Q ∈ (three P).map N
+    exact List.mem_map.mpr ⟨Q,h,rfl⟩
+  exact (three_eq h).append (three_eq hn)
 
 private theorem six_N (P : Board) : (six (N P)).Perm (six P) := by
   unfold six
@@ -326,17 +308,9 @@ private theorem six_N (P : Board) : (six (N P)).Perm (six P) := by
   exact List.perm_append_comm
 
 private theorem six_eq {P Q : Board} (h : Q ∈ six P) : (six Q).Perm (six P) := by
-  rcases List.mem_append.mp h with h|h
-  · simp only [three,List.mem_cons,List.not_mem_nil,or_false] at h
-    rcases h with rfl|rfl|rfl
-    · rfl
-    · exact six_C _
-    · exact (six_C _).trans (six_C _)
-  · simp only [three,List.mem_cons,List.not_mem_nil,or_false] at h
-    rcases h with rfl|rfl|rfl
-    · exact six_N _
-    · exact (six_C _).trans (six_N _)
-    · exact (six_C _).trans ((six_C _).trans (six_N _))
+  rcases List.mem_append.mp h with h | h
+  · exact six_of_three h
+  · exact (six_of_three h).trans (six_N _)
 
 private theorem T_six {P Q : Board} (h : Q ∈ six P) : T Q ∈ six (T P) := by
   simp only [six, three, List.mem_append,List.mem_cons,List.not_mem_nil,or_false] at *
@@ -470,16 +444,9 @@ private theorem class_twelve {n : Nat} (hf : FreeOrder n)
 
 private theorem union_nd (n : Nat) (l : List (Board → Prop)) (nd : l.Nodup) :
     (l.flatMap (members n)).Nodup := by
-  induction l with
-  | nil => simp
-  | cons c l ih =>
-    rw [List.nodup_cons] at nd
-    rw [List.flatMap_cons,List.nodup_append]
-    refine ⟨members_nd _ _,ih nd.2,?_⟩
-    rintro P hp Q hq rfl
-    obtain ⟨d,hd,hm⟩ := List.mem_flatMap.mp hq
-    have eq := (members_mem.mp hm).2.symm.trans (members_mem.mp hp).2
-    exact nd.1 (eq ▸ hd)
+  apply disjoint_families nd (fun _ _ => members_nd _ _)
+  intro c _ d _ P hc hd
+  exact (members_mem.mp hc).2.symm.trans (members_mem.mp hd).2
 
 private theorem quotient_formula (n : Nat) :
     A n = ((classes n).flatMap (members n)).length := by
@@ -500,19 +467,9 @@ private theorem quotient_formula (n : Nat) :
 theorem twelvefold (n : Nat)
     (hf : n%12 = 2 ∨ n%12 = 3 ∨ n%12 = 6 ∨ n%12 = 11) :
     A n = 12 * B n := by
-  have all : ∀ l : List (Board → Prop), (∀ c, c ∈ l → c ∈ classes n) →
-      (l.flatMap (members n)).length = 12 * l.length := by
-    intro l
-    induction l with
-    | nil => simp
-    | cons c l ih =>
-      intro inc
-      have hc := inc c List.mem_cons_self
-      have rest := ih (fun d hd => inc d (List.mem_cons.mpr (.inr hd)))
-      rw [List.flatMap_cons,List.length_append,class_twelve hf hc,rest,List.length_cons]
-      omega
-  rw [quotient_formula]
-  exact all _ (fun _ h => h)
+  rw [quotient_formula, uniform_length (f := members n) (k := 12) (fun _ hc => class_twelve hf hc),
+    Nat.mul_comm]
+  rfl
 
 #print axioms half_turn
 #print axioms third_turn

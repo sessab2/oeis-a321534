@@ -23,7 +23,7 @@
 \date{16 December 2026}
 \maketitle
 
-How long can a knight travel on an empty $10\times10$ board without revisiting a square or crossing its own path? Draw each jump as a straight segment between the square centers. Two consecutive jumps meet at their shared endpoint. All other intersections are forbidden.
+How many jumps can a knight make on a $10\times10$ board without revisiting a square or crossing its path? Join square centers by straight segments. Only consecutive segments may meet, at their shared endpoint.
 
 \topic{Result.} The maximum is \textbf{61 moves}, the value at $n=10$ of
 \href{https://oeis.org/A003192}{OEIS A003192}. The \href{https://github.com/sessab2/oeis-a321534/blob/main/literature/knight.md}{archive} credits Bernard Lemaire in 1976. Jeff Sponaugle proved optimality in November 2026. Our exhaustive search confirms the maximum and classifies all ties.

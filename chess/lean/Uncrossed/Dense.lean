@@ -106,12 +106,11 @@ private theorem move {M m r i : Nat} (sz : Size M m r) (h : i < span M m r) :
   have hb := nonempty sz
   unfold span at h
   unfold indexT at a b
-  split at a <;> split at b
-  · rw [← Nat.add_assoc] at b
+  by_cases forward : (r+m)%2 = 0
+  · rw [if_pos forward] at a b
     exact neighbors a b
-  · omega
-  · omega
-  · rw [show hi M m r - i = (hi M m r - (i+1))+1 by omega] at a
+  · rw [if_neg forward] at a b
+    rw [show hi M m r - i = (hi M m r - (i+1))+1 by omega] at a
     exact (neighbors b a).symm
 
 /-- A single turn point outside the interior square. -/
@@ -168,9 +167,7 @@ private theorem ends {M m r : Nat} (sz : Size M m (r+1)) :
   have he := endpoints (before sz)
   have hs := endpoints sz
   have hb := nonempty (before sz)
-  have hf := sz.half
-  have hr := sz.fits
-  have hn := sz.room
+  have ⟨_,hf,hr⟩ := sz
   have h₀ : indexT M m r (span M m r) = if (r+m)%2 = 0 then hi M m r else lo m r := by
     unfold indexT span
     split <;> omega
@@ -179,28 +176,20 @@ private theorem ends {M m r : Nat} (sz : Size M m (r+1)) :
     split <;> split <;> omega
   unfold lane turn
   rw [h₀,h₁]
-  clear h₀ h₁ hb
-  by_cases h : (r+m)%2 = 0
-  · rw [if_pos h,if_pos h,if_pos h,he.2,hs.2]
-    by_cases hr : r < m
-    · have hr' : r+1 < m := by omega
-      rw [if_pos hr, if_pos hr, if_pos hr']
-      refine ⟨Or.inr (Or.inl ?_), Or.inr (Or.inl ?_)⟩
-      all_goals simp only [true_and] <;> omega
-    · have hr' : ¬ r+1 < m := by omega
-      rw [if_neg hr, if_neg hr, if_neg hr']
-      refine ⟨Or.inr (Or.inr (Or.inr ?_)), Or.inr (Or.inr (Or.inr ?_))⟩
-      all_goals simp only [true_and] <;> omega
-  · rw [if_neg h,if_neg h,if_neg h,he.1,hs.1]
-    by_cases hr : r+1 < m
-    · have hr' : r+1+1 < m := by omega
-      rw [if_pos hr, if_pos hr, if_pos hr']
-      refine ⟨Or.inr (Or.inr (Or.inl ?_)), Or.inr (Or.inr (Or.inl ?_))⟩
-      all_goals simp only [true_and] <;> omega
-    · have hr' : ¬ r+1+1 < m := by omega
-      rw [if_neg hr, if_neg hr, if_neg hr']
-      refine ⟨Or.inl ?_, Or.inl ?_⟩
-      all_goals simp only [true_and] <;> omega
+  -- The parity of the lane selects the two ends to connect.
+  by_cases even : (r+m)%2 = 0
+  · rw [if_pos even,if_pos even,if_pos even,he.2,hs.2]
+    by_cases rightEdge : r < m
+    · simp only [if_pos rightEdge, if_pos (show r+1 < m by omega), Boundary, true_and]
+      constructor <;> omega
+    · simp only [if_neg rightEdge, if_neg (show ¬ r+1 < m by omega), Boundary, true_and]
+      constructor <;> omega
+  · rw [if_neg even,if_neg even,if_neg even,he.1,hs.1]
+    by_cases bottomEdge : r+1 < m
+    · simp only [if_pos bottomEdge, if_pos (show r+1+1 < m by omega), Boundary, true_and]
+      constructor <;> omega
+    · simp only [if_neg bottomEdge, if_neg (show ¬ r+1+1 < m by omega), Boundary, true_and]
+      constructor <;> omega
 
 private theorem turn_shape {M m r : Nat} (sz : Size M m (r+1)) :
     let p := turn M m r
@@ -311,35 +300,23 @@ private theorem makePrefix {M m r : Nat} (sz : Size M m r) : ∃ p, Prefix M m r
       · split
         · exact Or.inr ⟨r,by omega,rfl⟩
         · exact Or.inl ⟨r+1,_,Nat.le_refl _,by omega,rfl⟩
-    · intro i j hi hj e
+    · -- A prefix, one new turn and one new lane are pairwise disjoint.
+      intro i j hi hj e
       rw [total] at hi hj
       unfold q at e
-      split at e
-      · rename_i li
-        split at e
-        · exact h.simple _ _ li (by omega) e
-        · split at e
-          · exact (fresh_turn sz (h.used i li) e).elim
-          · exact (fresh_lane sz (h.used i li) (by omega) e).elim
-      · split at e
-        · split at e
-          · exact (fresh_turn sz (h.used j (by omega)) e.symm).elim
-          · split at e
-            · omega
-            · exact (disjoint sz sz (by omega) e).elim
-        · split at e
-          · exact (fresh_lane sz (h.used j (by omega)) (by omega) e.symm).elim
-          · split at e
-            · exact (disjoint sz sz (by omega) e.symm).elim
-            · have := (lane_inj sz sz (by omega) (by omega) e).2
-              omega
-    · unfold q
-      rw [total]
-      split
+      repeat' split at e
+      · exact h.simple _ _ (by omega) (by omega) e
+      · exact (fresh_turn sz (h.used i (by omega)) e).elim
+      · exact (fresh_lane sz (h.used i (by omega)) (by omega) e).elim
+      · exact (fresh_turn sz (h.used j (by omega)) e.symm).elim
       · omega
-      · split
-        · omega
-        · congr 1; omega
+      · exact (disjoint sz sz (by omega) e).elim
+      · exact (fresh_lane sz (h.used j (by omega)) (by omega) e.symm).elim
+      · exact (disjoint sz sz (by omega) e.symm).elim
+      · have := (lane_inj sz sz (by omega) (by omega) e).2
+        omega
+    · unfold q
+      rw [total, if_neg (by omega), if_neg (by omega), Nat.add_sub_cancel_left]
     · intro i hi
       rw [total] at hi
       by_cases lt : i < total M m r
@@ -397,17 +374,14 @@ private theorem increment {M m r : Nat} (sz : Size M m r) :
     all_goals omega
   rw [e]
   simp only [count, Int.natCast_add, Int.natCast_one]
-  by_cases h : r+1 < m
-  · have h' : r < m := by omega
-    simp only [if_pos h, if_pos h']
+  -- Before, at, or beyond the single exceptional lane.
+  rcases Nat.lt_trichotomy (r+1) m with lt | eq | gt
+  · simp only [if_pos lt, if_pos (show r < m by omega)]; grind
+  · rw [← eq]
+    simp only [if_neg (Nat.lt_irrefl (r+1)), if_pos (Nat.lt_succ_self r)]
     grind
-  by_cases h' : r < m
-  · simp only [if_neg h, if_pos h']
-    have he : m=r+1 := by omega
-    rw [he]
+  · simp only [if_neg (show ¬ r+1 < m by omega), if_neg (show ¬ r < m by omega)]
     grind
-  simp only [if_neg h, if_neg h']
-  grind
 
 private theorem total_count {M m r : Nat} (sz : Size M m r) :
     (total M m r : Int) + 2 = count M m (r+1) := by

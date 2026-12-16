@@ -85,7 +85,6 @@ theorem cell_corner {N : Nat} (h : 2 ≤ N) (s : Bool) :
   simp only [cell, four, cross, incoming, Nat.sub_zero, h1, h2, h3, h4, h5]
   simp [flipX, flipY, swap, b, trial]
 
-
 theorem trial_edge {N i j : Nat} (s : Bool)
     (h : i = 0 ∨ i = N ∨ j = 0 ∨ j = N) (h' : i ≠ 0 ∨ j ≠ 0) :
     trial N s i j = true := by
@@ -162,7 +161,6 @@ theorem trial_cell {N i j : Nat} (s : Bool) (h : 2 ≤ N) (hi : i ≤ N) (hj : j
   subst j; subst s
   simp [seen_diag N i hi, delta, show i ≠ 0 by omega, show i ≠ N by omega]
 
-
 theorem total_one (i k : Nat) (v : Int) :
     total (fun j => if i = j then v else 0) k = if i < k then v else 0 := by
   induction k with
@@ -209,7 +207,6 @@ theorem runner_attained (n : Nat) (hn : 6 ≤ n) :
   simp only [decide_eq_true_eq]
   split <;> omega
 
-
 /-!
 Use the largest admissible credits on a board with no interior queens.
 For a board with interior queens we instead use fixed credits chosen to
@@ -250,28 +247,10 @@ theorem A_flip (q : Bool) (N j : Nat) (h : j ≤ N) : A q N (N-j) = A q N j := b
   unfold A; rw [Nat.sub_sub_self h]; repeat' first | omega | split
 
 theorem diagonal_ok {q : Bool} {N : Nat} (h : validOrder q N) :
-    Valid N true (diagonal q N) := by
-  constructor
-  · intro i j hi hj
-    exact (W_range h _ (show min i j + min (N-i) (N-j) ≤ N by omega)).1
-  · intro i j hi hj
-    exact (W_range h _ (show min i j + min (N-i) (N-j) ≤ N by omega)).2
-  · intro i j hi hj hd
-    unfold diagonal
-    congr 1
-    simp [dist] at hd
-    simp only [Bool.toNat_true]
-    omega
+    Valid N true (diagonal q N) := valid_diagonal (W q N) (W_range h)
 
 theorem axial_ok {q : Bool} {N : Nat} (h : validOrder q N) :
-    Valid N false (axial q N) := by
-  constructor
-  · exact fun _ j _ hj => (A_range h j hj).1
-  · intro i j hi hj
-    simp only [dist, Bool.false_eq_true, if_false, axial]
-    rw [show i + (N-i) = N by omega]
-    exact (A_range h j hj).2
-  · intros; rfl
+    Valid N false (axial q N) := valid_axial (A q N) (A_range h)
 
 def dp (q : Bool) (N a b : Nat) (o : Bool) : Int := pair (W q N (a+b)) a b o
 
@@ -316,41 +295,8 @@ theorem grid_accounting {q : Bool} {N : Nat} (h : validOrder q N) (b : Board) :
 theorem accounting_le {q : Bool} {N : Nat} (h : validOrder q N) (b : Board)
     (i j : Nat) (hi : i ≤ N) (hj : j ≤ N) :
     accounting q N b i j ≤ budget q N i j (b i j) := by
-  have hu : N-i ≤ N := by omega
-  have hv : N-j ≤ N := by omega
-  have vd := diagonal_ok h
-  have d1 := adjusted_le vd b i j hi hj
-  have d2 := adjusted_le vd (flipX N b) (N-i) j hu hj
-  have d3 := adjusted_le vd (flipY N b) i (N-j) hi hv
-  have d4 := adjusted_le vd (flipY N (flipX N b)) (N-i) (N-j) hu hv
-  have eqX : flipX N b (N-i) j = b i j := by simp [flipX, Nat.sub_sub_self hi]
-  have eqY : flipY N b i (N-j) = b i j := by simp [flipY, Nat.sub_sub_self hj]
-  have eqZ : flipY N (flipX N b) (N-i) (N-j) = b i j := by
-    simp [flipX, flipY, Nat.sub_sub_self hi, Nat.sub_sub_self hj]
-  rw [eqX] at d2
-  rw [eqY] at d3
-  rw [eqZ] at d4
-  have diagBound : four N (adjusted true (diagonal q N)) b i j ≤
-      dp q N (min i j) (min (N-i) (N-j)) (b i j) +
-      dp q N (min (N-i) j) (min i (N-j)) (b i j) := by
-    simp only [dist, if_true, diagonal, Nat.sub_sub_self hi, Nat.sub_sub_self hj] at d1 d2 d3 d4
-    rw [Nat.add_comm (min i (N-j)) (min (N-i) j)] at d3
-    rw [Nat.add_comm (min (N-i) (N-j)) (min i j)] at d4
-    unfold four dp pair
-    omega
-  unfold accounting budget
-  apply Int.add_le_add diagBound
-  · have va := axial_ok h
-    have a1 := adjusted_le va b i j hi hj
-    have a2 := adjusted_le va (flipX N b) (N-i) j hu hj
-    have a3 := adjusted_le va (swap b) j i hj hi
-    have a4 := adjusted_le va (flipX N (swap b)) (N-j) i hv hi
-    rw [eqX] at a2
-    rw [show flipX N (swap b) (N-j) i = b i j by simp [flipX, swap, Nat.sub_sub_self hj]] at a4
-    rw [show swap b j i = b i j by rfl] at a3
-    simp only [dist, Bool.false_eq_true, if_false, axial] at a1 a2 a3 a4
-    unfold cross pair
-    omega
+  exact Int.add_le_add (diagonal_pairs (W q N) (diagonal_ok h) b hi hj)
+    (axial_pairs (A q N) (axial_ok h) b hi hj)
 
 theorem rim_full {q : Bool} {N : Nat} (h : validOrder q N)
     (j : Nat) (hj : j+j ≤ N) : budget q N 0 j true ≤ 0 := by
@@ -364,7 +310,6 @@ theorem rim_full {q : Bool} {N : Nat} (h : validOrder q N)
       repeat' first | omega | split
   simp only [dp, pair, Nat.zero_add, Nat.add_zero, cap, if_true] at *
   repeat' first | omega | split
-
 
 theorem axial_max (N t : Nat) : A false N t ≤ 180 := by
   have g (x : Nat) : 0 ≤ W false N x := by
@@ -485,23 +430,10 @@ theorem resultAt_flip (q : Bool) (N i j : Nat) (o : Bool) (h : i ≤ N) :
   unfold resultAt; rw [budget_flip q N i j o h, border_flip N i j h]
 
 theorem resultAt_all {q : Bool} {N : Nat} (h : validOrder q N) (i j : Nat) (o : Bool)
-    (hi : i ≤ N) (hj : j ≤ N) : resultAt q N i j o := by
-  have a (x y : Nat) (hx : x+x ≤ N) (hy : y+y ≤ N) : resultAt q N x y o := by
-    by_cases he : x ≤ y
-    · exact resultAt_sorted h _ _ _ he hy
-    · rw [resultAt_swap]
-      exact resultAt_sorted h _ _ _ (by omega) hx
-  have b (x y : Nat) (hx : x ≤ N) (hy : y+y ≤ N) : resultAt q N x y o := by
-    by_cases he : x+x ≤ N
-    · exact a x y he hy
-    · rw [resultAt_flip q N x y o hx]
-      exact a _ _ (by omega) hy
-  rw [resultAt_swap]
-  by_cases e : i+i ≤ N
-  · exact b _ _ hj e
-  rw [resultAt_swap, resultAt_flip q N i j o hi, resultAt_swap]
-  exact b _ _ hj (by omega)
-
+    (hi : i ≤ N) (hj : j ≤ N) : resultAt q N i j o :=
+  by_symmetry (fun x y => resultAt q N x y o)
+    (fun x y => resultAt_swap q N x y o) (fun x y => resultAt_flip q N x y o)
+    (fun x y => resultAt_sorted h x y o) i j hi hj
 
 def inside (N : Nat) (b : Board) : Int :=
   grid N (fun i j => inner (border N i j) (b i j))

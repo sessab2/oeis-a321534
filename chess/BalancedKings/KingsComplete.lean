@@ -6,15 +6,14 @@ import Std
 OEIS A387098, posed by Hamidreza Maleki Tirabadi.
 This AI-assisted formalization uses only the standard library of Lean 4.24.0.
 
-The main theorem Kings.existence_iff states that with n,k positive, an n by n
-board admits k nonattacking kings per row and column exactly when n ≥ 4k or
-n = k = 1. Coordinates start at zero. Kings.singleton proves uniqueness
-for n = k = 1. Kings.exactly_two classifies all boards at n = 4k.
+With n,k positive, Kings.existence_iff gives the sharp threshold n ≥ 4k
+apart from the unique one-square board (Kings.singleton). At n = 4k,
+Kings.exactly_two identifies the only solutions, transposes of each other.
 
-The proof gives executable examples for each range.
-* Kings.boundaryBoard k when n = 4k,
-* Kings.oddBoard n k when n > 4k is odd,
-* Kings.extendedBoard (n-1) k when n > 4k is even.
+Coordinates start at zero. The three constructions are executable.
+* Kings.boundaryBoard k at n = 4k
+* Kings.oddBoard n k for larger odd n
+* Kings.extendedBoard (n-1) k for larger even n
 -/
 
 namespace Kings
@@ -43,21 +42,18 @@ def Balanced (b : Board n) (k : Nat) : Prop :=
   (∀ i, (columnsInRow b i).length = k) ∧
   (∀ x, (rowsInColumn b x).length = k)
 
-private theorem row_nodup (b : Board n) (i : Fin n) :
-    (columnsInRow b i).Nodup := by
-  have eq : (List.finRange n).map Fin.val = List.range n := by
-    apply List.ext_getElem (by simp)
-    intro x h h'
-    rw [List.getElem_map, List.getElem_finRange, List.getElem_range]
-    rfl
-  have nd : ((List.finRange n).map Fin.val).Nodup := by
-    rw [eq]
-    exact List.nodup_range
-  have orig : (List.finRange n).Nodup := by
-    apply List.nodup_iff_pairwise_ne.mpr
-    exact List.Pairwise.of_map Fin.val (fun _ _ ne h => ne (congrArg Fin.val h))
-      (List.nodup_iff_pairwise_ne.mp nd)
-  exact List.Nodup.sublist List.filter_sublist orig
+private theorem domain_nodup (n : Nat) : (List.finRange n).Nodup := by
+  rw [List.nodup_iff_pairwise_ne, List.pairwise_iff_getElem]
+  intro i j hi hj hij
+  rw [List.getElem_finRange, List.getElem_finRange]
+  exact fun h => Nat.ne_of_lt hij (congrArg Fin.val h)
+
+private theorem row_nodup (b : Board n) (i : Fin n) : (columnsInRow b i).Nodup :=
+  (domain_nodup n).sublist List.filter_sublist
+
+private theorem map_nodup {α β : Type} {xs : List α} {f : α → β} (nd : xs.Nodup)
+    (inj : ∀ x ∈ xs, ∀ y ∈ xs, f x = f y → x = y) : (xs.map f).Nodup :=
+  List.pairwise_map.mpr (nd.imp_of_mem fun hx hy ne eq => ne (inj _ hx _ hy eq))
 
 /-- An injective assignment to a list of slots cannot exceed its length. -/
 private theorem packing {xs ys : List Nat} (nd : xs.Nodup) (sub : xs ⊆ ys) :
@@ -69,15 +65,10 @@ private theorem packing {xs ys : List Nat} (nd : xs.Nodup) (sub : xs ⊆ ys) :
     have hx : x ∈ ys := sub (by simp)
     have tail : xs ⊆ ys.erase x := by
       intro y hy
-      have ne : y ≠ x := by
-        intro e
-        exact fresh (e ▸ hy)
+      have ne : y ≠ x := fun e => fresh (e ▸ hy)
       exact (List.mem_erase_of_ne ne).mpr (sub (List.mem_cons.mpr (Or.inr hy)))
     have h := ih rest tail
-    have pos : 0 < ys.length := List.length_pos_iff.mpr (by
-      intro e
-      rw [e] at hx
-      simp at hx)
+    have pos := List.length_pos_of_mem hx
     rw [List.length_erase_of_mem hx] at h
     rw [List.length_cons]
     omega
@@ -108,17 +99,14 @@ theorem two_rows (b : Board n) (safe : Nonattacking b)
     rcases hr with e|e <;> rcases hs with f|f <;> rw [e,f] <;> omega
   have positive (x : Fin n) (hx : x ∈ xs) : 1 ≤ x.val := by
     obtain ⟨r, hr, h⟩ := witness x hx
-    by_cases z : x.val = 0
-    · have near : Near x c := by unfold Near; omega
-      have e := (safe r x i c h king (close r i hr (Or.inl rfl)) near).2
-      rw [e] at z
-      omega
-    · omega
+    apply Nat.le_of_not_gt
+    intro z
+    have near : Near x c := by unfold Near; omega
+    have e := (safe r x i c h king (close r i hr (Or.inl rfl)) near).2
+    omega
   have unique : (xs.map slot).Nodup := by
-    apply List.nodup_iff_pairwise_ne.mpr
-    apply List.pairwise_map.mpr
-    refine List.Pairwise.imp_of_mem ?_ (List.nodup_iff_pairwise_ne.mp nd)
-    intro x y hx hy ne eq
+    apply map_nodup nd
+    intro x hx y hy eq
     obtain ⟨r, hr, rx⟩ := witness x hx
     obtain ⟨s, hs, sy⟩ := witness y hy
     have near : Near x y := by
@@ -127,14 +115,12 @@ theorem two_rows (b : Board n) (safe : Nonattacking b)
       unfold slot at eq
       unfold Near
       omega
-    exact ne (safe r x s y rx sy (close r s hr hs) near).2
+    exact (safe r x s y rx sy (close r s hr hs) near).2
   have bound : xs.map slot ⊆ List.range (n/2) := by
     intro z hz
-    obtain ⟨x, hx, e⟩ := List.mem_map.mp hz
-    rw [← e]
+    obtain ⟨x, hx, rfl⟩ := List.mem_map.mp hz
     apply List.mem_range.mpr
-    have h := x.isLt
-    have hp := positive x hx
+    have := positive x hx
     unfold slot
     omega
   have h := packing unique bound
@@ -145,17 +131,11 @@ theorem side_lower (b : Board n) (hn : 2 ≤ n) (hk : 0 < k)
     (safe : Nonattacking b) (regular : Balanced b k) : 4*k ≤ n := by
   let c : Fin n := ⟨1, by omega⟩
   have h : 0 < (rowsInColumn b c).length := by rw [regular.2 c]; exact hk
-  obtain ⟨i, hi⟩ := List.exists_mem_of_ne_nil _ (List.length_pos_iff.mp h)
+  obtain ⟨i, hi⟩ := List.exists_mem_of_length_pos h
   have king : b i c = true := (List.mem_filter.mp hi).2
   let j : Fin n := ⟨if i.val = 0 then 1 else i.val - 1, by split <;> omega⟩
-  have diff : i ≠ j := by
-    intro e
-    have eq := congrArg Fin.val e
-    simp only [j] at eq
-    split at eq <;> omega
-  have near : Near i j := by
-    simp only [Near, j]
-    split <;> omega
+  have diff : i ≠ j := by simp only [j, Ne, Fin.ext_iff]; split <;> omega
+  have near : Near i j := by simp only [j, Near]; split <;> omega
   have pairs := two_rows b safe i j c diff near rfl king
   rw [regular.1 i, regular.1 j] at pairs
   omega
@@ -165,9 +145,8 @@ theorem oeis_A387098 (b : Board n) (hn : 0 < n) (hk : 0 < k)
     (small : n < 4*k) (safe : Nonattacking b) (regular : Balanced b k) :
     n = 1 ∧ k = 1 := by
   have one : n = 1 := by
-    apply Classical.byContradiction
-    intro h
-    have bound := side_lower b (by omega) hk safe regular
+    by_cases h : 2 ≤ n
+    · exact False.elim (Nat.not_le.mpr small (side_lower b h hk safe regular))
     omega
   subst n
   have row := regular.1 (0 : Fin 1)
@@ -182,11 +161,7 @@ theorem singleton : ∃ b : Board 1, (Nonattacking b ∧ Balanced b 1) ∧
   refine ⟨fun _ _ => true, ⟨?_, ?_⟩, ?_⟩
   · intro i x j y _ _ _ _
     exact ⟨Subsingleton.elim _ _, Subsingleton.elim _ _⟩
-  · constructor
-    · intro i
-      rfl
-    · intro j
-      rfl
+  · exact ⟨fun _ => rfl, fun _ => rfl⟩
   · intro c hc
     funext i j
     have row := hc.2.1 i
@@ -202,29 +177,10 @@ theorem singleton : ∃ b : Board 1, (Nonattacking b ∧ Balanced b 1) ∧
 #print axioms oeis_A387098
 #print axioms singleton
 
-end Kings
-
-namespace Kings
-
-variable {n k : Nat}
+/-! ## Odd sides above the threshold -/
 
 private theorem in_domain (x : Fin n) : x ∈ List.finRange n := by
-  refine List.mem_iff_getElem.mpr ⟨x.val, by simp, ?_⟩
-  rw [List.getElem_finRange]
-  rfl
-
-private theorem domain_nodup (n : Nat) : (List.finRange n).Nodup := by
-  have eq : (List.finRange n).map Fin.val = List.range n := by
-    apply List.ext_getElem (by simp)
-    intro x h h'
-    rw [List.getElem_map, List.getElem_finRange, List.getElem_range]
-    rfl
-  have nd : ((List.finRange n).map Fin.val).Nodup := by
-    rw [eq]
-    exact List.nodup_range
-  apply List.nodup_iff_pairwise_ne.mpr
-  exact List.Pairwise.of_map Fin.val (fun _ _ ne h => ne (congrArg Fin.val h))
-    (List.nodup_iff_pairwise_ne.mp nd)
+  exact List.mem_iff_getElem.mpr ⟨x.val, by simp, by rw [List.getElem_finRange]; rfl⟩
 
 /-- A line with exactly one square of each of k distinct labels has k kings. -/
 private theorem count_line (p : Fin n → Bool) (R : Fin k → Fin n → Prop)
@@ -239,10 +195,8 @@ private theorem count_line (p : Fin n → Bool) (R : Fin k → Fin n → Prop)
     unique_tag (f u) t u (e ▸ hf t) (hf u)
   have nd1 : ((List.finRange n).filter p).Nodup :=
     List.Nodup.sublist List.filter_sublist (domain_nodup n)
-  have nd2 : ((List.finRange k).map f).Nodup := by
-    apply List.nodup_iff_pairwise_ne.mpr
-    exact List.Pairwise.map f (fun t u ne e => ne (inj t u e))
-      (List.nodup_iff_pairwise_ne.mp (domain_nodup k))
+  have nd2 : ((List.finRange k).map f).Nodup :=
+    map_nodup (domain_nodup k) (fun t _ u _ => inj t u)
   have mem (x : Fin n) :
       x ∈ (List.finRange n).filter p ↔ x ∈ (List.finRange k).map f := by
     rw [List.mem_filter, List.mem_map, spec]
@@ -272,8 +226,6 @@ private def Hit (i x : Fin n) (t : Fin k) : Prop :=
 private theorem hit_iff (large : 4*k < n) (i x : Fin n) (t : Fin k) :
     Hit i x t ↔ (2*i.val + 4*t.val + 1) % n = x.val := by
   have hx := x.isLt
-  have hi := i.isLt
-  have ht := t.isLt
   unfold Hit
   constructor
   · rintro (e | e | e)
@@ -303,8 +255,6 @@ private theorem hit_row (large : 4*k < n) (i : Fin n) (t : Fin k) :
 
 private theorem hit_col (large : 4*k < n) (odd : n%2 = 1) (x : Fin n) (t : Fin k) :
     ∃ i, Hit i x t := by
-  have hx := x.isLt
-  have ht := t.isLt
   by_cases modone : x.val % 2 = 1
   · by_cases h : 4*t.val + 1 ≤ x.val
     · refine ⟨⟨(x.val - 4*t.val - 1)/2, by omega⟩, Or.inl ?_⟩
@@ -320,16 +270,12 @@ private theorem hit_col (large : 4*k < n) (odd : n%2 = 1) (x : Fin n) (t : Fin k
 private theorem hit_unique_row (odd : n%2 = 1) (x : Fin n) (t : Fin k)
     (i j : Fin n) (hi : Hit i x t) (hj : Hit j x t) : i = j := by
   apply Fin.ext
-  have := i.isLt
-  have := j.isLt
   unfold Hit at hi hj
   omega
 
 private theorem hit_unique_tag (large : 4*k < n) (i x : Fin n) (t u : Fin k)
     (ht : Hit i x t) (hu : Hit i x u) : t = u := by
   apply Fin.ext
-  have := t.isLt
-  have := u.isLt
   unfold Hit at ht hu
   omega
 
@@ -351,8 +297,6 @@ theorem odd_nonattacking (large : 4*k < n) :
   intro i x j y a b rows cols
   obtain ⟨t, ht⟩ := (oddBoard_spec large i x).mp a
   obtain ⟨u, hu⟩ := (oddBoard_spec large j y).mp b
-  have := t.isLt
-  have := u.isLt
   unfold Hit at ht hu
   unfold Near at rows cols
   constructor <;> apply Fin.ext <;> omega
@@ -363,11 +307,8 @@ theorem odd_exists (large : 4*k < n) (odd : n%2 = 1) :
   ⟨oddBoard n k, odd_nonattacking large, odd_balanced large odd⟩
 
 #print axioms odd_exists
-end Kings
 
-namespace Kings
-
-variable {n k : Nat}
+/-! ## Even sides above the threshold -/
 
 /-- Append a row and a column to the odd construction. Replace (2a,4a+1)
 by (2a,n) and (n,4a+1) for each 0 ≤ a < k. The labels t,u index the
@@ -391,7 +332,6 @@ private theorem ext_spec (i x : Fin (n+1)) :
 
 private theorem ext_row (large : 4*k < n) (i : Fin (n+1)) (t : Fin k) :
     ∃ x, ∃ u : Fin k, Extended i x t u := by
-  have ht := t.isLt
   by_cases hi : i.val < n
   · obtain ⟨x, hx⟩ := hit_row large ⟨i.val,hi⟩ t
     unfold Hit at hx
@@ -401,11 +341,10 @@ private theorem ext_row (large : 4*k < n) (i : Fin (n+1)) (t : Fin k) :
       simp only [Fin.val_last, true_and]
       omega
     · exact ⟨x.castSucc, t, Or.inl ⟨hi, x.isLt, rfl, hx, move⟩⟩
-  · exact ⟨⟨4*t.val+1, by omega⟩, ⟨0, by omega⟩, Or.inr (Or.inr ⟨by omega, rfl, rfl⟩)⟩
+  · exact ⟨⟨4*t.val+1, by omega⟩, ⟨0, Nat.zero_lt_of_lt t.isLt⟩, Or.inr (Or.inr ⟨by omega, rfl, rfl⟩)⟩
 
 private theorem ext_col (large : 4*k < n) (odd : n%2 = 1) (x : Fin (n+1)) (u : Fin k) :
     ∃ i, ∃ t : Fin k, Extended i x t u := by
-  have hu := u.isLt
   by_cases hx : x.val < n
   · obtain ⟨i, hi⟩ := hit_col large odd ⟨x.val,hx⟩ u
     unfold Hit at hi
@@ -415,7 +354,7 @@ private theorem ext_col (large : 4*k < n) (odd : n%2 = 1) (x : Fin (n+1)) (u : F
       simp only [Fin.val_last, true_and]
       omega
     · exact ⟨i.castSucc, u, Or.inl ⟨i.isLt, hx, rfl, hi, move⟩⟩
-  · exact ⟨⟨2*u.val, by omega⟩, ⟨0, by omega⟩, Or.inr (Or.inl ⟨by omega, rfl, rfl⟩)⟩
+  · exact ⟨⟨2*u.val, by omega⟩, ⟨0, Nat.zero_lt_of_lt u.isLt⟩, Or.inr (Or.inl ⟨by omega, rfl, rfl⟩)⟩
 
 private theorem ext_unique_col (large : 4*k < n) (i : Fin (n+1)) (t : Fin k)
     (x y : Fin (n+1)) (hx : ∃ u : Fin k, Extended i x t u)
@@ -453,8 +392,7 @@ theorem extended_balanced (large : 4*k < n) (odd : n%2 = 1) :
     refine count_line (fun i => extendedBoard n k i x) (fun u i => ∃ t : Fin k, Extended i x t u)
       ?_ (ext_col large odd x) (ext_unique_row large odd x) ?_
     · intro i
-      rw [ext_spec]
-      exact ⟨fun ⟨t,u,h⟩ => ⟨u,t,h⟩, fun ⟨u,t,h⟩ => ⟨t,u,h⟩⟩
+      rw [ext_spec, exists_comm]
     · rintro i u v ⟨t, ht⟩ ⟨r, hr⟩
       exact (ext_unique_tags large i x t u r v ht hr).2
 
@@ -474,11 +412,8 @@ theorem extended_exists (large : 4*k < n) (odd : n%2 = 1) :
   ⟨extendedBoard n k, extended_nonattacking large odd, extended_balanced large odd⟩
 
 #print axioms extended_exists
-end Kings
 
-namespace Kings
-
-variable {n k : Nat}
+/-! ## A construction at equality -/
 
 /-- Inside each 2 by 2 block, choose the left square in the upper half
 of the board, the right square in the lower half, the bottom square in
@@ -488,17 +423,28 @@ private abbrev Boundary (k i x : Nat) : Prop :=
 
 def boundaryBoard (k : Nat) : Board (4*k) := fun i x => decide (Boundary k i.val x.val)
 
-/-- Every other square in a half-line of length 2k gives k kings. -/
-private theorem half_line (p : Fin (4*k) → Bool) (start : Nat)
-    (offset : start ≤ 2*k+1)
-    (spec : ∀ x, p x = true ↔ ∃ t : Fin k, x.val = start + 2*t.val) :
+/-- On every line the board chooses one half and one parity within it.
+The starting position is the first of k equally spaced squares. -/
+private theorem half_line (p : Fin (4*k) → Bool) (first even : Prop)
+    [Decidable first] [Decidable even]
+    (spec : ∀ x, p x = true ↔ ((x.val < 2*k ↔ first) ∧ (x.val % 2 = 0 ↔ even))) :
     ((List.finRange (4*k)).filter p).length = k := by
-  refine count_line p (fun t x => x.val = start + 2*t.val) spec ?_ ?_ ?_
+  let start := (if first then 0 else 2*k) + (if even then 0 else 1)
+  have bound : start ≤ 2*k+1 := by unfold start; split <;> split <;> omega
+  refine count_line p (fun t x => x.val = start + 2*t.val) ?_ ?_ ?_ ?_
+  · intro x
+    rw [spec]
+    constructor
+    · intro hx
+      refine ⟨⟨(x.val-start)/2, ?_⟩, ?_⟩ <;>
+        by_cases hf : first <;> by_cases he : even <;>
+        simp [start, hf, he] at hx ⊢ <;> omega
+    · rintro ⟨t, ht⟩
+      by_cases hf : first <;> by_cases he : even <;>
+        simp [start, hf, he] at ht ⊢ <;> omega
   · intro t
     exact ⟨⟨start + 2*t.val, by omega⟩, rfl⟩
-  · intro t x y hx hy
-    apply Fin.ext
-    omega
+  · exact fun _ _ _ hx hy => Fin.ext (hx.trans hy.symm)
   · intro x t u ht hu
     apply Fin.ext
     omega
@@ -506,30 +452,15 @@ private theorem half_line (p : Fin (4*k) → Bool) (start : Nat)
 theorem boundary_balanced (k : Nat) : Balanced (boundaryBoard k) k := by
   constructor
   · intro i
-    let start := (if i.val%2 = 1 then 0 else 2*k) + (if i.val < 2*k then 0 else 1)
-    refine half_line (boundaryBoard k i) start (by unfold start; split <;> split <;> omega) ?_
+    apply half_line (boundaryBoard k i) (i.val%2 = 1) (i.val < 2*k)
     intro x
     simp only [boundaryBoard, decide_eq_true_eq, Boundary]
-    constructor
-    · intro h
-      refine ⟨⟨(x.val-start)/2, ?_⟩, ?_⟩ <;>
-        dsimp only [start] <;> split <;> split <;> omega
-    · rintro ⟨t, ht⟩
-      unfold start at ht
-      split at ht <;> split at ht <;> omega
+    omega
   · intro x
-    let start := (if x.val%2 = 0 then 0 else 2*k) + (if x.val < 2*k then 1 else 0)
-    refine half_line (fun i => boundaryBoard k i x) start
-      (by unfold start; split <;> split <;> omega) ?_
+    apply half_line (fun i => boundaryBoard k i x) (x.val%2 = 0) (2*k ≤ x.val)
     intro i
     simp only [boundaryBoard, decide_eq_true_eq, Boundary]
-    constructor
-    · intro h
-      refine ⟨⟨(i.val-start)/2, ?_⟩, ?_⟩ <;>
-        dsimp only [start] <;> split <;> split <;> omega
-    · rintro ⟨t, ht⟩
-      unfold start at ht
-      split at ht <;> split at ht <;> omega
+    omega
 
 theorem boundary_nonattacking (k : Nat) : Nonattacking (boundaryBoard k) := by
   intro i x j y a b rows cols
@@ -570,9 +501,8 @@ theorem existence_iff (hn : 0 < n) (hk : 0 < k) :
 #print axioms boundary_exists
 #print axioms above_threshold
 #print axioms existence_iff
-end Kings
 
-namespace Kings
+/-! ## Classification by column pairs -/
 variable {k : Nat} {b : Board (4*k)}
 
 def tr (b : Board (4*k)) : Board (4*k) := fun i x => b x i
@@ -615,11 +545,9 @@ private theorem Good.used_length (g : Good b) (i : Fin (4*k)) : (used b i).lengt
   rw [used, List.length_map, g.reg.1]
 
 private theorem Good.used_nodup (g : Good b) (i : Fin (4*k)) : (used b i).Nodup := by
-  apply List.nodup_iff_pairwise_ne.mpr
-  apply List.pairwise_map.mpr
-  refine List.Pairwise.imp_of_mem ?_ (List.nodup_iff_pairwise_ne.mp (row_nodup b i))
-  intro x y hx hy ne eq
-  exact ne (g.safe i x i y (List.mem_filter.mp hx).2 (List.mem_filter.mp hy).2
+  apply map_nodup (row_nodup b i)
+  intro x hx y hy eq
+  exact (g.safe i x i y (List.mem_filter.mp hx).2 (List.mem_filter.mp hy).2
     (by unfold Near; omega) (by unfold Near; omega)).2
 
 private theorem used_bound (i : Fin (4*k)) (c : Nat) (hc : c ∈ used b i) : c < 2*k := by
@@ -639,8 +567,7 @@ private theorem Good.alternate (g : Good b) {i c : Nat} (hi : i+1 < 4*k) (hc : c
     Uses b (i+1) c ↔ ¬ Uses b i c := by
   refine ⟨fun e a => g.disjoint a e, ?_⟩
   intro a
-  apply Classical.byContradiction
-  intro e
+  refine Classical.byContradiction fun e => ?_
   let j : Fin (4*k) := ⟨i,by omega⟩
   let l : Fin (4*k) := ⟨i+1,hi⟩
   have nd : (c :: (used b j ++ used b l)).Nodup := by
@@ -684,24 +611,16 @@ private theorem Good.shape (g : Good b) {i x : Nat} (hi : i < 4*k) (hx : x < 4*k
     have := g.touch a e (by omega) (by omega) (by omega) (by omega)
     exact this.2 ▸ a
 
-end Kings
-
-
-namespace Kings
-
-variable {k : Nat} {b : Board (4*k)}
+/-! ## Which half of the board? -/
 
 private def Left (b : Board (4*k)) (row : Nat) : Prop :=
   ∀ c, c+1 < 2*k → Uses b row (c+1) → Uses b row c
 
 private theorem closed {row i j : Nat} (h : Left b row) (hi : i ≤ j) (hj : j < 2*k)
     (a : Uses b row j) : Uses b row i := by
-  induction j with
-  | zero => exact (show i = 0 by omega).symm ▸ a
-  | succ j ih =>
-    by_cases e : i = j+1
-    · exact e.symm ▸ a
-    exact ih (by omega) (by omega) (h j hj a)
+  induction hi with
+  | refl => exact a
+  | step _ ih => exact ih (by omega) (h _ hj a)
 
 /-- A line whose occupied pairs form an initial segment uses exactly
 the first k pairs, since there are k kings in this line. -/
@@ -711,28 +630,24 @@ private theorem Good.prefix_iff (g : Good b) {row c : Nat} (h : Left b row)
   let r : Fin (4*k) := ⟨row,hr⟩
   constructor
   · intro a
-    apply Classical.byContradiction
-    intro he
-    have sub : List.range (k+1) ⊆ used b r := by
+    -- Using pair c forces at least c+1 occupied pairs.
+    have sub : List.range (c+1) ⊆ used b r := by
       intro x hx
-      rw [used_iff]
-      rw [List.mem_range] at hx
-      exact closed h (by omega) hc a
-    have := packing List.nodup_range sub
-    rw [g.used_length, List.length_range] at this
-    omega
+      exact (used_iff r x).mpr (closed h (Nat.le_of_lt_succ (List.mem_range.mp hx)) hc a)
+    have bound := packing List.nodup_range sub
+    rw [g.used_length, List.length_range] at bound
+    exact bound
   · intro hck
-    apply Classical.byContradiction
-    intro he
+    -- Missing it would leave at most c occupied pairs.
+    refine Classical.byContradiction fun miss => ?_
     have sub : used b r ⊆ List.range c := by
       intro x hx
       apply List.mem_range.mpr
-      apply Classical.byContradiction
-      intro hcx
-      exact he (closed h (by omega) (used_bound r x hx) ((used_iff r x).mp hx))
-    have := packing (g.used_nodup r) sub
-    rw [g.used_length, List.length_range] at this
-    omega
+      exact Nat.lt_of_not_ge fun hcx =>
+        miss (closed h hcx (used_bound r x hx) ((used_iff r x).mp hx))
+    have bound := packing (g.used_nodup r) sub
+    rw [g.used_length, List.length_range] at bound
+    exact Nat.not_le.mpr hck bound
 
 private theorem Good.first (g : Good b) (l : Left b 0) (c : Nat) (hc : c < 2*k) :
     Bit b c ↔ c < k :=
@@ -747,66 +662,39 @@ private theorem Good.incompatible (g : Good b) (hk : 0 < k) (l : Left b 0) (r : 
     False :=
   (g.second r 0 (by omega)).mp ((g.first l 0 (by omega)).mpr hk) hk
 
-/-- A simultaneous change from odd to even in both parity sequences
-would give two kings touching along a diagonal. -/
-private theorem Good.first_direction (g : Good b) : Left b 0 ∨ Left (tr b) 0 := by
+/-- A simultaneous switch in both parity sequences forces diagonal contact.
+The first row detects one diagonal, the second row the other. -/
+private theorem Good.direction (g : Good b) (d : Nat) (hd : d ≤ 1) :
+    Left b d ∨ Left (tr b) d := by
   apply Classical.or_iff_not_imp_left.mpr
   intro h i hi a
-  apply Classical.byContradiction
-  intro e
+  refine Classical.byContradiction fun e => ?_
   apply h
   intro x hx u
-  apply Classical.byContradiction
-  intro v
-  have p : Cell b (2*i+1) (2*x+1) := by
-    rw [g.shape (by omega) (by omega)]
-    rw [show (2*i+1)/2 = i by omega, show (2*x+1)/2 = x by omega]
-    change (_ ↔ Uses b 0 x) ∧ (_ ↔ Uses (tr b) 0 i)
-    simp only [v,e,iff_false]
-    omega
-  have q : Cell b (2*i+2) (2*x+2) := by
-    rw [g.shape (by omega) (by omega)]
-    rw [show (2*i+2)/2 = i+1 by omega, show (2*x+2)/2 = x+1 by omega]
-    change (_ ↔ Uses b 0 (x+1)) ∧ (_ ↔ Uses (tr b) 0 (i+1))
-    simp only [u,a,iff_true]
-    omega
+  refine Classical.byContradiction fun v => ?_
+  -- Both switches have an empty pair followed by an occupied pair.
+  have atCorner (r c : Nat) (hr : r < 4*k) (hc : c < 4*k) :
+      Cell b r c ↔ ((r%2 = d ↔ Uses b d (c/2)) ∧ (c%2 = d ↔ Uses (tr b) d (r/2))) := by
+    rw [g.shape hr hc, g.parity (by omega : d < 4*k) (by omega),
+        g.flip.parity (by omega : d < 4*k) (by omega)]
+    by_cases p : Bit b (c/2) <;> by_cases q : Bit (tr b) (r/2) <;>
+      simp only [p, q, iff_true, iff_false] <;> omega
+  have p : Cell b (2*i+1) (2*x+1+d) := by
+    rw [atCorner _ _ (by omega) (by omega), show (2*i+1)/2 = i by omega]
+    rcases show d = 0 ∨ d = 1 by omega with rfl | rfl
+    · rw [show (2*x+1+0)/2 = x by omega]
+      simp only [v, e, iff_false]; omega
+    · rw [show (2*x+1+1)/2 = x+1 by omega]
+      simp only [u, e, iff_true, iff_false]; omega
+  have q : Cell b (2*i+2) (2*x+2-d) := by
+    rw [atCorner _ _ (by omega) (by omega), show (2*i+2)/2 = i+1 by omega]
+    rcases show d = 0 ∨ d = 1 by omega with rfl | rfl
+    · rw [show (2*x+2-0)/2 = x+1 by omega]
+      simp only [u, a, iff_true]; omega
+    · rw [show (2*x+2-1)/2 = x by omega]
+      simp only [v, a, iff_false, iff_true]; omega
   have := g.touch p q (by omega) (by omega) (by omega) (by omega)
   omega
-
-/-- The reverse simultaneous change gives contact on the other diagonal. -/
-private theorem Good.second_direction (g : Good b) : Left b 1 ∨ Left (tr b) 1 := by
-  apply Classical.or_iff_not_imp_left.mpr
-  intro h i hi a
-  apply Classical.byContradiction
-  intro e
-  apply h
-  intro x hx u
-  apply Classical.byContradiction
-  intro v
-  have ai : Bit (tr b) i := Classical.byContradiction
-    (fun z => e ((g.flip.alternate (i := 0) (by omega) (by omega : i < 2*k)).mpr z))
-  have bi : ¬ Bit (tr b) (i+1) := (g.flip.alternate (i := 0) (by omega) hi).mp a
-  have ax : Bit b x := Classical.byContradiction
-    (fun z => v ((g.alternate (i := 0) (by omega) (by omega : x < 2*k)).mpr z))
-  have bx : ¬ Bit b (x+1) := (g.alternate (i := 0) (by omega) hx).mp u
-  have p : Cell b (2*i+1) (2*x+2) := by
-    rw [g.shape (by omega) (by omega)]
-    rw [show (2*i+1)/2 = i by omega, show (2*x+2)/2 = x+1 by omega]
-    simp only [bx,ai,iff_true,iff_false]
-    omega
-  have q : Cell b (2*i+2) (2*x+1) := by
-    rw [g.shape (by omega) (by omega)]
-    rw [show (2*i+2)/2 = i+1 by omega, show (2*x+1)/2 = x by omega]
-    simp only [ax,bi,iff_true,iff_false]
-    omega
-  have := g.touch p q (by omega) (by omega) (by omega) (by omega)
-  omega
-
-end Kings
-
-
-namespace Kings
-variable {k : Nat} {b : Board (4*k)}
 
 private theorem Good.identify (g : Good b) (h : Left b 1) (e : Left (tr b) 0) :
     b = boundaryBoard k := by
@@ -826,7 +714,7 @@ private theorem Good.identify (g : Good b) (h : Left b 1) (e : Left (tr b) 0) :
 theorem boundary_classification (hk : 0 < k) (safe : Nonattacking b) (reg : Balanced b k) :
     b = boundaryBoard k ∨ b = tr (boundaryBoard k) := by
   have g : Good b := ⟨safe,reg⟩
-  rcases g.first_direction with a|a <;> rcases g.second_direction with e|e
+  rcases g.direction 0 (by decide) with a|a <;> rcases g.direction 1 (by decide) with e|e
   · exact False.elim (g.incompatible hk a e)
   · exact Or.inr (congrArg tr (g.flip.identify e a))
   · exact Or.inl (g.identify e a)
@@ -838,14 +726,7 @@ theorem boundary_distinct (hk : 0 < k) : boundaryBoard k ≠ tr (boundaryBoard k
   let x : Fin (4*k) := ⟨1,by omega⟩
   intro eq
   have h := congrFun (congrFun eq i) x
-  have a : boundaryBoard k i x = false := by
-    simp [boundaryBoard, Boundary, i, x]
-    omega
-  have e : tr (boundaryBoard k) i x = true := by
-    simp [tr, boundaryBoard, Boundary, i, x]
-    omega
-  rw [a,e] at h
-  contradiction
+  simp [tr, boundaryBoard, Boundary, i, x, show 1 < 2*k by omega, show 0 < 2*k by omega] at h
 
 /-- Exactly two balanced nonattacking placements exist on a board of side 4k. -/
 theorem exactly_two (hk : 0 < k) :

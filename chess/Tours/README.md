@@ -1,29 +1,29 @@
 # One counting trick for nine knight problems
 
-How many ways can a left-handed knight visit **three different squares** on a 6 × 6 board? The start counts as the first visit, so the knight jumps twice. For each jump, face up, down, left or right, then leap two squares forward and one to your left.
+How many ways can a left-handed knight visit **three different squares** on a 6 × 6 board? Count the start, then make two jumps. For each jump, face up, down, left or right and leap two squares forward and one to your left.
 
 ![One two-jump pattern, the same pattern shifted, and the twelve possible starts on a six-by-six board.](../../problems/figures/A187173.svg)
 
 ## Follow the box
 
-The dashed box needs four columns and three rows. Its left edge can start in column 1, 2 or 3. Its top edge can start in row 1, 2, 3 or 4. That gives **3 × 4 = 12 starts** for the pictured pair of jumps.
+The dashed box covers four columns and three rows. Its left edge can start in any of three columns, its top edge in any of four rows. That gives **3 × 4 = 12 starts** for this pair of jumps.
 
-Now ignore the edges for a moment. There are four choices for the first jump and three for the second, since going straight back would revisit the start. For each first jump, one choice repeats it and the other two turn. Rotating a box swaps its dimensions and leaves its number of placements unchanged.
+On an infinite board the knight has four first jumps. For the second jump it can repeat the first or turn either way. Jumping back would revisit the start. Rotating the box preserves its number of placements.
 
 | Second jump | Sequences | Box size | Starts per sequence | Routes |
 | --- | ---: | ---: | ---: | ---: |
 | Repeat the first | 4 | 3 × 5 | 4 × 2 | 32 |
 | Turn | 8 | 3 × 4 | 4 × 3 | 96 |
 
-So the answer is **128 routes**. Each route determines both its starting square and its sequence of jumps, so we counted it exactly once.
+That makes **128 routes**. Each route uniquely determines its start and its two jumps.
 
 ## The rule for any number of moves
 
 R. H. Hardin’s tables count ordered visits with no repeated square. [A187172](https://oeis.org/A187172) uses the left-handed knight. [A187850](https://oeis.org/A187850) uses a king-knight, which can take any king step or make any ordinary knight jump. The same argument works for both pieces.
 
-Fix a start on an infinite board. Build every sequence of $k$ moves by adding one legal move at a time and rejecting any landing on a visited square. Each sequence appears once because removing its last move recovers its only predecessor.
+Fix a start on an infinite board. Add one move at a time, rejecting any jump that revisits a square. Each sequence of $k$ moves appears once because removing the last move recovers its unique predecessor.
 
-Measure the **spans** $w$ and $h$ of each sequence by counting the gaps across its box. The pictured box spans three gaps horizontally and two vertically. On a board of side $n$, the number of horizontal choices is $n-w$, or zero if the box is too wide. Count vertical choices the same way, multiply, then add over all sequences.
+The **spans** $w$ and $h$ count gaps between columns and rows in the box. The picture shows $w=3$ and $h=2$. On a board of side $n$, the box has $n-w$ horizontal positions, or zero if it is too wide. Multiply by the vertical count and sum over sequences.
 
 $$
 F_k(n)=\sum_{\text{sequences of }k\text{ moves}}\max(0,n-w)\max(0,n-h).
@@ -33,15 +33,15 @@ For example, the two rows above give $4(n-2)(n-4)+8(n-2)(n-3)$ for $n\ge4$. This
 
 ## Why the quadratic starts at twice the move count
 
-Each move changes either coordinate by at most two, so neither span exceeds $2k$. For $n\ge2k$ both factors are already nonnegative. Even a box one column too wide gives the correct contribution of zero. Each term now expands to $n^2-(w+h)n+wh$, so the sum is a quadratic in $n$.
+Each move changes each coordinate by at most two. For $n\ge 2k$ both factors are nonnegative, so we can drop both maxima. Even a box one column too wide contributes zero. Each term expands to $n^2-(w+h)n+wh$, making the sum quadratic in $n$.
 
-Could it start one side earlier? Take $k\ge2$ and set $n=2k-1$. Each move travels at most three squares in total along the two axes, so $w+h\le3k$. If a span exceeds $n$, it must be $2k$ and the other span is at most $k<n$. The quadratic then counts this sequence **negatively**, while the board gives it zero starts.
+**Can the quadratic start earlier?** Let $k\ge2$ and $n=2k-1$. Each move travels at most three squares across the two axes combined, so $w+h\le3k$. A span exceeding $n$ must equal $2k$, leaving the other span at most $k<n$. The quadratic assigns this sequence a **negative** count even though it has zero starts.
 
-At least one such sequence exists. Jump two squares down and one to the right, $k$ times in a row. Every discrepancy goes in the same direction, so the actual count exceeds the quadratic at $2k-1$. Any quadratic that agrees at all larger sides must be identical, since three points determine a quadratic.
+Repeating the jump two down and one right $k$ times gives just such a sequence. No error has the opposite sign, so the actual count exceeds the quadratic at $2k-1$. Three larger board sizes already determine the quadratic uniquely.
 
 ## The nine sequences
 
-Each article works through a small board and gives the answer for all sizes. Expand the tables for a breakdown by box size and the generating function.
+Each article gives a worked example and the count for every size. Expand its tables for the box sizes and generating function.
 
 | Visits | Moves | Left-handed knight | King-knight | First side using the quadratic |
 | ---: | ---: | --- | --- | ---: |
@@ -61,13 +61,13 @@ $$
 F_k(n)-3F_k(n-1)+3F_k(n-2)-F_k(n-3),
 $$
 
-where counts at negative indices are zero. From $n=2k+3$ onward, all four values come from the same quadratic. Substituting it makes the expression zero. This leaves a finite numerator over $(1-x)^3$ and gives a rule for computing each new count from the previous three.
+where negative indices count as zero. From $n=2k+3$ onward all four terms lie on the same quadratic, whose third difference is zero. This gives a finite numerator over $(1-x)^3$ and a recurrence
 
 $$
 F_k(n)=3F_k(n-1)-3F_k(n-2)+F_k(n-3).
 $$
 
-At $n=2k+2$ only the last value differs from the quadratic. It is larger and gets subtracted, so the final coefficient is strictly negative. In the two-jump example the quadratic predicts $-4$ at side 3, where the actual count is zero. The numerator ends in $-4x^6$.
+At $n=2k+2$ only the last term differs from the quadratic. We subtract a larger value, so the final coefficient is negative. For two jumps the quadratic predicts $-4$ at side 3, where the true count is zero. The numerator ends in $-4x^6$.
 
 [Two-page proof](Tours.pdf) · [REVTeX source](Tours.tex) · [Lean verification](../lean/Tours/README.md) · [Independent counts](../lean/Tours/count-values.txt)
 

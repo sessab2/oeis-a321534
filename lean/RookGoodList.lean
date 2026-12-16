@@ -45,14 +45,6 @@ private theorem point_bound (k i j : Nat) (hi : i < k) :
   have step := total_at (cellLoss k i j) hb
   omega
 
-private theorem split_sum {f g h : Nat → Nat} (e : ∀ b, f b = g b + h b) (m : Nat) :
-    total f m = total g m + total h m := by
-  induction m with
-  | zero => rfl
-  | succ b ih =>
-    rw [total_succ f b, total_succ g b, total_succ h b, e b]
-    omega
-
 private def row (k i : Nat) : Nat → List (Nat × Nat)
   | 0 => []
   | j+1 =>
@@ -99,7 +91,7 @@ private theorem row_bound (k i m : Nat) (hi : i < k) :
       by_cases h : Nat.gcd (2*i+1) (2*(k+j)+1) = 1 <;> simp [row, coprimeCell, h]
     have cost : total (rowLoss k i (j+1)) (k-1) =
         total (rowLoss k i j) (k-1) + total (cellLoss k i j) (k-1) := by
-      apply split_sum
+      apply total_add
       intro b
       unfold rowLoss hits cellLoss
       rw [total_succ _ j, Nat.mul_add] <;> rfl
@@ -109,20 +101,6 @@ private theorem row_bound (k i m : Nat) (hi : i < k) :
 private def grid (k : Nat) : Nat → List (Nat × Nat)
   | 0 => []
   | i+1 => row k i (2*k) ++ grid k i
-
-private theorem nodup_join {xs ys : List (Nat × Nat)} (hx : xs.Nodup) (hy : ys.Nodup)
-    (sep : ∀ p ∈ xs, p ∉ ys) : (xs ++ ys).Nodup := by
-  induction xs with
-  | nil => exact hy
-  | cons x xs ih =>
-    obtain ⟨out, tail⟩ := List.nodup_cons.mp hx
-    rw [List.cons_append, List.nodup_cons]
-    constructor
-    · intro hm
-      rcases List.mem_append.mp hm with hf | hg
-      · exact out hf
-      · exact sep x (by simp) hg
-    · exact ih tail (fun p hp => sep p (List.mem_cons.mpr (Or.inr hp)))
 
 private theorem grid_members (k m : Nat) :
     (grid k m).Nodup ∧
@@ -135,7 +113,7 @@ private theorem grid_members (k m : Nat) :
     obtain ⟨nr, sr⟩ := row_members k i (2*k)
     rw [grid]
     constructor
-    · apply nodup_join nr ng
+    · apply nr.append_of_disjoint ng
       intro p hp1 hp2
       have e := (sr p hp1).1
       have l := (sg p hp2).1
@@ -159,7 +137,7 @@ private theorem grid_bound (k m : Nat) (hm : m ≤ k) :
     have nextRow := row_bound k i (2*k) (by omega)
     have step : total (gridLoss k (i+1)) (k-1) =
         total (gridLoss k i) (k-1) + total (rowLoss k i (2*k)) (k-1) := by
-      apply split_sum
+      apply total_add
       intro b
       unfold gridLoss rowLoss hits
       rw [total_succ _ i, Nat.add_mul] <;> rfl

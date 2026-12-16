@@ -81,18 +81,7 @@ theorem encode_injective {p q : Nat × Nat} (_hp : good k p) (hq : good k q)
 
 theorem encoded_unique (ps : List (Nat × Nat)) (nd : ps.Nodup)
     (ok : ∀ p ∈ ps, good k p) : (ps.map encode).Nodup := by
-  induction ps with
-  | nil => simp
-  | cons p ps ih =>
-    obtain ⟨hp, hps⟩ := List.nodup_cons.mp nd
-    have tailOk : ∀ q ∈ ps, good k q :=
-      fun q h => ok q (List.mem_cons.mpr (Or.inr h))
-    rw [List.map_cons, List.nodup_cons]
-    refine ⟨?_, ih hps tailOk⟩
-    intro mem
-    obtain ⟨q, hq, heq⟩ := List.mem_map.mp mem
-    have eq := encode_injective (tailOk q hq) (ok p (by simp)) heq
-    exact hp (eq ▸ hq)
+  exact nd.map_injOn (fun p hp q hq => encode_injective (ok p hp) (ok q hq))
 
 theorem blocks_score (h : 4*k ≤ n) (ps : List (Nat × Nat)) (nd : ps.Nodup)
     (ok : ∀ p ∈ ps, good k p) : ps.length ≤ score (blocks h) := by

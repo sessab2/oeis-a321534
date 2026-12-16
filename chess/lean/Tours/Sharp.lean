@@ -1,4 +1,4 @@
-import Counts
+import Series
 
 /-!
 # The quadratic cutoff is sharp
@@ -12,26 +12,14 @@ namespace Walks
 
 variable {ds : List Pt} {p : Path} {k n : Nat}
 
-/-- How much one step can increase a one-dimensional span. -/
-private theorem grow (f : Pt → Int) (ne : p ≠ []) (u : Pt) (e : Int)
-    (he : f u = f (p.headD origin) + e) :
-    span f (u :: p) ≤ span f p + e.natAbs := by
-  have h := (surround f p).resolve_right ne
-  simp only [span, hi, lo]
-  omega
-
 theorem total_span (budget : ∀ d ∈ ds, d.1.natAbs + d.2.natAbs ≤ 3)
     (hp : p ∈ shapes ds k) : width p + height p ≤ 3*k := by
-  have walk := mem_shapes.mp hp
-  clear hp
-  induction walk with
+  rw [mem_shapes] at hp
+  induction hp with
   | single => decide
   | @step k p d h hd _ ih =>
-    have ne : p ≠ [] := by intro e; have := h.last; rw [e] at this; contradiction
-    have hx := grow Prod.fst ne (add (p.headD origin) d) d.1 rfl
-    have hy := grow Prod.snd ne (add (p.headD origin) d) d.2 rfl
-    have := budget d hd
-    unfold width height at ih ⊢
+    have bound := budget d hd
+    have step := h.growth d
     omega
 
 private theorem straight (unit : (1,2) ∈ ds) (k : Nat) :
@@ -59,14 +47,12 @@ private theorem straight (unit : (1,2) ∈ ds) (k : Nat) :
 theorem tall_box (unit : (1,2) ∈ ds) (k : Nat) :
     ∃ d ∈ boxes ds k, 2*k ≤ d.2 := by
   obtain ⟨p,hp,head,_⟩ := straight unit k
-  have ne : p ≠ [] := by intro e; have := hp.last; rw [e] at this; contradiction
-  have h := (surround Prod.snd p).resolve_right ne
+  have h := (surround Prod.snd p).resolve_right hp.nonempty
   rw [head] at h
   refine ⟨(width p,height p),List.mem_map.mpr ⟨p,mem_shapes.mpr hp,rfl⟩,?_⟩
   change 2*k ≤ height p
   unfold height span
   omega
-
 
 /-- The polynomial obtained by expanding each translated shape's product
 over the integers, without clipping either difference at zero. -/
@@ -112,12 +98,10 @@ private theorem clipping (xs : List (Nat × Nat)) (bound : ∀ d ∈ xs, d.1+d.2
     · have := b t; omega
     · have := e ⟨d,hd,t⟩; omega
 
-
 /-- These conditions include both the left-handed knight and the combined
 leaper with king and knight moves. -/
 def Fits (ds : List Pt) : Prop :=
-  (1,2) ∈ ds ∧
-  (∀ d ∈ ds, -2 ≤ d.1 ∧ d.1 ≤ 2 ∧ -2 ≤ d.2 ∧ d.2 ≤ 2) ∧
+  (1,2) ∈ ds ∧ shortMoves ds ∧
   (∀ d ∈ ds, d.1.natAbs + d.2.natAbs ≤ 3)
 
 def Sharp (ds : List Pt) (k : Nat) : Prop :=
@@ -129,14 +113,7 @@ has strictly more walks than predicted by that very same quadratic. -/
 theorem sharp_cutoff (fits : Fits ds) (hk : 2 ≤ k) : Sharp ds k := by
   obtain ⟨unit,steps,budget⟩ := fits
   constructor
-  · intro n hn
-    have bd : Knight.bounded (boxes ds k) (2*k) = true := by
-      simp only [Knight.bounded,List.all_eq_true,decide_eq_true_eq]
-      intro d hd
-      obtain ⟨p,hp,rfl⟩ := List.mem_map.mp hd
-      exact extent_bound steps hp
-    rw [count_eq]
-    exact Knight.polynomial bd hn
+  · exact every_row steps k
   · have bd : ∀ d ∈ boxes ds k, d.1+d.2 ≤ 2*(2*k-1) := by
       intro d hd
       obtain ⟨p,hp,rfl⟩ := List.mem_map.mp hd
@@ -148,18 +125,10 @@ theorem sharp_cutoff (fits : Fits ds) (hk : 2 ≤ k) : Sharp ds k := by
     exact (clipping _ bd).2 ⟨d,hd,by omega⟩
 
 theorem sharp_left (hk : 2 ≤ k) : Sharp leftDirs k :=
-  sharp_cutoff (by unfold Fits; decide +kernel) hk
+  sharp_cutoff (by unfold Fits shortMoves; decide +kernel) hk
 
 theorem sharp_all (hk : 2 ≤ k) : Sharp allDirs k :=
-  sharp_cutoff (by unfold Fits; decide +kernel) hk
-
-private theorem vanish (xs : List (Nat × Nat)) (n : Nat) (h : 3 ≤ n) :
-    extrapolate xs n - 3*extrapolate xs (n-1) + 3*extrapolate xs (n-2) -
-    extrapolate xs (n-3) = 0 := by
-  unfold extrapolate
-  rw [Int.ofNat_sub (show 1 ≤ n by omega),Int.ofNat_sub (show 2 ≤ n by omega),
-    Int.ofNat_sub h]
-  grind
+  sharp_cutoff (by unfold Fits shortMoves; decide +kernel) hk
 
 /-- The coefficient at the last possible degree is negative. All higher
 coefficients vanish, so the numerator has degree exactly 2k+2. -/
@@ -168,9 +137,10 @@ theorem sharp_degree (cut : Sharp ds k) (hk : 2 ≤ k) :
     ∀ n, 2*k+2 < n → Knight.third (count ds k) n = 0 := by
   obtain ⟨tail,strict⟩ := cut
   constructor
-  · have h := vanish (boxes ds k) (2*k+2) (by omega)
-    rw [Knight.third, if_pos (show 1 ≤ 2*k+2 by omega),
-      if_pos (show 2 ≤ 2*k+2 by omega), if_pos (show 3 ≤ 2*k+2 by omega),
+  · have h : extrapolate (boxes ds k) (2*k+2) - 3*extrapolate (boxes ds k) (2*k+2-1) +
+        3*extrapolate (boxes ds k) (2*k+2-2) - extrapolate (boxes ds k) (2*k+2-3) = 0 :=
+      Knight.quadratic_diff (n := 2*k+2) _ _ _ (by omega)
+    rw [Knight.third_eq (by omega),
       tail _ (by omega), tail (2*k+2-1) (by omega), tail (2*k+2-2) (by omega)]
     rw [show 2*k+2-3 = 2*k-1 by omega] at h ⊢
     omega

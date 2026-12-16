@@ -26,17 +26,8 @@ theorem row_at (π : Fin n → Fin n) (i : Fin n) :
 
 theorem valid_rows {π : Fin n → Fin n} (hp : isPerm π) :
     RookSmall.Board n (rows π) := by
-  have nd : (rows π).Nodup := by
-    apply List.nodup_iff_eq_of_getElem_eq.mpr
-    intro i j hi hj eq
-    have ai : i < n := by simpa only [rows_length] using hi
-    have aj : j < n := by simpa only [rows_length] using hj
-    have eq' : (rows π)[i]! = (rows π)[j]! := by
-      rw [getElem!_pos (rows π) i hi, getElem!_pos (rows π) j hj]
-      exact eq
-    have ep : (π ⟨i, ai⟩).val = (π ⟨j, aj⟩).val :=
-      (row_at π ⟨i, ai⟩).symm.trans (eq'.trans (row_at π ⟨j, aj⟩))
-    exact congrArg Fin.val (hp _ _ (Fin.ext ep))
+  have nd : (rows π).Nodup :=
+    (List.nodup_finRange n).map_injOn (fun i _ j _ e => hp i j (Fin.ext e))
   have subset : rows π ⊆ List.range n := by
     intro y h
     unfold rows at h
@@ -126,13 +117,8 @@ theorem score_eq (π : Fin n → Fin n) :
     RookSmall.score (rows π) = Gain.score π := by
   let s := Std.HashSet.ofList (RookSmall.directionList (rows π))
   have nd : s.toList.Nodup := by
-    have pw : List.Pairwise (fun a b => (a == b) = false) s.toList :=
-      Std.HashSet.distinct_toList
-    apply List.nodup_iff_pairwise_ne.mpr
-    refine List.Pairwise.imp ?_ pw
-    intro a b he e
-    rw [e] at he
-    simp at he
+    simpa only [List.nodup_iff_pairwise_ne, beq_eq_false_iff_ne] using
+      (Std.HashSet.distinct_toList (m := s))
   have pm : s.toList.Perm (Gain.directions π) := by
     apply (List.perm_ext_iff_of_nodup nd (Gain.nodup_distinct (Gain.raw π))).mpr
     intro d

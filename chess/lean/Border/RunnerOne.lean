@@ -10,6 +10,36 @@ receive the largest admissible credit. This choice protects each hole on the
 border and bounds the total charge at the unique interior queen by three.
 -/
 namespace Border
+/-- Both the single-queen proof and the finite certificates can assign a
+different credit to each ray. The total remains 36 times the ordinary score. -/
+theorem grid_eight {N : Nat} {a b c d e f g h : Grid}
+    (ha : Valid N true a) (hb : Valid N true b) (hc : Valid N true c) (hd : Valid N true d)
+    (he : Valid N false e) (hf : Valid N false f) (hg : Valid N false g) (hh : Valid N false h)
+    (B : Board) :
+    grid N (fun i j =>
+      adjusted true a B i j + adjusted true b (flipX N B) (N-i) j +
+      adjusted true c (flipY N B) i (N-j) +
+      adjusted true d (flipY N (flipX N B)) (N-i) (N-j) +
+      (adjusted false e B i j + adjusted false f (flipX N B) (N-i) j +
+       adjusted false g (swap B) j i + adjusted false h (flipX N (swap B)) (N-j) i)) =
+      36 * score true N B := by
+  have flip1 (f : Grid) : grid N (fun i j => f (N-i) j) = grid N f := by
+    exact reverseRow f N
+  have flip2 (f : Grid) : grid N (fun i j => f i (N-j)) = grid N f := by
+    simp only [grid, total_reverse]
+  have flip3 (f : Grid) : grid N (fun i j => f (N-i) (N-j)) = grid N f := by
+    simp only [grid, total_reverse, reverseRow]
+  have swap1 (f : Grid) : grid N (fun i j => f j i) = grid N f := by
+    exact (total_swap f _ _).symm
+  have swap2 (f : Grid) : grid N (fun i j => f (N-j) i) = grid N f :=
+    (swap1 (fun i j => f (N-i) j)).trans (flip1 f)
+  simp only [score, grid_add, if_true, grid_four, grid_cross]
+  rw [flip1 (adjusted true b _), flip2 (adjusted true c _), flip3 (adjusted true d _),
+    flip1 (adjusted false f _), swap1 (adjusted false g _), swap2 (adjusted false h _)]
+  rw [adjusted_grid ha, adjusted_grid hb, adjusted_grid hc, adjusted_grid hd,
+    adjusted_grid he, adjusted_grid hf, adjusted_grid hg, adjusted_grid hh]
+  omega
+
 namespace Single
 
 def D (N x y : Nat) : Grid := fun i j =>
@@ -77,25 +107,9 @@ def accounting (N x y : Nat) (b : Board) (i j : Nat) : Int :=
    adjusted false (axial N x) (flipX N (swap b)) (N-j) i)
 
 theorem grid_accounting {N : Nat} (h : 7 ≤ N) (x y : Nat) (b : Board) :
-    grid N (accounting N x y b) = 36 * score true N b := by
-  have flip1 (f : Grid) : grid N (fun i j => f (N-i) j) = grid N f := by
-    exact reverseRow f N
-  have flip2 (f : Grid) : grid N (fun i j => f i (N-j)) = grid N f := by
-    simp only [grid, total_reverse]
-  have flip3 (f : Grid) : grid N (fun i j => f (N-i) (N-j)) = grid N f := by
-    simp only [grid, total_reverse, reverseRow]
-  have swap1 (f : Grid) : grid N (fun i j => f j i) = grid N f := by
-    exact (total_swap f _ _).symm
-  have swap2 (f : Grid) : grid N (fun i j => f (N-j) i) = grid N f :=
-    (swap1 (fun i j => f (N-i) j)).trans (flip1 f)
-  unfold accounting score
-  simp only [grid_add, if_true, grid_four, grid_cross]
-  rw [flip1 (adjusted true (D N (N-x) y) _), flip2 (adjusted true (D N x (N-y)) _),
-    flip3 (adjusted true (D N (N-x) (N-y)) _), flip1 (adjusted false (axial N y) _),
-    swap1 (adjusted false (axial N x) (swap b)), swap2 (adjusted false (axial N x) _)]
-  simp only [adjusted_grid (diag_ok h _ _), adjusted_grid (ax_ok h _)]
-  omega
-
+    grid N (accounting N x y b) = 36 * score true N b :=
+  grid_eight (diag_ok h x y) (diag_ok h (N-x) y) (diag_ok h x (N-y))
+    (diag_ok h (N-x) (N-y)) (ax_ok h y) (ax_ok h y) (ax_ok h x) (ax_ok h x) b
 
 theorem accounting_le {N : Nat} (h : 7 ≤ N) (x y : Nat) (hx : x ≤ N) (hy : y ≤ N) (b : Board)
     (i j : Nat) (hi : i ≤ N) (hj : j ≤ N) :
@@ -106,13 +120,7 @@ theorem accounting_le {N : Nat} (h : 7 ≤ N) (x y : Nat) (hx : x ≤ N) (hy : y
   have d2 := adjusted_le (diag_ok h (N-x) y) (flipX N b) (N-i) j hu hj
   have d3 := adjusted_le (diag_ok h x (N-y)) (flipY N b) i (N-j) hi hv
   have d4 := adjusted_le (diag_ok h (N-x) (N-y)) (flipY N (flipX N b)) (N-i) (N-j) hu hv
-  have eqX : flipX N b (N-i) j = b i j := by simp [flipX, Nat.sub_sub_self hi]
-  have eqY : flipY N b i (N-j) = b i j := by simp [flipY, Nat.sub_sub_self hj]
-  have eqZ : flipY N (flipX N b) (N-i) (N-j) = b i j := by
-    simp [flipX, flipY, Nat.sub_sub_self hi, Nat.sub_sub_self hj]
-  rw [eqX] at d2
-  rw [eqY] at d3
-  rw [eqZ] at d4
+  simp only [flipX, flipY, Nat.sub_sub_self hi, Nat.sub_sub_self hj] at d2 d3 d4
   have hd := Dflip (N-x) y (N-i) j (by omega) hy (by omega) hj
   rw [Nat.sub_sub_self hx, Nat.sub_sub_self hi] at hd
   rw [hd] at d3
@@ -123,12 +131,9 @@ theorem accounting_le {N : Nat} (h : 7 ≤ N) (x y : Nat) (hx : x ≤ N) (hy : y
   have a2 := adjusted_le (ax_ok h y) (flipX N b) (N-i) j hu hj
   have a3 := adjusted_le (ax_ok h x) (swap b) j i hj hi
   have a4 := adjusted_le (ax_ok h x) (flipX N (swap b)) (N-j) i hv hi
-  rw [eqX] at a2
-  rw [show flipX N (swap b) (N-j) i = b i j by simp [flipX, swap, Nat.sub_sub_self hj]] at a4
-  rw [show swap b j i = b i j by rfl] at a3
+  simp only [flipX, swap, Nat.sub_sub_self hi, Nat.sub_sub_self hj] at a2 a3 a4
   simp only [dist, Bool.false_eq_true, if_false, axial] at a1 a2 a3 a4
   omega
-
 
 theorem rim {N : Nat} (h : 7 ≤ N) (x y : Nat) (hx : 0 < x) (hx' : x < N)
     (j : Nat) (hj : j ≤ N) (o : Bool) : budget N x y 0 j o ≤ 0 := by
@@ -179,7 +184,6 @@ theorem piece {N : Nat} (h : 7 ≤ N) (x y : Nat) (hx : 0 < x) (hx' : x < N)
     cap_bound (by omega : 0 < min x y), cap_bound (by omega : 0 < min (N-x) (N-y)),
     cap_bound (by omega : 0 < min (N-x) y), cap_bound (by omega : 0 < min x (N-y))]
   repeat' first | omega | split
-
 
 theorem locate {N : Nat} (b : Board) (hk : Gap.inside N b = 1) :
     ∃ x y, 0 < x ∧ x < N ∧ 0 < y ∧ y < N ∧
@@ -270,7 +274,6 @@ theorem one_interior {N : Nat} (h : 7 ≤ N) (b : Board) (hk : Gap.inside N b = 
   omega
 
 end Single
-
 
 /-- The exhibited value occurs. The only score above it is the maximum. -/
 def runnerUp (n : Nat) : Prop :=

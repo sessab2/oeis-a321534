@@ -16,9 +16,9 @@
 \title{When do short knight tours become quadratic?}
 \date{16 December 2026}
 \maketitle
-Count ordered paths on an $n\times n$ board that visit $k+1$ distinct squares in $k$ moves. Every start and orientation counts separately. R.~H.~Hardin's OEIS tables \seq{187172} and \seq{187850} use two pieces. Coordinates increase to the right and downward. The \emph{left-handed knight} can move by $(1,2)$ or any quarter-turn of it. The \emph{king-knight} can make any of the eight ordinary knight moves or any of the eight king moves.
+Count ordered paths visiting $k+1$ distinct squares in $k$ moves on an $n\times n$ board. Count each start and orientation separately. R.~H.~Hardin's \seq{187172} and \seq{187850} use two pieces. With axes pointing right and down, the \emph{left-handed knight} moves by $(1,2)$ or a rotation through a multiple of $90^\circ$. The \emph{king-knight} has all eight king moves and eight knight moves.
 
-\term{Theorem.} For either piece and every $k\ge2$, the count $F_k(n)$ agrees with a quadratic for all $n\ge 2k$. No quadratic works from an earlier side length. We prove the proposed formulas for nine rows of Hardin's tables and their generating functions.
+\term{Theorem.} For either piece and $k\ge2$, the count $F_k(n)$ agrees with a quadratic from $n=2k$ onward and fails to match it at $2k-1$. We derive the counts and generating functions for nine rows of Hardin's tables.
 
 \section{Count a path once, then translate it}
 

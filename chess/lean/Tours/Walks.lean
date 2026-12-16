@@ -55,6 +55,9 @@ theorem Walk.last (h : Walk ds a k p) : p.getLast? = some a := by
   | single => rfl
   | step _ _ _ ih => rw [List.getLast?_cons, ih]; rfl
 
+theorem Walk.nonempty (h : Walk ds a k p) : p ≠ [] :=
+  fun e => by simpa [e] using h.last
+
 theorem Walk.nodup (h : Walk ds a k p) : p.Nodup := by
   induction h with
   | single => simp
@@ -73,9 +76,8 @@ theorem mem_shapes : p ∈ shapes ds k ↔ Walk ds origin k p := by
   constructor
   · induction k generalizing p with
     | zero =>
-      intro h
-      have hp : p = [origin] := by simpa [shapes] using h
-      subst p
+      simp only [shapes, List.mem_singleton]
+      rintro rfl
       exact .single
     | succ k ih =>
       rw [shapes, List.mem_flatMap]
@@ -126,23 +128,14 @@ def neg (a : Pt) : Pt := (-a.1, -a.2)
 @[simp] theorem add_origin (a : Pt) : add a origin = a := by simp [add, origin]
 @[simp] theorem inverse_left (a : Pt) : add (neg a) a = origin := by simp [neg, add, origin]; omega
 
+private theorem cancel_add {x y z : Pt} (h : add x y = add x z) : y = z :=
+  Prod.ext (Int.add_left_cancel (congrArg Prod.fst h)) (Int.add_left_cancel (congrArg Prod.snd h))
+
 @[simp] theorem unshift (a : Pt) (p : Path) : shift (neg a) (shift a p) = p := by
-  induction p with
-  | nil => rfl
-  | cons x p ih =>
-    simp only [shift, List.map_cons] at *
-    rw [ih]
-    simp [add, neg, Prod.ext_iff]
-    omega
+  simp [shift, Function.comp_def, add, neg, Int.neg_add_cancel_left]
 
 @[simp] theorem reshift (a : Pt) (p : Path) : shift a (shift (neg a) p) = p := by
-  induction p with
-  | nil => rfl
-  | cons x p ih =>
-    simp only [shift, List.map_cons] at *
-    rw [ih]
-    simp [add, neg, Prod.ext_iff]
-    omega
+  simp [shift, Function.comp_def, add, neg, Int.add_neg_cancel_left]
 
 theorem Walk.translate (h : Walk ds a k p) (b : Pt) :
     Walk ds (add b a) k (shift b p) := by
@@ -151,7 +144,7 @@ theorem Walk.translate (h : Walk ds a k p) (b : Pt) :
   | @step k p d h hd fresh ih =>
     have head : (shift b p).headD origin = add b (p.headD origin) := by
       cases p with
-      | nil => have := h.last; contradiction
+      | nil => exact (h.nonempty rfl).elim
       | cons => rfl
     have eq : add b (add (p.headD origin) d) =
         add ((shift b p).headD origin) d := by
@@ -163,10 +156,7 @@ theorem Walk.translate (h : Walk ds a k p) (b : Pt) :
     rw [← eq]
     intro hm
     obtain ⟨x, hx, he⟩ := List.mem_map.mp hm
-    have e : x = add (p.headD origin) d := by
-      simp [add, Prod.ext_iff] at he ⊢
-      omega
-    exact fresh (e ▸ hx)
+    exact fresh (cancel_add he ▸ hx)
 
 /-- The two one-dimensional inequalities on a translation. -/
 private theorem extremes (f : Pt → Int) (p : Path) (t : Int) (n : Nat) :
@@ -179,7 +169,7 @@ private theorem extremes (f : Pt → Int) (p : Path) (t : Int) (n : Nat) :
     have h : (0 ≤ t + min (f x) (lo f p) ∧ t + max (f x) (hi f p) < n) ↔
         (0 ≤ t + lo f p ∧ t + hi f p < n) ∧ (0 ≤ t + f x ∧ t + f x < n) := by omega
     rw [h, ih]
-    exact ⟨fun ⟨⟨a,b⟩,c⟩ => ⟨a,c,b⟩, fun ⟨a,c,b⟩ => ⟨⟨a,b⟩,c⟩⟩
+    simp only [and_assoc, and_comm, and_left_comm]
 
 theorem surround (f : Pt → Int) (p : Path) :
     lo f p ≤ 0 ∧ 0 ≤ hi f p ∧ lo f p ≤ f (p.headD origin) ∧
@@ -198,21 +188,24 @@ theorem bounds (f : Pt → Int) (p : Path) : lo f p ≤ 0 ∧ 0 ≤ hi f p := by
   · exact ⟨h.1, h.2.1⟩
   · exact ⟨Int.le_refl _, Int.le_refl _⟩
 
+/-- The two coordinate spans grow by at most the respective step lengths. -/
+theorem Walk.growth (h : Walk ds a k p) (d : Pt) :
+    let q := add (p.headD origin) d :: p
+    width q ≤ width p + d.1.natAbs ∧ height q ≤ height p + d.2.natAbs := by
+  have x := (surround Prod.fst p).resolve_right h.nonempty
+  have y := (surround Prod.snd p).resolve_right h.nonempty
+  simp only [width, height, span, hi, lo, add]
+  constructor <;> omega
+
 theorem extent_bound (hd : ∀ d ∈ ds, -2 ≤ d.1 ∧ d.1 ≤ 2 ∧ -2 ≤ d.2 ∧ d.2 ≤ 2)
     (hp : p ∈ shapes ds k) : width p ≤ 2*k ∧ height p ≤ 2*k := by
-  have h := mem_shapes.mp hp
-  clear hp
-  induction h with
+  rw [mem_shapes] at hp
+  induction hp with
   | single => decide
   | @step k p d h hm _ ih =>
-    have hx := surround Prod.fst p
-    have hy := surround Prod.snd p
-    have ne : p ≠ [] := by intro e; have := h.last; rw [e] at this; contradiction
-    have x := hx.resolve_right ne
-    have y := hy.resolve_right ne
-    have dd := hd d hm
-    simp only [width, height, span, hi, lo, add] at ih ⊢
-    constructor <;> omega
+    have bound := hd d hm
+    have step := h.growth d
+    omega
 
 def inside (n : Nat) (x : Pt) : Prop :=
   0 ≤ x.1 ∧ x.1 < n ∧ 0 ≤ x.2 ∧ x.2 < n
@@ -243,20 +236,9 @@ def starts (n : Nat) (p : Path) : List Pt :=
 
 theorem mem_starts : a ∈ starts n p ↔ inside n a ∧ ∀ x ∈ shift a p, inside n x := by
   obtain ⟨i,j⟩ := a
-  simp only [starts, List.mem_flatMap, List.mem_map, Prod.mk.injEq, mem_axis]
-  constructor
-  · rintro ⟨_, ⟨⟨a,b⟩,hx⟩, _, ⟨⟨c,d⟩,hy⟩, rfl, rfl⟩
-    refine ⟨⟨a,b,c,d⟩, ?_⟩
-    intro x hm
-    obtain ⟨q,hq,rfl⟩ := List.mem_map.mp hm
-    exact ⟨(hx q hq).1,(hx q hq).2,hy q hq⟩
-  · rintro ⟨⟨a,b,c,d⟩,h⟩
-    refine ⟨i, ⟨⟨a,b⟩, ?_⟩, j, ⟨⟨c,d⟩, ?_⟩, rfl, rfl⟩
-    · intro q hq
-      have hh := h _ (List.mem_map_of_mem hq)
-      exact ⟨hh.1, hh.2.1⟩
-    · intro q hq
-      exact (h _ (List.mem_map_of_mem hq)).2.2
+  simp only [shift, List.forall_mem_map]
+  simp [starts, List.mem_flatMap, List.mem_map, mem_axis, inside, add,
+    forall_and, and_assoc, and_comm, and_left_comm]
 
 theorem starts_unique (n : Nat) (p : Path) : (starts n p).Nodup := by
   apply bind_unique (axis_unique _ _ _)
@@ -269,15 +251,10 @@ theorem starts_unique (n : Nat) (p : Path) : (starts n p).Nodup := by
     obtain ⟨z,_,e⟩ := List.mem_map.mp hj
     exact (Prod.mk.inj e).1.symm
 
-private theorem sum_const {α : Type} (l : List α) (k : Nat) :
-    (l.map (fun _ => k)).sum = l.length * k := by
-  induction l with
-  | nil => simp
-  | cons a l ih => simp [ih, Nat.add_mul, Nat.add_comm]
-
-/-- Each shape contributes precisely the product of the two available spans. -/
+/-- The two axes allow independent choices of starting coordinates. -/
 theorem starts_length (n : Nat) (p : Path) : (starts n p).length = weight n p := by
-  simp only [starts, List.length_flatMap, List.length_map, sum_const, axis,
+  simp only [starts, List.length_flatMap, List.length_map, List.map_const',
+    List.sum_replicate_nat, axis,
     List.length_range, weight, width, height]
 
 /-- A legal ordered board path of exactly k moves, starting anywhere. -/

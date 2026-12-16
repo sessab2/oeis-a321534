@@ -1,6 +1,6 @@
 # Semi-bishops and permutation cycles
 
-Peter Luschny's conjecture in [OEIS A187235](https://oeis.org/A187235) holds for every positive order. The [Lean source](Semibishops.lean) proves a stronger statement. For any $0\le k\le 2n-1$, nonattacking placements of $k$ semi-bishops on an $n\times n$ board correspond bijectively to parity-preserving permutations of $2n+1$ symbols with exactly $2n+1-k$ cycles. The original question takes $k=n$.
+On an $n\times n$ board, each nonattacking placement of $k$ semi-bishops corresponds to a parity-preserving permutation of $2n+1$ symbols with $2n+1-k$ cycles, and vice versa. [Lean](Semibishops.lean) proves this for $n\ge1$ and $0\le k\le2n-1$. Taking $k=n$ gives Peter Luschny’s conjecture in [A187235](https://oeis.org/A187235).
 
 ## The correspondence
 
@@ -20,7 +20,7 @@ Symbols and square coordinates in the file start at zero. Relabeling every symbo
 
 ## Computing the sequence
 
-Write $C(m,k)$ for the count of insertion instructions on $m$ symbols with $k$ nonsingleton insertions. The last symbol has $\lfloor m/2\rfloor$ possible earlier symbols of its own parity when there are already $m$ symbols. Thus
+Let $C(m,k)$ count insertion instructions on $m$ symbols with $k$ nonsingleton insertions. Symbol $m+1$ can start a cycle or follow any of $\lfloor m/2\rfloor$ earlier symbols of its parity. Hence
 
 $$
 C(m+1,k+1)=C(m,k+1)+\lfloor m/2\rfloor C(m,k).
@@ -37,8 +37,8 @@ lean -DwarningAsError=true Semibishops.lean
 python3 -B verify.py
 ```
 
-The checker accepts an explicit Lean executable via the LEAN environment variable. It compiles [Examples.lean](Examples.lean), compares with [examples.txt](examples.txt), checks the unsigned Stirling number formula through order 100 and enumerates actual sets of squares through order 4. These finite tests supplement the proofs for every order.
+Set `LEAN` to choose the executable. The checker compares [Examples.lean](Examples.lean) with [examples.txt](examples.txt), tests the unsigned Stirling formula through order 100 and enumerates square sets through order 4.
 
-The five audited theorems use only `propext`, `Classical.choice` and `Quot.sound`. See [build.txt](build.txt). All example evaluations are in a separate file.
+The [five audited theorems](build.txt) use only `propext`, `Classical.choice` and `Quot.sound`.
 
 Václav Kotešovec introduced A187235. The OEIS entry already records an equivalent Stirling number formula. This AI-assisted proof is for independent review and makes no claim of priority or external acceptance.

@@ -1,14 +1,14 @@
 # How much of the board can a knight cover?
 
-Draw a straight line for each knight move. The knight may never revisit a square or cross its trail. Write $a(n)$ for the greatest possible number of moves on an $n\times n$ board, as in [OEIS A003192](https://oeis.org/A003192).
+Join the centers of successive squares with straight lines. A knight may never revisit a square or cross its trail. Let $a(n)$ be the most moves it can make on an $n\times n$ board, as in [OEIS A003192](https://oeis.org/A003192).
 
-**The fraction of squares a best path visits tends to 100%.** The number of missed squares still grows at least linearly. In fact, for $n\ge7$,
+**A longest path visits a fraction of the board that tends to 100%.** It still misses linearly many squares. For $n\ge7$,
 
 $$
 n^2-11n+29 \ \le\ a(n)\ \le\ (n-2)^2+4\left\lfloor\frac{n-1}{2}\right\rfloor+1.
 $$
 
-Lean verifies both the [lower bound](Dense.lean) and the [upper bound](Upper.lean) at every such board size. The exact general maximum remains open here.
+Lean verifies the [lower](Dense.lean) and [upper](Upper.lean) bounds for every $n\ge7$. They leave the exact maximum open.
 
 ## Sweep along the diagonals
 
@@ -16,7 +16,7 @@ Lean verifies both the [lower bound](Dense.lean) and the [upper bound](Upper.lea
 
 Set aside two rows or columns on each edge for turning. Inside the white square, repeat two jumps. Go **one left and two up**, then **two right and one down**. Together they move the knight one square up and one to the right. A sweep can start with either jump. Trace every other sweep backward and connect neighboring ends with two orange jumps.
 
-The picture demonstrates the rule on a small board. Much longer paths are known there. The point of the construction is that its cost in missed squares grows only linearly.
+The 55-move example shows how to join the sweeps. Longer paths are known on this board.
 
 ### Where each sweep begins and ends
 
@@ -28,13 +28,13 @@ Number the coordinates from zero with the origin at the bottom left. Let $M=n-3$
 | $d=-2$ | $(2,3)$ | $(M,M-2)$ | $2L-3$ |
 | $d\ge0$ | $(2,5+d)$ | $(M-3-d,M)$ | $2(L-3-d)$ |
 
-Starting at the lower end, take the first jump when $x+y$ is even and the second when it is odd. Each increases $x+y$ by one. The endpoints lie on the indicated lines and their sums differ by the stated move count. Every two moves translate a point by $(1,1)$, so checking the first and last points on each of the two lines suffices to check the entire sweep stays inside the white square. The shortest sweep consists of one square.
+From the lower end, take the first jump when $x+y$ is even and the second when it is odd. Each adds one to $x+y$, so subtracting the endpoint sums gives the move count. Every two moves add $(1,1)$. Checking the first and last points on each line therefore keeps the whole sweep inside the white square. The shortest sweep is a single square.
 
 ### Why the joins work
 
-Walk forward when $d$ is divisible by four and backward otherwise. A forward sweep joins the next at their upper ends, a backward sweep at their lower ends. Each pair of ends lies on the same side, two squares apart. At the transitions, $d=-4$ joins $-2$ on the right, and $-2$ joins 0 on the left whenever these labels occur. From the midpoint between the two ends, go two squares straight outward to locate the orange turn. Each end is a knight move from that turn.
+Walk forward if $d$ is divisible by four and backward otherwise. Join a forward sweep to the next at their upper ends, a backward sweep at their lower ends. The table puts each pair of ends two squares apart on one side. Even at the transitions, $-4$ joins $-2$ on the right and $-2$ joins 0 on the left when those labels occur. From the midpoint between the ends go two squares outward. This orange turn is a knight move from either end.
 
-No two sweeps share a square, since their pairs of line labels are disjoint. To see why their interiors cannot cross, look between any two successive diagonals $x+y=t$ and $x+y=t+1$. Every segment there runs in the same direction when followed toward the larger sum. These parallel segments start at different points. The turns stay outside the white square except at their ends. Turns along the same side use disjoint intervals of that side, and turns on different sides lie in separate margins.
+The sweeps use disjoint pairs of lines, so no square repeats. Between $x+y=t$ and $x+y=t+1$, the parity of $t$ fixes the jump toward the larger sum. These segments are parallel and start at different points. Turns stay outside the white square except at their ends. They occupy disjoint intervals along each side and separate margins on different sides.
 
 ### Count the moves
 
@@ -48,7 +48,7 @@ For $L=2$ the middle sweep stands alone. At side 100 the formula gives **8,929 m
 
 ## Why the boundary forces gaps
 
-Consider a visit to the top row other than the start or finish of the path. Both incident jumps must head inward when viewed from this square. Draw a line through the centers of the second row. The two jumps from column $x$ meet that line at two distinct positions among
+At a top-row square other than a path endpoint, both jumps point inward when viewed from that square. If it lies in column $x$, the jumps meet the line through the second row at two distinct positions among
 
 $$
 x-2,\quad x-\tfrac12,\quad x+\tfrac12,\quad x+2.
@@ -58,11 +58,11 @@ The interval between them contains a unit interval centered at an integer. Choos
 
 Intervals from different visits cannot overlap in their interiors. Such an overlap would reverse the left-to-right order of two jumps between the first and second rows, forcing a crossing. Two selected unit intervals cannot even touch, since a meeting at a half-integer would be in the middle of two jumps.
 
-The centers therefore differ by at least two and lie in columns $1,\ldots,n-2$. There are at most $\lfloor(n-1)/2\rfloor$ such visits on each side. Count these four allowances, all $(n-2)^2$ interior squares and the two possible path endpoints. This may count some squares twice, which is harmless for an upper bound. Subtract one to convert visits to moves.
+The centers lie at least two apart in columns $1,\ldots,n-2$. This allows at most $\lfloor(n-1)/2\rfloor$ such visits per side. Add the four allowances, $(n-2)^2$ interior squares and up to two endpoints. Double counting can only increase this upper bound. Subtract one to convert visits to moves.
 
 ## Scope and checks
 
-Diagonal zigzags and earlier constructions with only linearly many missed squares are described in G. P. Jelliss’s [Non-Intersecting Paths](https://mayhematics.com/t/2n.htm), including work by Robin Merson. The construction here gives a simple formula suited to formal checking. We make no claim of priority or of the best known lower bound.
+G. P. Jelliss’s [Non-Intersecting Paths](https://mayhematics.com/t/2n.htm) describes earlier diagonal zigzags and constructions missing only linearly many squares, including work by Robin Merson. We chose this formula for ease of verification and claim neither priority nor the best known bound.
 
 Run `python3 -B chess/verify.py Uncrossed` from the repository root. In [Dense.lean](Dense.lean), **Uncrossed.Dense.lower_bound** uses the same [path definition](Uncrossed.lean) as the [horizontal sweeps](README.md). In [Upper.lean](Upper.lean), **Uncrossed.Rim.upper_bound** applies to every path satisfying that definition. Neither the [lower](dense-audit.txt) nor the [upper](upper-audit.txt) axiom report uses compiler evaluation. The [figure generator](../../../problems/generate_dense.py) independently checks the paths using integer determinants.
 

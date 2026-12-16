@@ -2,38 +2,34 @@
 
 **[Research scoreboard](SCOREBOARD.md)** · [Earlier work](literature/README.md) · [16 papers](chess/ChessProofs.pdf) · [Lean proofs](chess/README.md) · [Run the checks](VERIFICATION.md)
 
-Draw six lines between four rooks. How many different directions can you make? Or guide a knight across a board without ever crossing its trail.
+Four rooks make six pairs. How many different directions can those pairs point?
 
 ![Four rooks make four directions, a knight visits three squares in two jumps, and seven queens share a hexagon.](problems/figures/Overview.svg)
 
-[Four rooks and six lines](problems/A321531.md) · [Two knight jumps](problems/A187173.md) · [Seven queens on a hexagon](problems/A309746.md)
-
-Explore 21 entries from the [On-Line Encyclopedia of Integer Sequences](https://oeis.org/) and two related puzzles. The [scoreboard](SCOREBOARD.md) separates known results, possible discoveries and open questions.
+[Count the directions](problems/A321531.md) · [Trace two knight jumps](problems/A187173.md) · [Fit seven queens on a hexagon](problems/A309746.md)
 
 ## Rooks and directions
 
-Put one rook in each row and column. Join each pair with a line. Lines with the same slope after flips or quarter turns count just once.
+Place one rook in each row and column. Stretching a line, reflecting it or turning it 90° leaves its direction unchanged in this puzzle. On a 4 × 4 board, **four directions, eight winners and one shape** answer three different questions.
 
-| Puzzle | Answer |
+| Question | Answer for a board of side $n$ |
 | --- | --- |
-| [A321531 · How many directions can you make?](problems/A321531.md) | Four on a 4 × 4 board. A recurrence gives the maximum at any size. |
-| [A321532 · How many boards tie for first?](problems/A321532.md) | Eight on that same board. The recurrence counts all ties. |
-| [A321534 · Which winners are copies of one another?](problems/A321534.md) | From side four onward, every winner has eight distinct views. Divide the tie count by eight. |
-| [How few directions can you make?](problems/MinimumDirections.md) | A single swap is best near a diagonal. The unrestricted minimum remains open here. |
+| [A321531 · Best score](problems/A321531.md) | A recurrence finds the fewest repeated directions. Subtract that number from the number of pairs. |
+| [A321532 · How many winners?](problems/A321532.md) | The same recurrence counts every tie. |
+| [A321534 · How many shapes?](problems/A321534.md) | For $n\ge4$, each winner has eight distinct views. Divide the tie count by eight. |
+| [Fewest directions off a straight line](problems/MinimumDirections.md) | One swap suffices near a diagonal. The unrestricted case remains open. |
 
-[How the three sequences fit together](RookDirections.md) · [Counts through side 19](order19/counts4-19.csv)
+[How the counts fit together](RookDirections.md) · [Results through side 19](order19/counts4-19.csv)
 
-## How far can a knight go?
+## Knight paths
 
-**[A003192 · An uncrossed knight path](problems/A003192.md)**
+**[A003192 · How far can a knight go without crossing its trail?](problems/A003192.md)**
 
-Jeff Sponaugle [established the record](literature/knight.md) of **61 moves** on a 10 × 10 board. How many routes tie? Our [exhaustive search](chess/Uncrossed/README.md) finds just **one shape**. Rotate it, reflect it or trace it backward to get every winner.
+Jeff Sponaugle [proved the 10 × 10 record](literature/knight.md) of **61 jumps**. Our [exhaustive search](chess/Uncrossed/README.md) finds just one winning shape. Rotate it, reflect it or trace it backward to get all 16 routes. On [larger boards](chess/lean/Uncrossed/Dense.md) the fraction of squares visited approaches 100%.
 
-As the board grows, the [best routes](chess/lean/Uncrossed/Dense.md) visit a fraction of squares approaching 100%. The exact maximum at every size remains open here.
+### How many short tours fit?
 
-## How many routes fit?
-
-For these short tours the order of visits matters. Count the starting square and never land on a square twice. The **left-handed knight** faces any of four directions, then jumps two squares forward and one to its left. The **king-knight** can make any king or knight move.
+Count the start as a visit. Order matters, and no square repeats. For a **left-handed knight**, face any edge and jump two squares forward and one left. A **king-knight** has all the moves of a king and an ordinary knight.
 
 | Visits | Jumps | Left-handed knight | King-knight |
 | ---: | ---: | --- | --- |
@@ -43,52 +39,54 @@ For these short tours the order of visits matters. Count the starting square and
 | 6 | 5 | [A187176](problems/A187176.md) | [A187854](problems/A187854.md) |
 | 7 | 6 | [A187177](problems/A187177.md) | — |
 
-[One counting trick](chess/Tours/README.md) proves all nine formulas. For either piece and any $k\ge2$ moves, the count becomes a quadratic in the board size exactly at side $2k$.
+[Sliding a box around the board](chess/Tours/README.md) proves all nine formulas. For $k\ge2$ jumps, the count becomes quadratic in $n$ exactly at $n=2k$.
 
-## Moves and placements
+## Most moves in one position
 
-| Puzzle | Answer |
+Use any number of identical pieces. Two moves to the same square count separately.
+
+| Piece | Result |
 | --- | --- |
-| [A278211 · Where should rooks stand for the most moves?](problems/A278211.md) | From side eight, each corner has eight choices. That gives 4,096 winning boards. |
-| [A275815 · What about queens?](problems/A275815.md) | From side six, filling just the border is the unique winner. |
-| [A278212 · How do bishops compare?](problems/A278212.md) | At every size their maximum is half the queen maximum, rounded down. |
-| [How close can queens get to the record without tying it?](problems/QueenRunnerUp.md) | From side six the gap is the smaller of $n-5$ and 5. |
-| [A187235 · What do semi-bishops have to do with permutations?](problems/A187235.md) | A reversible rule turns each placement into cycles of odd or even numbers. |
+| [A278211 · Rooks](problems/A278211.md) | For $n\ge8$, eight choices per corner give $8^4=4{,}096$ winners. |
+| [A275815 · Queens](problems/A275815.md) | For $n\ge6$, only the filled border wins. |
+| [A278212 · Bishops](problems/A278212.md) | Halve the queen maximum and round down, at every size. |
+| [Queens in second place](problems/QueenRunnerUp.md) | For $n\ge6$, the gap is $\min(n-5,5)$ moves. |
 
-## Kings and hexagonal queens
+## Pieces that never attack
 
-| Puzzle | Answer |
+| Question | Result |
 | --- | --- |
-| [A387098 · Can every row and column hold two kings?](problems/A387098.md) | On an 8 × 8 board there are two ways. The proof works for any number per line. |
-| [A390419 · What if only rows matter?](problems/A390419.md) | With two kings per row, the count jumps from 6 to 1,550 when the side grows from seven to eight. |
-| [A309746 · Can every row of a hexagon hold a queen?](problems/A309746.md) | Yes for sides 12 through 60 and infinitely many larger sizes. For every side from 12 we can leave at most six rows empty. Filling all rows at every size is open. |
-| [A309669 · When do twelve views count as one?](problems/A309669.md) | If the side leaves remainder 2, 3, 6 or 11 on division by 12, every solution has twelve distinct views. |
+| [A187235 · How do semi-bishops encode permutations?](problems/A187235.md) | Each occupied diagonal inserts a number into a cycle of the same parity. |
+| [A387098 · Two kings in every row and column?](problems/A387098.md) | Exactly two arrangements fit on an 8 × 8 board. |
+| [A390419 · Two kings per row only?](problems/A390419.md) | Six arrangements fit on a 7 × 7 board and 1,550 on an 8 × 8. |
+| [A309746 · A queen in every row of a hexagon?](problems/A309746.md) | Yes for sides 12–60 and infinitely many more. For every $n\ge12$ we can fill all but at most six rows. The full conjecture remains open. |
+| [A309669 · Twelve views of one hexagon?](problems/A309669.md) | All twelve differ when $n$ leaves remainder 2, 3, 6 or 11 on division by 12. |
 
-## Check the mathematics
+## Check the proofs
 
-Lean is a proof assistant that checks logical steps. The [proof index](chess/README.md) and [verification guide](VERIFICATION.md) distinguish general theorems from finite searches, explain where compiler evaluation is used, and list the commands for individual results.
+[Lean](chess/README.md) checks the formal arguments. The [verification guide](VERIFICATION.md) identifies the results that also rely on compiled calculations or exhaustive search.
 
 <details>
 <summary>Run the checks locally</summary>
 
-From the repository root, use Python 3.9 or newer. The first two commands need only Python. For the proofs use Lean 4.24.0 with the bundled standard library and CaDiCaL. The last command also needs a C++17 compiler.
+Run from the repository root with Python 3.9 or newer. The last two commands use Lean 4.24.0 with its bundled CaDiCaL. The last also needs a C++17 compiler.
 
 ~~~sh
-# Count rook directions on two small boards and check the illustrations
+# Try two board sizes and check the illustrated articles
 python3 -B any-order/rook_all.py 4 12
 python3 -B problems/check_pages.py
 
-# Check the knight proofs in Lean
+# Check the knight proofs
 python3 -B chess/verify.py Tours Uncrossed
 
-# Rebuild all formal proofs and run the short searches, including the 10 × 10 upper bound
+# Rebuild all proofs and run the short searches
 python3 -B verify.py --modules --smoke
 ~~~
 
 </details>
 
-## About the project
+## About
 
-This project began with [Peter Kagey’s 2018 conjecture](problems/A321534.md). OpenAI ChatGPT (Codex) developed the arguments, formalizations, programs and illustrations under the project owner’s direction. The [literature review](literature/README.md) credits earlier work. These results are offered for independent review. We make no claim of priority or OEIS approval.
+[Peter Kagey’s 2018 conjecture](problems/A321534.md) grew into a collection covering 21 [OEIS](https://oeis.org/) entries and two companion puzzles. Under the owner’s direction, OpenAI ChatGPT (Codex) developed the arguments, Lean proofs, programs and figures. We welcome independent review and claim neither priority nor OEIS approval.
 
-[Questions still under investigation](chess/ReviewNotes.md)
+[Research scoreboard](SCOREBOARD.md) · [Sources](literature/README.md) · [Open questions](chess/ReviewNotes.md)

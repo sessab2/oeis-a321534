@@ -57,16 +57,15 @@ theorem checked19 : audit19 = true := by native_decide
 theorem twenty_four :
     placements.length = 24 ∧ placements.Nodup ∧
     ∀ p ∈ placements, Board 19 p ∧ score p = 80 := by
-  obtain ⟨h, hall⟩ := Bool.and_eq_true_iff.mp checked19
-  have hh : placements.length = 24 ∧ placements.Nodup := of_decide_eq_true h
-  refine ⟨hh.1, hh.2, ?_⟩
-  intro p hp
-  obtain ⟨legal, sc⟩ := Bool.and_eq_true_iff.mp (List.all_eq_true.mp hall p hp)
-  exact ⟨List.isPerm_iff.mp legal, of_decide_eq_true sc⟩
+  have audit := checked19
+  simp only [audit19, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true,
+    List.isPerm_iff, and_assoc] at audit
+  exact audit
 
 theorem lower_bound (p : List Nat) (opt : Optimal 19 p) : 80 ≤ score p := by
-  have h : representatives.head! ∈ placements := by native_decide
-  obtain ⟨legal, sc⟩ := twenty_four.2.2 _ h
+  obtain ⟨count, _, valid⟩ := twenty_four
+  obtain ⟨q,hq⟩ := List.length_pos_iff_exists_mem.mp (show 0 < placements.length by omega)
+  obtain ⟨legal, sc⟩ := valid q hq
   exact sc ▸ opt.2 _ legal
 
 #check twenty_four

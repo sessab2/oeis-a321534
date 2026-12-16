@@ -1,6 +1,6 @@
 # Mean score under random permutations
 
-A placement of $n$ nonattacking rooks is a permutation of $0,\ldots,n-1$. Its score $S$ counts distinct ordered pairs of positive integers $(a,b)$ obtained by sorting the absolute coordinate differences of two rooks and dividing both by their gcd.
+A permutation of $0,\ldots,n-1$ places $n$ nonattacking rooks. For each pair, sort the absolute gaps and divide by their gcd. The score $S$ counts distinct results $(a,b)$.
 
 **Theorem.** For a uniform random permutation,
 

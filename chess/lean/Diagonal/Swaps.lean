@@ -22,10 +22,10 @@ theorem swap_valid (uv : u < v) (vn : v < n) :
     (∀ i, i < n → ∀ j, j < n → swap u v i = swap u v j → i = j) := by
   unfold swap
   constructor
-  · intro i hi; split <;> try split <;> omega
-    omega
-  · intro i hi j hj e; repeat
-      first | split at e | omega
+  · intro i hi
+    split <;> (try split) <;> omega
+  · intro i hi j hj e
+    repeat first | split at e | omega
 
 private theorem dist_comm (i j : Nat) : dist i j = dist j i := by
   unfold dist; omega
@@ -81,16 +81,24 @@ private theorem labels (uv : u < v) (vn : v < n) :
     · refine ⟨i,hi,u,by omega,Ne.symm a,?_⟩
       unfold between; rw [fixed a b,swap_u]; rfl
 
+/-- To bound a swap's score, it suffices to recover its diagonal and all
+labels contributed by the fixed columns. -/
+private theorem compare_swap (uv : u < v) (vn : v < n) {m : Nat} {p : Board}
+    (ax : axis ∈ directions m p)
+    (live : ∀ i, i < n → i ≠ u → i ≠ v → fromFixed u v i ∈ directions m p) :
+    swapScore n u v ≤ (directions m p).length := by
+  apply subset_size (unique_nodup _)
+  intro l hl
+  rcases (labels uv vn).mp hl with rfl|⟨i,hi,a,b,rfl⟩
+  · exact ax
+  · exact live i hi a b
+
 theorem center_compare (uv : u < v) (vn : v < n) (fit : u+v+k < n)
     {m : Nat} (center : u+k+(v+k)+1 = m) :
     swapScore m (u+k) (v+k) ≤ swapScore n u v := by
-  apply subset_size (unique_nodup _)
-  intro l hl
-  rw [labels uv vn]
-  change l ∈ directions m (swap (u+k) (v+k)) at hl
-  rw [labels (show u+k < v+k by omega) (by omega)] at hl
-  rcases hl with a|⟨i,hi,a,b,rfl⟩
-  · exact .inl a
+  apply compare_swap (by omega) (by omega) ((labels uv vn).mpr (.inl rfl))
+  intro i hi a b
+  apply (labels uv vn).mpr
   right
   by_cases h : i < k
   · refine ⟨u+v+k-i,by omega,by omega,by omega,?_⟩
@@ -102,18 +110,13 @@ theorem center_compare (uv : u < v) (vn : v < n) (fit : u+v+k < n)
 
 theorem reversed_compare (uv : u < v) (vn : v < n) :
     swapScore n (n-1-v) (n-1-u) ≤ swapScore n u v := by
-  apply subset_size (unique_nodup _)
-  intro l hl
-  rw [labels uv vn]
-  change l ∈ directions n (swap (n-1-v) (n-1-u)) at hl
-  rw [labels (show n-1-v < n-1-u by omega) (by omega)] at hl
-  rcases hl with a|⟨i,hi,a,b,rfl⟩
-  · exact .inl a
+  apply compare_swap (by omega) (by omega) ((labels uv vn).mpr (.inl rfl))
+  intro i hi a b
+  apply (labels uv vn).mpr
   right
   refine ⟨n-1-i,by omega,by omega,by omega,?_⟩
   unfold fromFixed; rw [ratio_symm]
   congr 1 <;> unfold dist <;> omega
-
 
 /-- Swapping opposite columns is exactly a one-radius board. -/
 theorem centered (uv : u < v) (center : u+v+1 = n) :
@@ -158,15 +161,14 @@ theorem centered_lower (uv : u < v) (center : u+v+1 = n) :
 private theorem left_lower (uv : u < v) (vn : v < n) (h : u+v < n) :
     answer n ≤ swapScore n u v := by
   let k := (n-u-v)/2
-  unfold answer
-  by_cases t : u+k+(v+k)+1 = n
-  · have b := center_compare uv vn (by unfold k; omega) t
-    have s := centered_lower (show u+k < v+k by omega) t
-    omega
-  · have w : u+k+(v+k)+1 = n+1 := by unfold k at *; omega
-    have b := center_compare uv vn (by unfold k at *; omega) w
-    have s := centered_lower (show u+k < v+k by omega) w
-    omega
+  let m := u+k+(v+k)+1
+  have fit : u+v+k < n := by unfold k; omega
+  have either : m = n ∨ m = n+1 := by unfold m k; omega
+  have lo : answer n ≤ prediction (radii m) := by
+    unfold answer
+    rcases either with eq|eq <;> rw [eq] <;> omega
+  exact Nat.le_trans lo (Nat.le_trans (centered_lower (Nat.add_lt_add_right uv k) rfl)
+    (center_compare uv vn fit rfl))
 
 /-- Every single transposition scores at least the smaller divisor prediction. -/
 theorem lower (uv : u < v) (vn : v < n) :
@@ -175,7 +177,6 @@ theorem lower (uv : u < v) (vn : v < n) :
   · exact left_lower uv vn l
   · exact Nat.le_trans (left_lower (by omega) (by omega) (by omega))
       (reversed_compare uv vn)
-
 
 /-- The outermost radius has no collisions. If it is optimal, 1 is optimal too. -/
 private theorem inner_best (hn : 4 ≤ n) :
@@ -214,16 +215,12 @@ private theorem centered_attains (hn : 4 ≤ n) :
   unfold prediction
   rw [radii_len]; omega
 
-private theorem restrict_le (uv : u < v) (vn : v < n) :
+private theorem restrict_le (n u v : Nat) :
     swapScore n u v ≤ swapScore (n+1) u v := by
   apply subset_size (unique_nodup _)
   intro l h
-  change l ∈ directions n (swap u v) at h
-  rw [labels uv vn] at h
-  rw [labels uv (show v < n+1 by omega)]
-  rcases h with e|⟨i,hi,a,b,r⟩
-  · exact .inl e
-  · exact .inr ⟨i,by omega,a,b,r⟩
+  obtain ⟨i,hi,j,hj,ne,e⟩ := mem_directions.mp h
+  exact mem_directions.mpr ⟨i,by omega,j,by omega,ne,e⟩
 
 /-- Exact optimum among ALL transpositions of the identity permutation. -/
 theorem swap_minimum (hn : 4 ≤ n) :
@@ -235,12 +232,11 @@ theorem swap_minimum (hn : 4 ≤ n) :
     exact ⟨u,v,uv,by omega,by unfold answer; omega⟩
   · obtain ⟨u,v,pos,uv,center,e⟩ := centered_attains (show 4 ≤ n+1 by omega)
     have vn : v < n := by omega
-    have h₁ := restrict_le uv vn
+    have h₁ := restrict_le n u v
     have h₂ := lower uv vn
     exact ⟨u,v,uv,vn,by unfold answer at *; omega⟩
 
 #print axioms swap_minimum
-
 
 theorem swap_mixed (hn : 4 ≤ n) (uv : u < v) (vn : v < n) : Mixed n (swap u v) := by
   refine ⟨⟨u,by omega,by rw [swap_u]; omega⟩,?_⟩
@@ -263,7 +259,6 @@ theorem unrestricted_upper (hn : 4 ≤ n) :
   exact ⟨swap u v,bounds,inj,swap_mixed hn uv vn,e⟩
 
 #print axioms unrestricted_upper
-
 
 variable {p : Board} {w : Nat}
 
@@ -296,14 +291,14 @@ private theorem axis_four (uv : u < v) (vw : v < w) (wn : w < 4)
         (u = 0 ∧ v = 2 ∧ w = 3) ∨ (u = 1 ∧ v = 2 ∧ w = 3) := by omega
     rcases opts with ⟨rfl,rfl,rfl⟩|⟨rfl,rfl,rfl⟩|⟨rfl,rfl,rfl⟩|⟨rfl,rfl,rfl⟩ <;>
       simp [dist] at h0 h1 h2 h3 ⊢ <;> omega
-  rw [mem_directions]
-  rcases near with h|h|h
-  · refine ⟨0,by decide,1,by decide,by decide,?_⟩
-    unfold between; rw [h]; rfl
-  · refine ⟨1,by decide,2,by decide,by decide,?_⟩
-    unfold between; rw [h]; rfl
-  · refine ⟨2,by decide,3,by decide,by decide,?_⟩
-    unfold between; rw [h]; rfl
+  have adjacent (i : Nat) (hi : i < 3) (h : dist (p i) (p (i+1)) = 1) :
+      axis ∈ directions 4 p := by
+    refine mem_directions.mpr ⟨i,by omega,i+1,by omega,by omega,?_⟩
+    unfold between
+    rw [h,show dist i (i+1) = 1 by unfold dist; omega]
+    rfl
+  exact near.elim (adjacent 0 (by decide))
+    (fun h => h.elim (adjacent 1 (by decide)) (adjacent 2 (by decide)))
 
 private theorem cycle_axis (hn : 4 ≤ n) (uv : u < v) (vw : v < w) (wn : w < n)
     (supp : Supported n u v w p)
@@ -336,12 +331,8 @@ theorem cycle_bound (hn : 4 ≤ n) (uv : u < v) (vw : v < w) (wn : w < n)
       unfold between; rw [f,e]; rfl
     · refine ⟨i,hi,w,wn,Ne.symm c,?_⟩
       unfold between; rw [f,e,ratio_symm]; rfl
-  apply subset_size (unique_nodup _)
-  intro l h
-  change l ∈ directions n (swap u w) at h
-  rw [labels (show u < w by omega) wn] at h
-  rcases h with rfl|⟨i,hi,a,b,rfl⟩
-  · exact ax
+  apply compare_swap (by omega) wn ax
+  intro i hi a b
   by_cases mid : i = v
   · subst i
     by_cases center : u+w-v = v
@@ -395,46 +386,30 @@ theorem three_lower (hn : 4 ≤ n) (uv : u < v) (vw : v < w) (wn : w < n)
     have ac : p u ≠ p w := fun h => Nat.ne_of_lt (Nat.lt_trans uv vw) (duw h)
     rcases su with su|su|su <;> rcases sv with sv|sv|sv <;> rcases sw with sw|sw|sw <;>
       simp [su,sv,sw] at ab bc ac diff ⊢
-  clear duv dvw duw su sv sw diff
-  rcases opts with h|h|h|cycle
-  · have e : ∀ i, i < n → p i = swap u v i := by
+  -- Each nontrivial permutation of the three columns is a swap or a cycle.
+  have transposition {a b d : Nat} (ab : a < b) (bn : b < n)
+      (pa : p a = b) (pb : p b = a) (pd : p d = d)
+      (rest : Supported n a b d p) : answer n ≤ (directions n p).length := by
+    have e : ∀ i, i < n → p i = swap a b i := by
       intro i hi
-      unfold swap
-      by_cases a : i = u
-      · subst i; simp [h]
-      by_cases b : i = v
-      · subst i; simp [h,a]
-      by_cases c : i = w
-      · subst i; simp [h,a,b]
-      simp [a,b,supp _ hi a b c]
-    rw [directions_congr e]; exact lower uv (by omega)
-  · have e : ∀ i, i < n → p i = swap v w i := by
-      intro i hi
-      unfold swap
-      by_cases b : i = v
-      · subst i; simp [h]
-      by_cases c : i = w
-      · subst i; simp [h,b]
-      by_cases a : i = u
-      · subst i; simp [h,b,c]
-      simp [b,c,supp _ hi a b c]
-    rw [directions_congr e]; exact lower vw wn
-  · have e : ∀ i, i < n → p i = swap u w i := by
-      intro i hi
-      unfold swap
-      by_cases a : i = u
-      · subst i; simp [h]
-      by_cases c : i = w
-      · subst i; simp [h,a]
-      by_cases b : i = v
-      · subst i; simp [h,a,c]
-      simp [a,c,supp _ hi a b c]
-    rw [directions_congr e]; exact lower (by omega) wn
-  exact Nat.le_trans (lower (by omega) wn) (cycle_bound hn uv vw wn supp cycle)
+      by_cases ia : i = a
+      · subst i; rw [pa,swap_u]
+      by_cases ib : i = b
+      · subst i; rw [pb,swap_v ab]
+      rw [fixed ia ib]
+      by_cases id : i = d
+      · exact id.symm ▸ pd
+      · exact rest _ hi ia ib id
+    rw [directions_congr e]
+    exact lower ab bn
+  rcases opts with ⟨a,b,d⟩|⟨d,a,b⟩|⟨a,d,b⟩|cycle
+  · exact transposition uv (by omega) a b d supp
+  · exact transposition vw wn a b d (fun i hi x y z => supp i hi z x y)
+  · exact transposition (by omega) wn a b d (fun i hi x y z => supp i hi x z y)
+  · exact Nat.le_trans (lower (by omega) wn) (cycle_bound hn uv vw wn supp cycle)
 
 #print axioms cycle_bound
 #print axioms three_lower
-
 
 /-- Permutation other than the identity and its reflection, with support
 contained in some three columns. The set can be padded to size three. -/

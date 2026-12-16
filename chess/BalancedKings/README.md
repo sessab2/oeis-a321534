@@ -4,9 +4,9 @@
 
 [Why only two boards work](../../problems/A387098.md) · [All problems](../../README.md)
 
-Each row and each column must hold $k$ kings. No two may touch, even diagonally. At $n=4k$ a board splits into just enough two-by-two blocks to hold one king apiece. That rigid packing leads to the two mirror images shown above for $k=2$.
+Put $k$ kings in each row and column. No two may touch, even diagonally. On a board of side $4k$, every $2\times2$ block in a tiling must hold one king. The only two solutions are mirror images. At $k=2$, dropping the column rule gives [1,550 boards](../RowKings/README.md).
 
-Start with [the one-page proof](Kings.pdf) for the two patterns. [BalancedKings.pdf](BalancedKings.pdf) constructs solutions on every larger board and studies how quickly the count grows. The related [row-only problem](../RowKings/README.md) allows 1,550 placements on the same eight-by-eight board.
+[The one-page proof](Kings.pdf) explains why the two patterns are forced. [BalancedKings.pdf](BalancedKings.pdf) constructs larger boards and estimates how fast their count grows.
 
 The minimum size and both patterns were proved in [*Parks*, Theorem 3](https://arxiv.org/pdf/2411.02251#page=7). The [literature review](../../literature/kings.md) treats the larger boards and growth estimates separately.
 
@@ -19,13 +19,13 @@ The minimum size and both patterns were proved in [*Parks*, Theorem 3](https://a
 | Counts of the two constructed families on larger boards | Pages 1–2 of BalancedKings.pdf |
 | Asymptotic expansion for fixed $k$ including the first correction | Pages 3–4, written proof |
 | Strict increase of the success probability for $k=1$ and eventually for each fixed $k\ge2$ | Page 5, written proof |
-| Strict increase beginning at $n=4k$ for every $k\ge2$ | **Conjecture**. The exact comparisons of known values cover $n=8$ through $16$ at $k=2$, $12$ through $15$ at $k=3$, and $16$ through $17$ at $k=4$. |
+| Strict increase beginning at $n=4k$ for every $k\ge2$ | **Conjecture**. Exact comparisons cover $n=8$ through $16$ at $k=2$, $12$ through $15$ at $k=3$, and $16$ through $17$ at $k=4$. |
 
-The success probability uses a uniformly random matching of labeled row and column slots. It allows repeated squares in the sample space and rejects them. The two solutions at equality count as distinct sets of squares. All mathematical arguments use exact counts.
+We count mirror images separately. To measure success, match labeled row slots to labeled column slots uniformly at random. Repeated squares count as failures.
 
 ## Reproduction
 
-From this directory run the following with Lean 4.24.0 and Python 3.9 or newer. Only their standard libraries are needed.
+Use Lean 4.24.0 and Python 3.9+ with their standard libraries. Run these commands here.
 
 ```sh
 lean -DwarningAsError=true KingsComplete.lean
@@ -33,9 +33,9 @@ python3 -B verify.py
 python3 -B check_constructions.py 10 2
 ```
 
-The first command suffices for the formal results. The second also compares axiom lists, checks examples in Lean and Python, tests the constructions and verifies finite arithmetic. Set LEAN to the Lean executable if needed. The third prints a legal board with two kings per row and column. Coordinates start at zero.
+Lean checks the two formal claims. `verify.py` also checks axiom lists, examples, constructions and arithmetic. Set `LEAN` to the executable path if needed. The last command prints a sample board with zero-based coordinates.
 
-[check_growth.py](check_growth.py) takes tabulated counts for $k\ge2$ as numerical inputs. Its finite arithmetic checks do not establish the limiting arguments.
+[check_growth.py](check_growth.py) uses tabulated counts for $k\ge2$ and verifies only finite comparisons. The limiting arguments are in the paper.
 
 Rebuild either paper by running pdfLaTeX twice on its matching .tex source with REVTeX 4.2 and TikZ installed.
 

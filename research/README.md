@@ -1,17 +1,17 @@
 # How many directions can rooks determine?
 
-Start with [the illustrated notes](RookDirections.pdf) or the [LaTeX source](RookDirections.tex). Page 1 shows the three optimal boards at order 19 up to symmetry. Page 21 gives the search argument. The [search implementations and representatives](../order19/) are separate from the asymptotic analysis.
+The [illustrated notes](RookDirections.pdf) show the three winning shapes at order 19 on page 1 and explain the search on page 21. See the [LaTeX source](RookDirections.tex) and [search code and winners](../order19/).
 
-Write $M(n)$ for the maximum number of directions and $B(n)$ for the number of placements attaining it. These notes leave convergence of $M(n)/n^2$ open. The [boundary parity argument](StripBound.md) improves the upper estimate in the PDF. The current bounds in these drafts are
+Let $M(n)$ be the maximum number of directions and $B(n)$ the number of winners. Does $M(n)/n^2$ converge? The question remains open. The [boundary parity argument](StripBound.md) sharpens the PDF’s upper bound to give
 
 ```math
 0.181171418 < \liminf_{n\to\infty}\frac{M(n)}{n^2}
 \le \limsup_{n\to\infty}\frac{M(n)}{n^2}< 0.223614701.
 ```
 
-The lower bound comes from a specific family of boards. The upper bound comes from counting the pairs of rows and columns that can witness directions with a large gap. The notes also show that the fraction of placements attaining the maximum is at most $e^{-n/3800}$ for all sufficiently large $n$.
+One family of boards gives the lower bound. Counting row and column pairs that can realize large gaps gives the upper bound. Winners are rare too. For all sufficiently large $n$, $B(n)/n!\le e^{-n/3800}$.
 
-These are research drafts for independent review. The programs verify finite calculations. The limiting arguments are written proofs and have not been formalized in Lean or externally refereed.
+These drafts await independent review. The programs check finite calculations. The limiting arguments have neither a Lean formalization nor external peer review.
 
 ## Reading guide
 
@@ -30,7 +30,7 @@ Supplementary notes treat [fluctuations](RookFluctuations.md) and two alternativ
 
 ## Reproduction
 
-From the repository root, run the first command for a short check. The second also scores the larger examples through order 4000. Both use only Python 3.9 or newer and its standard library.
+Run from the repository root with Python 3.9 or later. The second command also scores boards through order 4000. Both use only the standard library.
 
 ```sh
 python3 research/check.py

@@ -32,7 +32,6 @@ def f187852 := closed [0, 0, 24, 1400, 7620, 20952] 6 3504 17748 21996
 def f187853 := closed [0, 0, 0, 5328, 49776, 177040, 408048, 744696] 8 50128 312688 476944
 def f187854 := closed [0, 0, 0, 16032, 292776, 1400168, 3807828, 7700944, 13082348, 19910456] 10 706880 5180252 9274644
 
-
 def boxes (dirs : List Pt) (steps : Nat) : List (Nat × Nat) :=
   (shapes dirs steps).map (fun p => (width p, height p))
 
@@ -66,7 +65,8 @@ theorem verified {dirs : List Pt} {steps : Nat} {pre : List Nat} {B a b c : Nat}
     (v : verify (boxes dirs steps) pre B a b c = true) (n : Nat) :
     count dirs steps n = closed pre B a b c n ∧
     (B ≤ n → (closed pre B a b c n : Int) = (a : Int)*n*n - b*n + c) := by
-  simp only [verify, sumAlong_eq, Nat.zero_add, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, List.mem_range] at v
+  simp only [verify, sumAlong_eq, Nat.zero_add, Bool.and_eq_true,
+    decide_eq_true_eq, List.all_eq_true, List.mem_range] at v
   obtain ⟨⟨⟨⟨⟨bd,len⟩,lin⟩,con⟩,_⟩,small⟩ := v
   change Knight.linear (boxes dirs steps) = b at lin
   change Knight.constant (boxes dirs steps) = c at con
@@ -82,8 +82,11 @@ theorem verified {dirs : List Pt} {steps : Nat} {pre : List Nat} {B a b c : Nat}
     omega
   exact ⟨E,fun _ => by rw [← E,P]⟩
 
-set_option maxHeartbeats 6000000 in
-set_option maxRecDepth 10000 in
+-- Six certificates are small enough for kernel reduction.
+section
+set_option maxHeartbeats 6000000
+set_option maxRecDepth 10000
+
 theorem check187173 : verify (boxes leftDirs 2) [0, 0, 0, 0] 4 12 64 80 = true := by
   decide +kernel
 
@@ -97,8 +100,6 @@ theorem tail187173 (n : Nat) (h : 4 ≤ n) :
 #print axioms A187173
 #print axioms tail187173
 
-set_option maxHeartbeats 6000000 in
-set_option maxRecDepth 10000 in
 theorem check187174 : verify (boxes leftDirs 3) [0, 0, 0, 0, 8, 48] 6 36 260 440 = true := by
   decide +kernel
 
@@ -112,8 +113,6 @@ theorem tail187174 (n : Nat) (h : 6 ≤ n) :
 #print axioms A187174
 #print axioms tail187174
 
-set_option maxHeartbeats 6000000 in
-set_option maxRecDepth 10000 in
 theorem check187175 : verify (boxes leftDirs 4) [0, 0, 0, 0, 0, 16, 136, 456] 8 100 920 1984 = true := by
   decide +kernel
 
@@ -127,8 +126,6 @@ theorem tail187175 (n : Nat) (h : 8 ≤ n) :
 #print axioms A187175
 #print axioms tail187175
 
-set_option maxHeartbeats 6000000 in
-set_option maxRecDepth 10000 in
 theorem check187176 : verify (boxes leftDirs 5) [0, 0, 0, 0, 0, 0, 88, 496, 1440, 3064] 10 284 3100 7944 = true := by
   decide +kernel
 
@@ -142,8 +139,6 @@ theorem tail187176 (n : Nat) (h : 10 ≤ n) :
 #print axioms A187176
 #print axioms tail187176
 
-set_option maxHeartbeats 6000000 in
-set_option maxRecDepth 10000 in
 theorem check187177 : verify (boxes leftDirs 6) [0, 0, 0, 0, 0, 0, 16, 368, 1600, 4284, 8760, 15104] 12 780 9880 29384 = true := by
   decide +kernel
 
@@ -157,8 +152,6 @@ theorem tail187177 (n : Nat) (h : 12 ≤ n) :
 #print axioms A187177
 #print axioms tail187177
 
-set_option maxHeartbeats 6000000 in
-set_option maxRecDepth 10000 in
 theorem check187851 : verify (boxes allDirs 2) [0, 0, 24, 304] 4 240 904 832 = true := by
   decide +kernel
 
@@ -172,8 +165,9 @@ theorem tail187851 (n : Nat) (h : 4 ≤ n) :
 #print axioms A187851
 #print axioms tail187851
 
-set_option maxHeartbeats 6000000 in
-set_option maxRecDepth 10000 in
+end
+
+-- The three largest king-knight enumerations use the native compiler.
 theorem check187852 : verify (boxes allDirs 3) [0, 0, 24, 1400, 7620, 20952] 6 3504 17748 21996 = true := by
   native_decide
 
@@ -187,8 +181,6 @@ theorem tail187852 (n : Nat) (h : 6 ≤ n) :
 #print axioms A187852
 #print axioms tail187852
 
-set_option maxHeartbeats 6000000 in
-set_option maxRecDepth 10000 in
 theorem check187853 : verify (boxes allDirs 4) [0, 0, 0, 5328, 49776, 177040, 408048, 744696] 8 50128 312688 476944 = true := by
   native_decide
 
@@ -202,8 +194,6 @@ theorem tail187853 (n : Nat) (h : 8 ≤ n) :
 #print axioms A187853
 #print axioms tail187853
 
-set_option maxHeartbeats 6000000 in
-set_option maxRecDepth 10000 in
 theorem check187854 : verify (boxes allDirs 5) [0, 0, 0, 16032, 292776, 1400168, 3807828, 7700944, 13082348, 19910456] 10 706880 5180252 9274644 = true := by
   native_decide
 

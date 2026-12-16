@@ -1,6 +1,6 @@
 # A placement within six queens of the limit
 
-A hexagon of side 61 has 121 horizontal rows. A queen can capture another queen on its own row, so 121 is an upper bound. The first table in [NearFull.lean](NearFull.lean) puts **117 queens** on that board. When the side grows to 121, the same table puts 237 queens on 241 rows. The shortfall stays at four.
+Each row holds at most one queen. The first table in [NearFull.lean](NearFull.lean) fills **117 of 121 rows** at side 61. At side 121, the same table fills 237 of 241 rows. Only four rows stay empty.
 
 For every side $n\ge12$, we can leave **at most six rows empty**. If $M(n)$ is the largest number of nonattacking queens, then
 
@@ -18,7 +18,7 @@ Increase the side by 60. The board gains 120 horizontal rows. Each string shifts
 
 There are six ways two queens can line up. In each direction, number the parallel lines they might occupy. Within a string the numbers increase by a fixed step, so they never repeat. Between strings either the ranges stay apart or the numbers have different remainders. For example, two strings can occupy overlapping ranges of horizontal rows if one uses only odd numbers and the other uses only even numbers.
 
-Each of the 60 starting sizes from 61 through 120 has its own table. These cover all larger sizes as well. [Direct placements](Placements.lean) already reach the upper bound for sides 12 through 60.
+Every side above 60 has a unique starting size between 61 and 120 with the same remainder modulo 60. Its table works after any number of growth steps. [Direct placements](Placements.lean) already reach the upper bound for sides 12 through 60.
 
 ## Verification
 

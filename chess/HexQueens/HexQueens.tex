@@ -27,19 +27,19 @@
 \date{16 December 2026}
 \maketitle
 
-Can $2n-1$ queens coexist without attacking one another on a regular hexagon of side $n$? For Gli\'nski's chess, V\'aclav Kote\v{s}ovec conjectured a positive answer for all $n\ge12$. Write $A(n)$ for the number of such placements, as in \oeis{309746}, and $B(n)$ for the number up to symmetry, as in \oeis{309669}. We prove
+Can $2n-1$ nonattacking queens fit on a Gli\'nski hexagon of side $n$? V\'aclav Kote\v{s}ovec conjectured that they can for every $n\ge12$. Let $A(n)$ count placements (\oeis{309746}) and $B(n)$ count them up to symmetry (\oeis{309669}). We prove
 \[
  \boxed{\displaystyle A(7n-3)\ge 2A(n),\qquad
  A\left(\frac{7^k+1}{2}\right)\ge 2^{(7^{k+1}-7-6k)/36}}
  \qquad(n\ge1,\ k\ge0).
 \]
-At side 25 this constructs 512 placements. Page 2 gives a stronger count. The general conjecture remains open in this work.
+At side 25 this gives 512 placements. Page 2 improves the count. The general conjecture remains open.
 
 \term{Six tests for an attack.} Represent a cell by integers $(x,y,z)$ with $x+y+z=0$ and each coordinate between $1-n$ and $n-1$. A rook step is a permutation of $(1,-1,0)$ and a bishop step is a permutation of $\pm(1,1,-2)$. A placement is safe exactly when each of the following functions takes distinct values on its queens.
 \[
  x,\quad y,\quad z,\qquad x-y,\quad y-z,\quad z-x.
 \]
-Indeed, equal values give a displacement parallel to a legal move. If several queens lie on a line, two consecutive ones attack. With $2n-1$ queens each coordinate must take every available value.
+Equal values put queens on one attack line, where consecutive queens attack. With $2n-1$ queens, each coordinate takes every available value.
 
 \medskip\noindent
 \begin{minipage}[c]{.235\linewidth}

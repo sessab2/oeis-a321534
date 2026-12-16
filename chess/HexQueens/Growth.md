@@ -1,6 +1,6 @@
 # More ways to grow a hexagon
 
-[OEIS A309746](https://oeis.org/A309746) asks how many ways we can put one safe queen in every row of a hexagon. Write $m$ for the number of queens. The side length is $(m+1)/2$.
+[OEIS A309746](https://oeis.org/A309746) asks how many ways we can put one safe queen in every row of a hexagon. A full board with $m$ queens has side $(m+1)/2$.
 
 **Start at 79 queens.** At every step, choose either rule.
 
@@ -10,15 +10,17 @@ m \longmapsto 343m
 m \longmapsto 343m+24.
 $$
 
-Each result has a placement unchanged by a 60-degree turn. For example, the first step takes side 40 to **13,549 or 13,561**. After $k$ steps there are exactly $2^k$ distinct sizes, since the last choice is visible modulo 343 and we can then recover the previous size.
+The first step takes side 40 to **13,549 or 13,561**. Both rules preserve symmetry under a 60° turn. After $k$ steps we reach exactly $2^k$ sizes. To recover the choices, read the remainder modulo 343, subtract it and divide by 343. Repeat until you reach 79.
 
-There is also an optional last step $m\mapsto49m+4$ that allows us to drop the symmetry requirement. Applied to the original board, this gives side **1,938**.
+An optional final step $m\mapsto49m+4$ gives up the symmetry requirement. Applied directly to the starting board, it gives side **1,938**.
 
-The [seven-queen construction](HexQueens.pdf) always gives side lengths congruent to 4 modulo 7. The two additions above reach remainders 2 and 6 as well. The conjecture for every side from 12 onward remains open here.
+The [seven-queen construction](HexQueens.pdf) gives side lengths congruent to 4 modulo 7. Adding 24 queens reaches remainder 2, and adding 4 reaches remainder 6. Existence for all sides from 12 onward remains open here.
 
-## A simpler way to multiply the number of solutions
+## More solutions at the same size
 
-The seven-point pattern below and its mirror have the same seven labels on each axis. Each old queen can independently use either orientation. Changing one copy cannot create an attack. Rounding each coordinate to the nearest multiple of seven recovers the parent and its seven dots. Swapping $x$ and $y$ gives the mirror. The original contains $(1,2,-3)$ and the mirror does not, so we can tell which was used. Writing $A(n)$ for the count at side $n$, we get
+Replace each queen $p$ by a copy of the seven-cell pattern $Q$ around $7p$. We can flip any copy by swapping $x$ and $y$. The flip preserves the set of labels on each axis, so every choice is safe.
+
+How do we know the boards differ? Round each coordinate to the nearest multiple of seven and divide by seven to recover its parent. Each group of seven then reveals its orientation. The offset $(1,2,-3)$ occurs only in the original pattern. Thus each of the $2n-1$ queens contributes an independent choice. Writing $A(n)$ for the count at side $n$, we get
 
 $$
 A(7n-3)\ge 2^{2n-1} A(n)\qquad(n\ge1).
@@ -26,7 +28,7 @@ $$
 
 For instance, each of the two side-four solutions gives $2^7=128$ distinct boards of side 25. [Lean verifies this inequality](../lean/HexQueens/Independent.lean).
 
-## The construction
+## Why the two growth rules work
 
 Write $r$ for the radius, one less than the side length, so $m=2r+1$. Each cell has three integer coordinates $(x,y,z)$ with sum zero, all between $-r$ and $r$. For the queens to be safe each of the six labels
 
@@ -36,21 +38,21 @@ $$
 
 must take distinct values. We call the last three the differences.
 
-Along with safety and sixfold symmetry, we maintain two properties. The center is occupied, and no difference has magnitude **1, $r$ or $r+1$**. These gaps leave room for the next step. The 79-queen starting position in [check_growth.py](check_growth.py) satisfies all the conditions.
+Each step must preserve safety and sixfold symmetry, keep the center occupied and leave gaps at difference magnitudes **1, $r$ and $r+1$**. We use those gaps in step 3. The 79-queen [starting position](check_growth.py) satisfies all these conditions.
 
 ### 1. Make larger copies
 
 Begin with the center and the six rotations of $(1,2,-3)$. Call this seven-cell pattern $Q$. Each coordinate on it takes all the values from $-3$ to $3$. Each difference takes the values $0,\pm1,\pm4,\pm5$. Either list gives every remainder modulo 7 exactly once.
 
-Form $T$ from all sums $49u+7v+w$ with $u,v,w$ in $Q$. Each label on $T$ has a different remainder modulo 343 at each point. To see this, reduce a label modulo 7 to identify $w$, subtract that digit, divide by 7 and repeat. In particular, each coordinate covers $-171$ through $171$ exactly once. The differences have magnitude at most $5(49+7+1)=285$.
+Form $T$ from all sums $49u+7v+w$ with $u,v,w$ in $Q$. Along each axis the 343 points give distinct remainders modulo 343. To see this, reduce a label modulo 7 to identify $w$, subtract that digit, divide by 7 and repeat. In particular, each coordinate covers $-171$ through $171$ exactly once. The differences have magnitude at most $5(49+7+1)=285$.
 
 Replace each **noncentral** old queen $p$ by the 343 queens $343p+T$. Equal labels would first identify the same point of $T$ by their remainders, then the same parent queen by safety. Every coordinate now covers all magnitudes from 172 through $343r+171$, with both signs. Since a difference on a noncentral queen had magnitude at least 2, the new differences have magnitude at least $2\cdot343-285=401$.
 
 ### 2. Choose the center
 
-For the first rule, fill the hole with the 343-queen pattern called **FULL**. Its coordinates each run from $-171$ through $171$. Its differences avoid $\pm1$ and have magnitude at most 342. This completes a board of radius $R=343r+171$.
+For **$343m$**, fill the hole with the 343-queen pattern **FULL**. Its coordinates each run from $-171$ through $171$. Its differences avoid $\pm1$ and have magnitude at most 342. This completes a board of radius $R=343r+171$.
 
-For the second rule, set $R=343r+183$. We now need twelve more rows on each side. Fill the center with **PATCH**, which leaves out magnitudes $1,2,3,6,7,9$ in each coordinate. Its differences obey the same restrictions as FULL.
+For **$343m+24$**, set $R=343r+183$. We need twelve extra rows on each side. Fill the center with **PATCH**, which leaves out magnitudes $1,2,3,6,7,9$ in each coordinate. Its differences obey the same restrictions as FULL.
 
 To fill the missing rows, add the six rotations of each point
 
@@ -83,7 +85,7 @@ $$
 
 in each difference. The six largest magnitudes are distinct by the fourth column. They exceed $686r+285$, the largest possible magnitude in the copies. The remaining twelve lie in the empty interval around $R$ and are distinct by the final two columns. None equals $R$ or $R+1$. All exceed 342, since $r\ge39$.
 
-This proves safety and preserves the gaps. The two center patterns include the center. Every part of the construction is unchanged by a 60-degree turn. We can therefore repeat either step as often as we wish.
+Both rules preserve safety and the gaps, include the center and respect a 60° turn. We can repeat either rule indefinitely.
 
 ## An optional last step
 
@@ -99,4 +101,4 @@ The [self-contained checker](check_growth.py) lists every fixed pattern. A pair 
 python3 -B check_growth.py
 ~~~
 
-The induction above is a written proof with finite certificates. It is separate from the [Lean proof of the original seven-cell construction](../lean/HexQueens/README.md).
+The two growth rules and final step use the written proof above with finite certificates. [Lean covers the seven-cell construction](../lean/HexQueens/README.md).

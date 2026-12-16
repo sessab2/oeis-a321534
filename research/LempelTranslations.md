@@ -1,6 +1,6 @@
 # Which translations maximize the limiting Lempel score?
 
-Consider the symmetric Lempel array of order $L=p-1$ for an odd prime $p$, given by $g^i+g^j=1$ in the field of $p$ elements. Translate the columns and rows cyclically by arbitrary integers $a_p,b_p$ and fill the missing row and column. Put $\delta_p=\operatorname{dist}((a_p-b_p)/L,\mathbb Z)$.
+For an odd prime $p$ and primitive root $g$, the symmetric Lempel array of order $L=p-1$ satisfies $g^i+g^j=1$ in $\mathbb F_p$. Shift columns and rows cyclically by integers $a_p,b_p$, then fill the missing row and column. Put $\delta_p=\operatorname{dist}((a_p-b_p)/L,\mathbb Z)$.
 
 **Theorem.** Among all such translations the largest possible limiting score divided by $L^2$ is
 

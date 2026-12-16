@@ -73,50 +73,21 @@ open Classical in
 noncomputable def bonus (π : Fin n → Fin n) (u v : Fin n) (q : Nat) : Nat :=
   if hit π u v q then 1 else 0
 
-private theorem collect (π : Fin n → Fin n) (u v : Fin n) (b : Nat) :
-    ∃ qs : List Nat, qs.Nodup ∧ qs.length = total (bonus π u v) b ∧
-      ∀ q ∈ qs, q < b ∧ hit π u v q := by
-  induction b with
-  | zero => exact ⟨[], by simp, rfl, by simp⟩
-  | succ b ih =>
-    obtain ⟨qs, nd, len, hall⟩ := ih
-    by_cases h : hit π u v b
-    · refine ⟨b :: qs, ?_, ?_, ?_⟩
-      · exact List.nodup_cons.mpr ⟨fun m => Nat.lt_irrefl b (hall b m).1, nd⟩
-      · rw [List.length_cons, len, total_succ (bonus π u v) b]
-        have hb : bonus π u v b = 1 := by unfold bonus; rw [if_pos h]
-        rw [hb]
-      · intro q hq
-        rcases List.mem_cons.mp hq with e | e
-        · rw [e]
-          exact ⟨Nat.lt_succ_self b, h⟩
-        · exact ⟨Nat.lt_succ_of_lt (hall q e).1, (hall q e).2⟩
-    · refine ⟨qs, nd, ?_, ?_⟩
-      · rw [len, total_succ (bonus π u v) b]
-        have hb : bonus π u v b = 0 := by unfold bonus; rw [if_neg h]
-        rw [hb, Nat.add_zero]
-      · intro q hq
-        exact ⟨Nat.lt_succ_of_lt (hall q hq).1, (hall q hq).2⟩
-
 theorem bonus_bound (π : Fin n → Fin n) (u v : Fin n) (b k : Nat)
     (upper : ∀ ds, gains π (swap π u v) ds → ds.length ≤ k) :
     total (bonus π u v) b ≤ k := by
-  obtain ⟨qs, nd, len, hall⟩ := collect π u v b
-  obtain ⟨ds, good, hd, _⟩ := extract π u v qs nd (fun q h => (hall q h).2)
-  rw [← len, ← hd]
+  classical
+  let qs := (List.range b).filter (fun q => decide (hit π u v q))
+  have nd : qs.Nodup := List.nodup_range.filter _
+  obtain ⟨ds, good, hd, _⟩ := extract π u v qs nd
+    (fun _ h => of_decide_eq_true (List.mem_filter.mp h).2)
+  have len : total (bonus π u v) b = qs.length := total_indicator (hit π u v) b
+  rw [len, ← hd]
   exact upper ds good
 
 def across {α : Type} (f : α → Nat) : List α → Nat
   | [] => 0
   | x :: xs => f x + across f xs
-
-private theorem sum_two (f g : Nat → Nat) (b : Nat) :
-    total (fun x => f x + g x) b = total f b + total g b := by
-  induction b with
-  | zero => rfl
-  | succ b ih =>
-    rw [total_succ _ b, total_succ f b, total_succ g b, ih]
-    omega
 
 theorem double_count {α : Type} (vs : List α) (b k : Nat)
     (f : α → Nat → Nat) (g : Nat → Nat)
@@ -146,7 +117,7 @@ theorem double_count {α : Type} (vs : List α) (b k : Nat)
     have one := cols v (by simp)
     have rest := ih (fun w hw => cols w (List.mem_cons.mpr (Or.inr hw)))
     change total (fun q => f v q + across (fun w => f w q) vs) b ≤ _
-    rw [sum_two (f v) (fun q => across (fun w => f w q) vs) b,
+    rw [total_add (g := f v) (h := fun q => across (fun w => f w q) vs) (fun _ => rfl) b,
         List.length_cons, Nat.mul_succ]
     omega
 

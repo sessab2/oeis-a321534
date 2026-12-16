@@ -12,8 +12,10 @@ LEAN_PATH=. lean -DwarningAsError=true RookOrbits.lean
 
 ## What the theorems say
 
-For every board size $n\ge8$, `RookMoves.Orbits.exactly_610` constructs 610 distinct maximizing boards. Every maximizing board is related to one of them by a square symmetry. No two different representatives are related by a square symmetry.
+For $n\ge8$, `RookMoves.Orbits.exactly_610` proves that the 4,096 winners form **610 symmetry classes**. Lean checks each symmetry on board squares. Exchanging axes swaps corner patterns 3 and 4 (numbered from zero). Each class keeps its smallest base-eight code.
 
-For these same sizes, `RookMoves.Orbits.piece_counts` verifies the five coefficients of the distribution by number of rooks. There are 1,296, 1,728, 864, 192 and 16 maximizing placements with $4n-12$ through $4n-8$ rooks, respectively. The theorem also rules out all other rook counts. Equivalently, the generating polynomial is $z^{4n-12}(6+2z)^4$.
+The theorem `RookMoves.Orbits.piece_counts` gives the full distribution $z^{4n-12}(6+2z)^4$. The coefficient of $z^k$ counts winners with $k$ rooks.
 
-The proof confirms the action of each symmetry on actual board squares. On the four corner codes, exchanging axes swaps patterns 3 and 4 in zero-based numbering. For each orbit the proof keeps its smallest base-eight code. The separate finite checks at small board sizes are outside the range of these two theorems.
+| Rooks | $4n-12$ | $4n-11$ | $4n-10$ | $4n-9$ | $4n-8$ |
+|---|---:|---:|---:|---:|---:|
+| Winners | 1,296 | 1,728 | 864 | 192 | 16 |

@@ -4,28 +4,24 @@
 
 [Queens](../../problems/A275815.md) · [Second place](../../problems/QueenRunnerUp.md) · [Bishops](../../problems/A278212.md) · [Rooks](../../problems/A278211.md) · [Semi-bishops](../../problems/A187235.md) · [All problems](../../README.md)
 
-How many moves are available in a single position? Count by destination. The queen board above has **25 empty squares and eight ways to reach each one**. An occupied square accepts no moves.
+Count moves by destination. On this board, each of the 25 empty squares can receive a queen from eight directions. That gives **25 × 8 = 200 moves**. Occupied squares receive none.
 
-## What the proofs cover
+## Results on an $n\times n$ board
 
-| Problem | Result | Paper |
-| --- | --- | --- |
-| [Queens](https://oeis.org/A275815) and [bishops](https://oeis.org/A278212) | From side six, the filled border is the unique optimum for either piece. At every positive size, bishops get half the queen maximum rounded down. | [Border proof](Border.pdf) |
-| Second-highest queen score | From side six, the gap below the maximum is $\min(n-5,5)$. | [Runner-up proof](RunnerUp.pdf) |
-| [Rooks](https://oeis.org/A278211) | Leaving the corners empty on an otherwise filled border works from side seven. From side eight, four independent corner choices produce all 4,096 winners. | [Rook proof](RookMoves.pdf) |
-| [Semi-bishops](https://oeis.org/A187235) | A different counting question. Each nonattacking placement determines a unique permutation, and the construction works in reverse. | [One-page proof](Semibishops.pdf) |
+| Problem | Result | Paper | Lean guide |
+| --- | --- | --- | --- |
+| [Queens](https://oeis.org/A275815) and [bishops](https://oeis.org/A278212) | For $n\ge6$, only the filled border wins. For all $n\ge1$, the bishop maximum is half the queen maximum rounded down. | [Border](Border.pdf) | [Maxima](../lean/Border/README.md) |
+| Second place for queens | For $n\ge6$, the next distinct score falls short by $\min(n-5,5)$ moves. | [Runner-up](RunnerUp.pdf) | [Gap](../lean/Border/RunnerUp.md) |
+| [Rooks](https://oeis.org/A278211) | For $n\ge7$, filling the border except the corners wins. For $n\ge8$, eight choices at each corner give all $8^4=4096$ winners. | [Rooks](RookMoves.pdf) | [Placements](../lean/RookMoves/README.md) |
+| [Semi-bishops](https://oeis.org/A187235) | This problem counts nonattacking placements. Each corresponds to a unique parity-preserving permutation with a prescribed number of cycles. | [Semi-bishops](Semibishops.pdf) | [Bijection](../lean/SemiBishops/README.md) |
 
-The rooks here may share rows and columns. The [rook directions problem](../../RookDirections.md) requires exactly one rook in each row and column.
+Rooks may share rows and columns here. The [rook directions problem](../../RookDirections.md) requires one per row and column.
 
-Earlier Lean proofs by math0 establish the [queen and bishop maxima](../../literature/moves.md). The proofs here also determine when equality holds. The [semi-bishop identity](../../literature/kings.md) follows from older Stirling number formulas.
-
-## Lean proofs
-
-The guides describe the formal statements and the dependencies of each check. See [rooks](../lean/RookMoves/README.md), [bishops and queens](../lean/Border/README.md), [the second-highest queen score](../lean/Border/RunnerUp.md) and [semi-bishops](../lean/SemiBishops/README.md).
+math0 previously proved the [queen and bishop maxima](../../literature/moves.md) in Lean. Here we also characterize equality. The [semi-bishop identity](../../literature/kings.md) follows from earlier Stirling number formulas.
 
 ## Independent computations
 
-Use a C++17 compiler such as GCC or Clang, and Python 3.9 or newer. Run the following commands from this directory. All Python programs use only the standard library.
+Run from this directory with a C++17 compiler and Python 3.9+ (standard library only).
 
 ```sh
 c++ -std=c++17 -O3 rook_search.cpp -o rook_search
@@ -47,4 +43,4 @@ python3 -B gap.py
 | check_chess.py | [checks.txt](checks.txt) | Finite line estimates, queen weights and a check of the semi-bishop bijection by direct permutation counts. |
 | gap.py | [gap.txt](gap.txt) | Finite estimates for the second-highest queen score and further checks on the weights. |
 
-For the papers, run pdfLaTeX twice on the matching .tex source with REVTeX 4.2 and TikZ installed. These are written proofs for independent review.
+To rebuild a paper, run pdfLaTeX twice on its `.tex` file with REVTeX 4.2 and TikZ installed.

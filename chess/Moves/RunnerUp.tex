@@ -10,13 +10,13 @@
 \date{16 December 2026}
 \maketitle
 
-On an $n\times n$ board, count all moves of any collection of queens of one side as in Peter Kagey's \href{https://oeis.org/A275815}{OEIS A275815}. The companion paper \emph{Where to put bishops and queens for the most moves} proves that, for $n\ge6$, the largest score is $Q_n=8(n-2)^2$ and only the filled border attains it. Here we determine the next distinct score.
+How close can friendly queens come to the record in Peter Kagey's \href{https://oeis.org/A275815}{OEIS A275815}? The companion paper \emph{Where to put bishops and queens for the most moves} proves that for $n\ge6$ only the filled border reaches $Q_n=8(n-2)^2$ moves.
 
 \term{Theorem.} For every $n\ge6$, the second-highest score is
 \[
  \boxed{Q_n-\min(n-5,5).}
 \]
-Deleting a corner queen gains two moves on the sides but loses $n-3$ on the main diagonal. Moving that queen one step diagonally toward the center instead loses five moves in total. Indeed, adding the interior queen to the full border first costs eight moves, two on each of four lines. Then deleting the corner gains two side moves and one diagonal move. This proves attainability.
+Deleting a corner queen gains two side moves and loses $n-3$ diagonal moves, a net loss of $n-5$. Moving it one step diagonally inward costs five. To see this, add the interior queen first, losing two moves on each of four lines. Now remove the corner, gaining two side moves and one diagonal move. The better of these two changes attains the stated score.
 
 \section{A bound for a fixed interior}
 

@@ -2,25 +2,25 @@
 
 Let $S(P)$ count the directions determined by a partial permutation board $P$. To obtain a direction, sort a pair's two absolute gaps and divide by their gcd. Write $M_n$ for the maximum score of a full board ([A321531](https://oeis.org/A321531)) and $B_n$ for the number of full boards attaining it ([A321532](https://oeis.org/A321532)).
 
-**Theorem.** A single exact recurrence computes $(M_n,B_n)$ for any integer $n\ge1$, without a table of target values. It uses polynomial space. Given the established gap between the asymptotic maximum and the uniform mean in the companion research notes, its running time is
+**Theorem.** One recurrence computes $(M_n,B_n)$ for every $n\ge1$ in polynomial space, with no lookup table. The gap between the asymptotic maximum and mean in the [research notes](../research/) gives the running time
 
 ```math
 O\!\left(n!\exp(-n/3718)\right).
 ```
 
-This saves an exponential factor over visiting every permutation. The time bound is still superexponential in $n$. The constant in the exponent is an asymptotic guarantee with no claimed practical cutoff. Correctness at every finite order is independent of the asymptotic results.
+The exponential saving over full enumeration still leaves superexponential cost. This estimate has no practical cutoff. Finite correctness is independent of the asymptotics.
 
 ## The recurrence
 
-Suppose $P$ has $k$ rooks and $r=n-k$ entries are still free. At most
+Place $k$ rooks and leave $r=n-k$ columns free. The number of pairs still unsettled is
 
 ```math
-E_n(r)=\binom n2-\binom{n-r}2=r(2n-r-1)/2
+E_n(r)=\binom n2-\binom{n-r}2=r(2n-r-1)/2.
 ```
 
-pairs can still contribute. Take $U(P)=S(P)+E_n(r)$, optionally reduced by any valid upper bounds for completions. Even if every new pair gives a different direction, no completion can score more than $U(P)$.
+Each pair can add at most one direction. Set $U(P)=S(P)+E_n(r)$, optionally taking the minimum with any other valid upper bounds.
 
-When $k<n$, choose any free column, or any free row, deterministically. Let $Z(P)$ be the $r$ allowed cells on this line. For an integer target $t$ define
+For $k<n$, choose a free row or column deterministically. Let $Z(P)$ be its $r$ allowed cells. For an integer target $t$ set
 
 ```math
 F_t(P)=
@@ -43,7 +43,7 @@ A target of zero always succeeds. For $n=1$ the answer is $(0,1)$. Even when the
 
 ## Why few partial boards have to be expanded
 
-Here descending from a proven upper bound is crucial. Every target actually tried satisfies $t\ge M_n$. Consequently every node that passes the upper-bound test has $S(P)\ge M_n-E_n(r)$. **Every one of its $r!$ completions** scores at least this much, since the old directions remain.
+Descending from above ensures $t\ge M_n$ at every step. A node that passes the test must already have $S(P)\ge M_n-E_n(r)$. Existing directions persist, so **all $r!$ completions** score at least this much.
 
 Let $\mu_n$ be the mean score of a uniform random board. For $n\ge3$ and any integer $1\le R\le n$, set
 
@@ -53,7 +53,9 @@ p_R=\exp\!\left(
 \right),\qquad [x]_+=\max(x,0).
 ```
 
-At most $n!p_R$ permutations score at least $M_n-E_n(R)$. To see this, reveal their values in column order. Conditional means with two different choices in the next column differ by at most $2(n-2)$ because swapping those two values bijects the completions, preserving the swapped pair's own direction. The remaining $2(n-2)$ incident pairs can change the score by at most this number. The last value is forced. The conditional form of Hoeffding's lemma for the $n-1$ successive mean-zero increments of this martingale gives an exponential moment at most $\exp((n-1)(n-2)^2s^2/2)$ at parameter $s$. Optimizing the exponential tail bound gives the claimed inequality. This exposure order is only for the probability estimate. The algorithm may choose lines differently.
+At most $n!p_R$ permutations score at least $M_n-E_n(R)$. To prove this, reveal rows in column order. Swapping two choices for the next row pairs their completions. The swapped rooks keep their mutual direction. Only $2(n-2)$ other pairs can change, so the conditional means differ by at most $2(n-2)$.
+
+The last row is forced. Applying Hoeffding’s lemma conditionally to the $n-1$ mean-zero martingale increments bounds the exponential moment at parameter $s$ by $\exp((n-1)(n-2)^2s^2/2)$. Optimizing the exponential tail bound gives $p_R$. Only this estimate needs column order.
 
 At each fixed depth, distinct expanded nodes have disjoint sets of completions, even when the chosen line depends on previous placements. For $r\le R$ the number of passing nodes is therefore at most $n!p_R/r!$. For $r>R$ the unrestricted bound is $n!/r!$. Summing proves that the number of passing nodes for any one target is at most
 
@@ -84,7 +86,7 @@ To see why the weight works, fix a target and let $T_m$ be the set of all qualif
 m|T_m|=8|C_m|.
 ```
 
-The code computes $F_t(\varnothing)=\sum_{m=1}^8 8|C_m|/m$ by counting retained leaves in eight integer bins. Each division is exact even when a board has fewer than eight distinct images. In particular this optimization does not assume the all-orders asymmetry theorem. It simply removes nodes from the unweighted search, preserving the time bound.
+The code counts retained leaves in eight integer bins and returns $\sum_{m=1}^8 8|C_m|/m$. Each division is exact even for fewer than eight distinct images. This shortcut preserves the time bound and works independently of the asymmetry theorem.
 
 ## Optional bounds used in the code
 
@@ -106,4 +108,4 @@ python3 check_all.py
 python3 check_all.py --long
 ```
 
-Use Python 3.9 or newer, with assertions enabled. The verifier checks all permutations directly with rational slopes up to order 9. It compares with independently recorded values for orders 10–12 and, with `--long`, orders 13–14. The main solver uses no recorded values. The argument above gives an exact algorithm for each requested input. The convergence of $M_n/n^2$ and a simple explicit expression for $B_n$ remain unresolved here.
+Use Python 3.9 or newer with assertions enabled. [check_all.py](check_all.py) compares the result with enumeration by rational slopes through order 9 and recorded values for orders 10–12. `--long` adds orders 13–14. Convergence of $M_n/n^2$ and a simple formula for $B_n$ remain open here.

@@ -2,7 +2,7 @@
 
 [Illustrated index](../README.md) · [Research scoreboard](../SCOREBOARD.md) · [Earlier work](../literature/README.md) · [Rook directions](../RookDirections.md)
 
-Start with [ChessProofs.pdf](ChessProofs.pdf). Its opening page links to sixteen short papers. The original PDFs and REVTeX sources are included in the topic folders. For each problem the Lean guide describes the board model, names the theorems and gives the commands to check them.
+[ChessProofs.pdf](ChessProofs.pdf) opens with a clickable guide to sixteen papers. Each topic folder contains the PDF and REVTeX source. The Lean guides identify the definitions, theorems and checks.
 
 | Papers and computations | What the proofs establish | Guide |
 |---|---|---|
@@ -22,11 +22,11 @@ Start with [ChessProofs.pdf](ChessProofs.pdf). Its opening page links to sixteen
 
 ## Scope and open questions
 
-The [larger hexagon constructions](HexQueens/Growth.md) use an induction with Python-checked patterns. The [near-diagonal theorem](Diagonals/NearDiagonal.pdf), asymptotic estimates and separate enumerations in the papers are written or computational results. The general minimum for arbitrary noncollinear rooks and positivity of A309746 at every side from 12 onward remain open here. [ReviewNotes.md](ReviewNotes.md) lists the proposed questions.
+The [larger hexagons](HexQueens/Growth.md) and [near-diagonal bound](Diagonals/NearDiagonal.pdf) combine written arguments with computations. Asymptotic estimates are written proofs. The unrestricted minimum and full hexagons for every side from 12 remain [open](ReviewNotes.md).
 
 ## Reproduction
 
-From the repository root use Python 3.9 or newer and the full Lean 4.24.0 distribution with its standard library and bundled CaDiCaL. The first command checks the chess directory. The original rook directions and the C++ searches are included in the [root checks](../VERIFICATION.md). The next two show how to select individual topics.
+From the repository root, use Python 3.9+ with assertions enabled and Lean 4.24.0 with bundled CaDiCaL. Run the first command for this whole directory, or select topics as below. The [root checks](../VERIFICATION.md) add rook directions and C++ searches.
 
 ~~~sh
 python3 -B chess/verify.py
@@ -34,6 +34,8 @@ python3 -B chess/verify.py Border RookMoves SemiBishops
 python3 -B chess/verify.py BalancedKings RowKings Diagonal HexQueens Tours Uncrossed computations
 ~~~
 
-The root verification command also runs this suite. Lean builds go to temporary directories. All scripts require assertions enabled. Set LEAN to an absolute path if the executable is outside PATH. Three large tour enumerations use compiler evaluation. The small bishop and queen cases use SAT and line weight certificates, and the two-diagonal proof uses compiled finite checks. Those steps trust the Lean compiler. The hexagonal queen witnesses use kernel reduction. The guides list dependencies and the commands for the longer C++ searches.
+Builds use temporary directories. Set `LEAN` to the executable’s absolute path if needed. Three tour enumerations, small bishop and queen cases and finite two-diagonal checks trust the Lean compiler. The hexagonal placement certificates use kernel reduction.
 
-To assemble the collection, run pdfLaTeX twice on ChessProofs.tex in this directory with pdfpages installed. The individual papers retain their external links. This AI-assisted work is for independent review. No priority, peer review or OEIS acceptance is claimed. No OEIS entries have been edited.
+To rebuild the collection, run pdfLaTeX twice on `ChessProofs.tex` here with `pdfpages` installed. Open individual papers for live external links.
+
+AI-assisted work for independent review. No priority, peer review or OEIS approval is claimed. No OEIS entries have been edited.

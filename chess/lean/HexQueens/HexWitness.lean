@@ -15,9 +15,7 @@ def cellsFrom : Int → List Int → List Cell
 def cells (n : Nat) (ys : List Int) : List Cell := cellsFrom (1-(n:Int)) ys
 
 private def allowed (n : Nat) (p : Cell) : Bool :=
-  decide (p.x + p.y + p.z = 0 ∧
-    1-(n : Int) ≤ p.x ∧ p.x < n ∧ 1-(n : Int) ≤ p.y ∧ p.y < n ∧
-    1-(n : Int) ≤ p.z ∧ p.z < n)
+  @decide (inside n p) (by unfold inside; infer_instance)
 
 private def separate (p q : Cell) : Bool :=
   decide (p.x ≠ q.x ∧ p.y ≠ q.y ∧ p.z ≠ q.z ∧
@@ -34,13 +32,8 @@ def checkPlacement (n : Nat) (ys : List Int) : Bool :=
 private theorem separate_line {p q : Cell} (s : separate p q = true) (a : Axis) :
     line a p ≠ line a q := by
   simp only [separate,decide_eq_true_eq] at s
-  cases a with
-  | x => exact s.1
-  | y => exact s.2.1
-  | z => exact s.2.2.1
-  | xy => exact s.2.2.2.1
-  | yz => exact s.2.2.2.2.1
-  | zx => exact s.2.2.2.2.2
+  rcases s with ⟨x,y,z,xy,yz,zx⟩
+  cases a <;> simp only [line] <;> assumption
 
 private theorem list_safe (l : List Cell) (hs : allSeparate l = true) :
     l.Nodup ∧ ∀ a p q, p ∈ l → q ∈ l → line a p = line a q → p = q := by
@@ -64,7 +57,7 @@ theorem witness_legal (n : Nat) (ys : List Int) (h : checkPlacement n ys = true)
   have ⟨nd,ok⟩ := list_safe _ h.2
   refine ⟨?_,ok,cells n ys,nd,h.1.1,fun _ => Iff.rfl⟩
   intro p hp
-  simpa only [allowed,decide_eq_true_eq,inside] using h.1.2 p hp
+  simpa only [allowed,decide_eq_true_eq] using h.1.2 p hp
 
 theorem verify_placement (n : Nat) (ys : List Int) (h : checkPlacement n ys = true) :
     0 < A n := A_pos.mpr ⟨_,witness_legal n ys h⟩

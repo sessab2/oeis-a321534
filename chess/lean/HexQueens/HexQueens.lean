@@ -3,10 +3,9 @@ import Std
 /-!
 # Seven queens at a time, OEIS A309746 and A309669
 
-An exact finite model and a proof for infinitely many board sizes. Coordinates
-are cube coordinates on the hexagonal lattice. Two occupied cells on a common
-queen line are forbidden. The count is on distinct subsets of cells, including
-each rotated or reflected copy when it gives a different subset.
+A board is a set of cells in cube coordinates. A legal board meets each
+queen line at most once. We count each distinct set, including its images
+under rotation and reflection.
 
 Lean 4.24.0 with the standard library. AI-assisted draft for independent review.
 -/
@@ -47,9 +46,8 @@ structure Legal (n : Nat) (P : Board) : Prop where
 
 theorem someQueen {n : Nat} {P : Board} (h : Legal n P) (hn : 1 ≤ n) : ∃ p, P p := by
   obtain ⟨l, _, len, mem⟩ := h.size
-  cases l with
-  | nil => simp only [List.length_nil] at len; omega
-  | cons p l => exact ⟨p, (mem p).mp List.mem_cons_self⟩
+  obtain ⟨p,hp⟩ := List.length_pos_iff_exists_mem.mp (show 0 < l.length by omega)
+  exact ⟨p,(mem p).mp hp⟩
 
 /-! ## The two local patterns -/
 
@@ -69,12 +67,6 @@ private theorem dotBounds (b : Bool) (i : Fin 7) : inside 4 (dot b i) := by
   revert i b
   unfold inside
   decide +kernel
-
-set_option maxHeartbeats 1200000 in
-private theorem dotSeparation (b : Bool) (a : Axis) (i j : Fin 7)
-    (h : line a (dot b i) % 7 = line a (dot b j) % 7) : i = j := by
-  revert h j i b
-  cases a <;> decide +kernel
 
 private theorem dotCross (b c : Bool) (i j : Fin 7)
     (hx : (dot b i).x % 7 = (dot c j).x % 7)
@@ -113,66 +105,85 @@ theorem join_unique {b c : Bool} {i j : Fin 7} {p q : Cell}
     rw [z] at e
     exact ⟨canc _ e,rfl,.inr rfl⟩
 
-def expand (b : Bool) (P : Board) : Board :=
-  fun x => ∃ p i, P p ∧ join p (dot b i) = x
+abbrev Orientation := Cell → Bool
 
-private def tile (b : Bool) (p : Cell) := List.ofFn (fun i => join p (dot b i))
+def replaceAll (P : Board) (f : Orientation) : Board :=
+  fun x => ∃ p i, P p ∧ join p (dot (f p) i) = x
 
-private theorem tile_nodup (b : Bool) (p : Cell) : (tile b p).Nodup := by
+def expand (b : Bool) (P : Board) : Board := replaceAll P (fun _ => b)
+
+-- A residue fixes the whole local label, even across different orientations.
+-- Once the parent is known, its orientation fixes the digit as well.
+set_option maxHeartbeats 2000000 in
+private theorem same_digit (a : Axis) (u v : Bool) (i j : Fin 7)
+    (e : line a (dot u i) % 7 = line a (dot v j) % 7) :
+    line a (dot u i) = line a (dot v j) ∧ (u = v → i = j) := by
+  revert e j i v u
+  cases a <;> decide +kernel
+
+private def cluster (f : Orientation) (p : Cell) :=
+  List.ofFn (fun i => join p (dot (f p) i))
+
+private theorem cluster_nodup (f : Orientation) (p : Cell) : (cluster f p).Nodup := by
   rw [List.nodup_iff_pairwise_ne, List.pairwise_iff_getElem]
   intro i j hi hj hij
-  simp only [tile, List.getElem_ofFn]
-  intro h
-  have he := congrArg Fin.val (join_unique h).2.1
-  simp only at he
-  omega
+  simp only [cluster, List.getElem_ofFn]
+  exact fun e => Nat.ne_of_lt hij (congrArg Fin.val (join_unique e).2.1)
 
-private theorem expand_nodup (b : Bool) (l : List Cell) (d : l.Nodup) :
-    (l.flatMap (tile b)).Nodup := by
-  induction l with
-  | nil => simp
-  | cons p l ih =>
-    rw [List.nodup_cons] at d
-    rw [List.flatMap_cons, List.nodup_append]
-    refine ⟨tile_nodup _ _, ih d.2, ?_⟩
-    intro x hx y hy e
-    obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hx
-    obtain ⟨q, hq, h⟩ := List.mem_flatMap.mp hy
-    obtain ⟨j, rfl⟩ := List.mem_ofFn.mp h
-    exact d.1 ((join_unique e).1.symm ▸ hq)
+/-- Joining equal-sized lists multiplies their lengths. -/
+theorem uniform_length {α β : Type} {xs : List α} {f : α → List β} {k : Nat}
+    (h : ∀ x ∈ xs, (f x).length = k) : (xs.flatMap f).length = xs.length * k := by
+  rw [List.length_flatMap, List.map_congr_left (g := fun _ => k) h,
+    List.map_const', List.sum_replicate_nat]
 
-theorem expand_legal {n : Nat} {P : Board} (h : Legal n P) (b : Bool) :
-    Legal (7*n-3) (expand b P) := by
+/-- If a child determines its parent, distinct parents give disjoint lists. -/
+theorem disjoint_families {α β : Type} {xs : List α} {f : α → List β}
+    (nd : xs.Nodup) (each : ∀ p ∈ xs, (f p).Nodup)
+    (decode : ∀ p ∈ xs, ∀ q ∈ xs, ∀ x ∈ f p, x ∈ f q → p = q) :
+    (xs.flatMap f).Nodup := by
+  rw [List.nodup_iff_pairwise_ne, List.pairwise_flatMap]
+  refine ⟨each, List.Pairwise.imp_of_mem ?_ nd⟩
+  rintro p q hp hq ne x hx _ hy rfl
+  exact ne (decode p hp q hq x hx hy)
+
+/-- The seven dots at each parent may be reflected independently. -/
+theorem replaceAll_legal {n : Nat} {P : Board} (h : Legal n P) (f : Orientation) :
+    Legal (7*n-3) (replaceAll P f) := by
   constructor
-  · rintro x ⟨p,i,hp,rfl⟩
-    exact join_inside (h.onBoard p hp) b i
-  · rintro a x y ⟨p,i,hp,rfl⟩ ⟨q,j,hq,rfl⟩ e
+  · rintro _ ⟨p,i,hp,rfl⟩
+    exact join_inside (h.onBoard p hp) _ _
+  · rintro a _ _ ⟨p,i,hp,rfl⟩ ⟨q,j,hq,rfl⟩ e
     rw [line_join, line_join] at e
-    have ij := dotSeparation b a i j (congr7 e)
-    subst j
+    obtain ⟨label, digit⟩ := same_digit a (f p) (f q) i j (congr7 e)
     have pq := h.safe a p q hp hq (by omega)
-    rw [pq]
+    subst q
+    rw [digit rfl]
   · obtain ⟨l,nd,len,mem⟩ := h.size
-    refine ⟨l.flatMap (tile b), expand_nodup _ _ nd, ?_, ?_⟩
-    · have eq : (l.flatMap (tile b)).length = 7*l.length := by
-        clear len mem nd
-        induction l with
-        | nil => simp
-        | cons p l ih =>
-          rw [List.flatMap_cons, List.length_append, ih, List.length_cons]
-          simp only [tile, List.length_ofFn]
-          omega
+    refine ⟨l.flatMap (cluster f), ?_, ?_, ?_⟩
+    · apply disjoint_families nd (fun p _ => cluster_nodup f p)
+      intro p _ q _ x hx hy
+      obtain ⟨i,rfl⟩ := List.mem_ofFn.mp hx
+      obtain ⟨j,e⟩ := List.mem_ofFn.mp hy
+      exact (join_unique e).1.symm
+    · rw [uniform_length (f := cluster f) (k := 7) (fun _ _ => List.length_ofFn)]
       omega
     · intro p
-      simp only [List.mem_flatMap, tile, List.mem_ofFn, mem, expand]
+      simp only [List.mem_flatMap, cluster, List.mem_ofFn, mem, replaceAll]
       exact ⟨fun ⟨q,hq,i,e⟩ => ⟨q,i,hq,e⟩, fun ⟨q,i,hq,e⟩ => ⟨q,hq,i,e⟩⟩
 
-theorem recover (b : Bool) (P : Board) (p : Cell) :
-    expand b P (join p (dot b 0)) ↔ P p := by
+theorem expand_legal {n : Nat} {P : Board} (h : Legal n P) (b : Bool) :
+    Legal (7*n-3) (expand b P) :=
+  replaceAll_legal h (fun _ => b)
+
+private theorem recover_at (b : Bool) (P : Board) (p : Cell) (j : Fin 7) :
+    expand b P (join p (dot b j)) ↔ P p := by
   constructor
   · rintro ⟨q,i,hq,e⟩
     exact (join_unique e).1 ▸ hq
-  · intro hp; exact ⟨p,0,hp,rfl⟩
+  · exact fun hp => ⟨p,j,hp,rfl⟩
+
+theorem recover (b : Bool) (P : Board) (p : Cell) :
+    expand b P (join p (dot b 0)) ↔ P p := recover_at b P p 0
 
 theorem expand_injective {P Q : Board} {b : Bool} (e : expand b P = expand b Q) :
     P = Q := by
@@ -244,27 +255,28 @@ theorem distinct_nodup {α : Type} (xs : List α) : (distinct xs).Nodup := by
   | nil => simp [distinct]
   | cons x xs ih =>
     rw [distinct]
-    split
-    · exact ih
-    · exact List.nodup_cons.mpr ⟨fun h => by exact absurd (distinct_mem.mp h) (by assumption), ih⟩
+    split <;> simp_all only [List.nodup_cons, distinct_mem, not_false_eq_true, and_self]
+
+/-- Move a duplicate-free subcollection to the front, retaining the leftovers. -/
+theorem perm_remainder {α : Type} {xs ys : List α}
+    (nd : xs.Nodup) (incl : ∀ x ∈ xs, x ∈ ys) : ∃ zs, ys.Perm (xs ++ zs) := by
+  classical
+  induction xs generalizing ys with
+  | nil => exact ⟨ys, .refl _⟩
+  | cons x xs ih =>
+    obtain ⟨notin,rest⟩ := List.nodup_cons.mp nd
+    have hx := incl x List.mem_cons_self
+    obtain ⟨zs,hz⟩ := ih (ys := ys.erase x) rest (by
+      intro y hy
+      rw [List.mem_erase_of_ne (show y ≠ x from fun e => notin (e ▸ hy))]
+      exact incl y (.tail _ hy))
+    exact ⟨zs,(List.perm_cons_erase hx).trans (.cons x hz)⟩
 
 theorem le_of_inclusion {α : Type} {xs ys : List α}
     (nd : xs.Nodup) (incl : ∀ x, x ∈ xs → x ∈ ys) : xs.length ≤ ys.length := by
-  classical
-  induction xs generalizing ys with
-  | nil => exact Nat.zero_le _
-  | cons x xs ih =>
-    rw [List.nodup_cons] at nd
-    have hx := incl x List.mem_cons_self
-    have sub : ∀ y, y ∈ xs → y ∈ ys.erase x := by
-      intro y hy
-      rw [List.mem_erase_of_ne (show y ≠ x by intro e; subst y; exact nd.1 hy)]
-      exact incl y (List.mem_cons.mpr (.inr hy))
-    have bound := ih nd.2 sub
-    rw [List.length_erase_of_mem hx] at bound
-    have pos := List.length_pos_of_mem hx
-    rw [List.length_cons]
-    omega
+  obtain ⟨zs,hz⟩ := perm_remainder nd incl
+  rw [hz.length_eq, List.length_append]
+  exact Nat.le_add_right _ _
 
 open Classical in
 noncomputable def boards (n : Nat) : List Board :=
@@ -293,27 +305,41 @@ theorem nd_map_inj {α β : Type} {xs : List α} (d : xs.Nodup) (f : α → β)
   rw [List.nodup_iff_pairwise_ne, List.pairwise_map]
   exact List.Pairwise.imp_of_mem (fun {a b} ha hb h e => h (inj a b ha hb e)) d
 
+/-- Each parent produces k children. If a child identifies its parent,
+we may add these counts without counting any board twice. -/
+theorem count_children {parents children : List Board} {k : Nat}
+    (nd : parents.Nodup) (R : Board → Board → Prop)
+    (unique : ∀ {P Q X}, R P X → R Q X → P = Q)
+    (make : ∀ P ∈ parents, ∃ l : List Board, l.Nodup ∧ l.length = k ∧
+      ∀ X ∈ l, X ∈ children ∧ R P X) : parents.length * k ≤ children.length := by
+  classical
+  let family P := if hp : P ∈ parents then (make P hp).choose else []
+  have spec (P) (hp : P ∈ parents) : (family P).Nodup ∧ (family P).length = k ∧
+      ∀ X ∈ family P, X ∈ children ∧ R P X := by
+    simpa only [family, dif_pos hp] using (make P hp).choose_spec
+  rw [← uniform_length (f := family) (fun P hp => (spec P hp).2.1)]
+  apply le_of_inclusion
+  · apply disjoint_families nd (fun P hp => (spec P hp).1)
+    intro P hp Q hq X hx hy
+    exact unique ((spec P hp).2.2 X hx).2 ((spec Q hq).2.2 X hy).2
+  · intro X hx
+    obtain ⟨P,hp,hx⟩ := List.mem_flatMap.mp hx
+    exact ((spec P hp).2.2 X hx).1
+
 /-- The two constructions produce twice as many distinct legal boards. -/
 theorem doubling (n : Nat) (hn : 1 ≤ n) : 2 * A n ≤ A (7*n-3) := by
-  let l := boards n
-  let f := fun b => l.map (expand b)
-  have nd : ∀ b, (f b).Nodup := fun b =>
-    nd_map_inj (boards_nodup n) _ (fun _ _ _ _ => expand_injective)
-  have dis : (f false ++ f true).Nodup := by
-    refine List.nodup_append.mpr ⟨nd _, nd _, ?_⟩
-    intro p hp q hq
-    obtain ⟨P,hP,rfl⟩ := List.mem_map.mp hp
-    obtain ⟨Q,_,rfl⟩ := List.mem_map.mp hq
-    exact expand_disjoint (boards_mem.mp hP) hn
-  have sub : ∀ b p, p ∈ f b → p ∈ boards (7*n-3) := by
-    intro b p hp
-    obtain ⟨P,hP,rfl⟩ := List.mem_map.mp hp
-    exact boards_mem.mpr (expand_legal (boards_mem.mp hP) b)
-  have count := le_of_inclusion dis (fun p hp =>
-    (List.mem_append.mp hp).elim (sub false p) (sub true p))
-  simp only [f, l, List.length_append, List.length_map] at count
-  unfold A
-  omega
+  rw [Nat.mul_comm]
+  apply count_children (boards_nodup n) (fun P X => ∀ p, X (join p ⟨0,0,0⟩) ↔ P p)
+  · intro P Q X hp hq
+    exact funext fun p => propext ((hp p).symm.trans (hq p))
+  · intro P hp
+    have h := boards_mem.mp hp
+    refine ⟨[expand false P, expand true P], by simp [expand_disjoint h hn], rfl, ?_⟩
+    intro X hx
+    simp only [List.mem_cons,List.not_mem_nil,or_false] at hx
+    rcases hx with rfl | rfl
+    · exact ⟨boards_mem.mpr (expand_legal h false), recover false P⟩
+    · exact ⟨boards_mem.mpr (expand_legal h true), recover true P⟩
 
 def origin : Cell := ⟨0,0,0⟩
 
@@ -324,12 +350,7 @@ theorem one : Legal 1 (fun p => p = origin) := by
   · exact ⟨[origin],by simp,rfl,fun p => List.mem_singleton⟩
 
 theorem A_pos {n : Nat} : 0 < A n ↔ ∃ P, Legal n P := by
-  unfold A
-  constructor
-  · intro h
-    exact ⟨_, boards_mem.mp (List.getElem_mem (n:=0) h)⟩
-  · rintro ⟨P,h⟩
-    exact List.length_pos_of_mem (boards_mem.mpr h)
+  simp only [A, List.length_pos_iff_exists_mem, boards_mem]
 
 def side (k : Nat) := (7^k + 1)/2
 
@@ -550,14 +571,6 @@ private theorem slot_tie {p q : Cell} (e : radius p = radius q) (h : slot p = sl
   have hq := slot_spec q
   omega
 
-private theorem partition_len {α : Type} (l : List α) (f : α → Bool) :
-    (l.filter f).length + (l.filter (fun p => !(f p))).length = l.length := by
-  induction l with
-  | nil => rfl
-  | cons p l ih =>
-    cases ep : f p <;> simp only [List.filter_cons, ep, Bool.not_false, Bool.not_true,
-      Bool.false_eq_true, ↓reduceIte, List.length_cons] <;> omega
-
 private theorem ring_bound {n : Nat} {P : Board} (h : Legal n P) {l : List Cell}
     (nd : l.Nodup) (inc : ∀ p, p ∈ l → P p) (r : Int) :
     (l.filter (fun p => decide (radius p = r))).length ≤ 6 := by
@@ -580,22 +593,48 @@ private theorem ring_bound {n : Nat} {P : Board} (h : Legal n P) {l : List Cell}
   rw [List.length_map, List.length_range] at len
   exact len
 
-private def Differ (l : List Cell) (f g : Choice) : Prop :=
-  ∃ p, p ∈ l ∧ p ≠ origin ∧ f (radius p) ≠ g (radius p)
+def Disagree {α : Type} (l : List α) (f g : α → Bool) : Prop :=
+  ∃ p, p ∈ l ∧ f p ≠ g p
 
-private theorem choices {n : Nat} {P : Board} (h : Legal n P) {l : List Cell}
+/-- Cell orientations and ring reflections both require one independent bit per key. -/
+theorem binary_choices {α : Type} [DecidableEq α] (l : List α) (d : l.Nodup) :
+    ∃ fs : List (α → Bool), fs.length = 2^l.length ∧ fs.Pairwise (Disagree l) := by
+  induction l with
+  | nil => exact ⟨[fun _ => false], rfl, by simp⟩
+  | cons p l ih =>
+    obtain ⟨notin,nd⟩ := List.nodup_cons.mp d
+    obtain ⟨fs,fl,fd⟩ := ih nd
+    let put := fun (b : Bool) (f : α → Bool) (q : α) => if q = p then b else f q
+    have side : ∀ b, (fs.map (put b)).Pairwise (Disagree (p :: l)) := by
+      intro b
+      apply List.Pairwise.map (put b) _ fd
+      rintro f g ⟨q,hq,ne⟩
+      have h : q ≠ p := fun e => notin (e ▸ hq)
+      exact ⟨q,List.mem_cons.mpr (.inr hq),by simpa [put,h] using ne⟩
+    refine ⟨fs.map (put false) ++ fs.map (put true), ?_, ?_⟩
+    · rw [List.length_append,List.length_map,List.length_map,fl,List.length_cons,Nat.pow_succ]
+      omega
+    · refine List.pairwise_append.mpr ⟨side _,side _,?_⟩
+      intro f hf g hg
+      obtain ⟨u,_,rfl⟩ := List.mem_map.mp hf
+      obtain ⟨v,_,rfl⟩ := List.mem_map.mp hg
+      exact ⟨p,List.mem_cons_self,by simp [put]⟩
+
+/-- Select t occupied rings, each containing a noncentral queen.
+Removing a ring discards at most six queens. -/
+private theorem select_rings {n : Nat} {P : Board} (h : Legal n P) {l : List Cell}
     (nd : l.Nodup) (inc : ∀ p, p ∈ l → P p) (t : Nat) (big : 6*t+1 ≤ l.length) :
-    ∃ fs : List Choice, fs.length = 2^t ∧ fs.Pairwise (Differ l) := by
+    ∃ rs : List Int, rs.Nodup ∧ rs.length = t ∧
+      ∀ r ∈ rs, ∃ p ∈ l, p ≠ origin ∧ radius p = r := by
   induction t generalizing l with
-  | zero => exact ⟨[fun _ => false],rfl,by simp⟩
+  | zero => exact ⟨[],by simp⟩
   | succ t ih =>
     have pick : ∃ p, p ∈ l ∧ p ≠ origin := by
       apply Classical.byContradiction
-      intro hnone
-      have len := le_of_inclusion (ys := [origin]) nd (fun p hp =>
-        List.mem_singleton.mpr (Classical.byContradiction
-          (fun ne => hnone ⟨p,hp,ne⟩)))
-      simp only [List.length_cons, List.length_nil] at len
+      intro none
+      have le := le_of_inclusion (ys := [origin]) nd (fun p hp =>
+        List.mem_singleton.mpr (Decidable.byContradiction (fun ne => none ⟨p,hp,ne⟩)))
+      simp only [List.length_cons, List.length_nil] at le
       omega
     obtain ⟨p,hp,ne⟩ := pick
     let test := fun q => decide (radius q = radius p)
@@ -605,25 +644,21 @@ private theorem choices {n : Nat} {P : Board} (h : Legal n P) {l : List Cell}
     have small := ring_bound h nd inc (radius p)
     have len : 6*t+1 ≤ rem.length := by
       change (l.filter test).length ≤ 6 at small
-      have eq := partition_len l test
+      have eq := List.length_eq_countP_add_countP test (l := l)
+      simp only [List.countP_eq_length_filter, decide_not, Bool.decide_eq_true] at eq
       unfold rem
       omega
-    obtain ⟨fs,fl,fd⟩ := ih (nd.filter (fun q => !(test q)))
+    obtain ⟨rs,rd,rl,rm⟩ := ih (nd.filter (fun q => !(test q)))
       (fun q hq => inc q (kept q hq).1) len
-    let put := fun (b : Bool) (f : Choice) (r : Int) =>
-      if r = radius p then b else f r
-    have sides : ∀ b, (fs.map (put b)).Pairwise (Differ l) := by
-      intro b
-      apply List.Pairwise.map (put b) _ fd
-      rintro f g ⟨q,hq,nq,dq⟩
-      exact ⟨q,(kept _ hq).1,nq,by simpa [put,(kept _ hq).2] using dq⟩
-    refine ⟨fs.map (put false) ++ fs.map (put true), ?_, ?_⟩
-    · rw [List.length_append,List.length_map,List.length_map,fl,Nat.pow_succ]; omega
-    · refine List.pairwise_append.mpr ⟨sides _,sides _,?_⟩
-      intro f hf g hg
-      obtain ⟨u,_,rfl⟩ := List.mem_map.mp hf
-      obtain ⟨v,_,rfl⟩ := List.mem_map.mp hg
-      exact ⟨p,hp,ne,by simp [put]⟩
+    refine ⟨radius p :: rs, List.nodup_cons.mpr ⟨?_,rd⟩, by rw [List.length_cons,rl], ?_⟩
+    · intro hit
+      obtain ⟨q,hq,_,eq⟩ := rm _ hit
+      exact (kept q hq).2 eq
+    · intro r hr
+      rcases List.mem_cons.mp hr with rfl | hr
+      · exact ⟨p,hp,ne,rfl⟩
+      · obtain ⟨q,hq,other⟩ := rm _ hr
+        exact ⟨q,(kept q hq).1,other⟩
 
 /-- On a symmetric board large enough for t rings, at least 2^t distinct
 symmetric boards result by independently reflecting entire rings. -/
@@ -632,11 +667,13 @@ theorem mirror_choices {n : Nat} {P : Board} (h : Legal n P) (s : Symmetric P)
     ∃ l : List Board, l.Nodup ∧ l.length = 2^t ∧ ∀ Q, Q ∈ l →
       Legal n Q ∧ Symmetric Q ∧ ∃ f, Q = changed f P := by
   obtain ⟨ps,nd,len,mem⟩ := h.size
-  obtain ⟨fs,fl,fd⟩ := choices h nd (fun p hp => (mem _).mp hp) t (len.symm ▸ big)
-  refine ⟨fs.map (fun f => changed f P), ?_, by rw [List.length_map,fl], ?_⟩
+  obtain ⟨rs,rd,rl,rm⟩ := select_rings h nd (fun p hp => (mem _).mp hp) t (len.symm ▸ big)
+  obtain ⟨fs,fl,fd⟩ := binary_choices rs rd
+  refine ⟨fs.map (fun f => changed f P), ?_, by rw [List.length_map,fl,rl], ?_⟩
   · rw [List.nodup_iff_pairwise_ne]
     apply List.Pairwise.map _ _ fd
-    rintro f g ⟨p,hp,ne,diff⟩
+    rintro f g ⟨r,hr,diff⟩
+    obtain ⟨p,hp,ne,rfl⟩ := rm r hr
     exact changed_ne h s ⟨p,(mem _).mp hp,ne,diff⟩
   · intro Q hQ
     obtain ⟨f,_,rfl⟩ := List.mem_map.mp hQ
@@ -649,11 +686,7 @@ theorem decode (P : Board) (f : Choice) (p : Cell) :
     let Q := changed f (expand false P)
     (Q q ∨ Q (swap q)) ↔ P p := by
   let q := join p (dot false 1)
-  have present : expand false P q ↔ P p := by
-    constructor
-    · rintro ⟨u,i,hu,e⟩
-      exact (join_unique e).1 ▸ hu
-    · intro hp; exact ⟨p,1,hp,rfl⟩
+  have present : expand false P q ↔ P p := recover_at false P p 1
   have absent : ¬ expand false P (swap q) := by
     rintro ⟨u,i,_,e⟩
     have alt : swap q = join (swap p) (dot true 1) := rfl
@@ -670,35 +703,6 @@ theorem parent_unique {P Q : Board} {f g : Choice}
   have u := decode P f p
   rw [e] at u
   exact u.symm.trans (decode Q g p)
-
-private theorem grow_list {n t : Nat}
-    (big : 6*t+1 ≤ 2*(7*n-3)-1) (l : List Board)
-    (nd : l.Nodup) (leg : ∀ P, P ∈ l → Legal n P ∧ Symmetric P) :
-    ∃ m : List Board, m.Nodup ∧ m.length = l.length * 2^t ∧
-      ∀ Q, Q ∈ m → Legal (7*n-3) Q ∧ Symmetric Q ∧
-        ∃ P, P ∈ l ∧ ∃ f, Q = changed f (expand false P) := by
-  induction l with
-  | nil => exact ⟨[],by simp,by simp,by simp⟩
-  | cons P l ih =>
-    rw [List.nodup_cons] at nd
-    have h := leg P List.mem_cons_self
-    obtain ⟨ps,pd,pl,pm⟩ := mirror_choices (expand_legal h.1 false)
-      (expand_symmetric h.2) t big
-    obtain ⟨qs,qd,ql,qm⟩ := ih nd.2 (fun Q hQ => leg Q (List.mem_cons.mpr (.inr hQ)))
-    refine ⟨ps ++ qs, ?_, ?_, ?_⟩
-    · refine List.nodup_append.mpr ⟨pd,qd,?_⟩
-      intro X hx Y hy e
-      obtain ⟨f,hf⟩ := (pm X hx).2.2
-      obtain ⟨Q,hq,g,hg⟩ := (qm Y hy).2.2
-      rw [hf,hg] at e
-      exact nd.1 (parent_unique e ▸ hq)
-    · rw [List.length_append,pl,ql,List.length_cons,Nat.add_mul,Nat.one_mul,Nat.add_comm]
-    · intro X hx
-      rcases List.mem_append.mp hx with hit|hit
-      · obtain ⟨h1,h2,h3⟩ := pm _ hit
-        exact ⟨h1,h2,P,List.mem_cons_self,h3⟩
-      · obtain ⟨h1,h2,Q,hq,h3⟩ := qm _ hit
-        exact ⟨h1,h2,Q,List.mem_cons.mpr (.inr hq),h3⟩
 
 open Classical in
 noncomputable def symmetricBoards (n : Nat) := (boards n).filter (fun p => decide (Symmetric p))
@@ -718,11 +722,17 @@ theorem S_le_A (n : Nat) : S n ≤ A n := by
 theorem rotation_growth (n t : Nat) (big : 6*t+1 ≤ 2*(7*n-3)-1) :
     S n * 2^t ≤ S (7*n-3) := by
   classical
-  obtain ⟨m,md,ml,mm⟩ := grow_list big (symmetricBoards n)
-    ((boards_nodup _).filter _) (fun _ h => symmetric_mem.mp h)
-  unfold S
-  rw [← ml]
-  exact le_of_inclusion md (fun Q hQ => symmetric_mem.mpr ⟨(mm Q hQ).1,(mm Q hQ).2.1⟩)
+  apply count_children ((boards_nodup n).filter (fun P => decide (Symmetric P)))
+    (fun P X => ∃ f, X = changed f (expand false P))
+  · rintro P Q _ ⟨f,rfl⟩ ⟨g,e⟩
+    exact parent_unique e
+  · intro P hp
+    obtain ⟨h,s⟩ := symmetric_mem.mp hp
+    obtain ⟨ps,nd,len,mem⟩ := mirror_choices (expand_legal h false) (expand_symmetric s) t big
+    refine ⟨ps,nd,len,?_⟩
+    intro X hx
+    obtain ⟨leg,sym,choice⟩ := mem X hx
+    exact ⟨symmetric_mem.mpr ⟨leg,sym⟩, choice⟩
 
 def exponent (k : Nat) := (7^(k+1) - 7 - 6*k)/36
 

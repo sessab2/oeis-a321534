@@ -1,6 +1,6 @@
 # Growing a rook board without moving its old rooks
 
-Let $M(n)$ be the maximum number of directions and $B(n)$ the number of placements attaining it, for $n\ge1$. To get a direction, sort the absolute coordinate gaps of a pair of rooks and divide by their greatest common divisor. Use coordinates $0,\ldots,n-1$ before extending the board. Translating a whole board does not affect its directions.
+For $n\ge1$, let $M(n)$ be the maximum number of directions and $B(n)$ the number of winners. Sort each pair’s absolute gaps and divide by their gcd to get its direction. We use coordinates $0,\ldots,n-1$. Translating the board preserves every direction.
 
 ## When can two consecutive maxima coincide?
 

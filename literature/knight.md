@@ -2,7 +2,7 @@
 
 [Scoreboard](../SCOREBOARD.md) · [All six reviews](README.md) · [Problem index](../README.md) · 16 December 2026
 
-On a 10 × 10 board, **the maximum of 61 moves was already known**. The separate question is whether every winning path looks the same. Our [exhaustive search](../chess/Uncrossed/README.md) says yes. We found no earlier count for this board in the sources below.
+On a 10 × 10 board, **the maximum of 61 moves was known**. Our [exhaustive search](../chess/Uncrossed/README.md) finds just one winning shape. We found no earlier count for this board.
 
 ## Three questions about the same picture
 
@@ -16,19 +16,19 @@ On a 10 × 10 board, **the maximum of 61 moves was already known**. The separate
 
 Yes. Chernov’s archive lists one route for this size. Its digits encode the eight possible jumps in circular order. Starting at $(2,5)$, let digit 1 mean one row up and two columns right, then number the remaining jumps counterclockwise with row zero at the top. The first two digits, 4 and 7, take the knight to $(1,3)$ and then $(3,4)$. All 61 jumps match Sponaugle’s list.
 
-Read Sponaugle’s list backward and change each pair $(r,c)$ to $(9-c,r)$. The last three squares $(5,7),(6,9),(4,8)$ become the first three pairs **14 06 25** in our list. All 62 agree. A database with one example does not tell us whether a different shape could tie it.
+Reverse Sponaugle’s list and map $(r,c)$ to $(9-c,r)$. Its last three squares $(5,7),(6,9),(4,8)$ become the first three pairs **14 06 25** in ours. All 62 agree. Matching the example still leaves the question of ties.
 
 [Lean checks the 61 moves](../chess/lean/Uncrossed/Ten.lean). Ruling out longer paths and counting every winner both depend on the C++ enumeration.
 
 ## How much of a large board can a knight visit?
 
-Coverage approaching 100% follows from [Donald Knuth’s 1969 letter, page 155](https://oeis.org/A003192/a003192.pdf#page=2). For a large side $s$ divisible by four he gives a closed route of $s^2-8s+12$ moves. Delete the closing jump. All those squares are still visited. The largest such square inside an $n\times n$ board is at most three rows and columns short, so the missed fraction tends to zero.
+[Donald Knuth’s 1969 letter, page 155](https://oeis.org/A003192/a003192.pdf#page=2) already implies coverage approaching 100%. For large $s$ divisible by four, his closed route has $s^2-8s+12$ moves. Removing the closing jump preserves every visit. Inside an $n\times n$ board we can take $s\ge n-3$, so the missed fraction tends to zero.
 
 [G. P. Jelliss](https://mayhematics.com/t/2n.htm) describes diagonal zigzags, Merson’s extensions and longer routes. On a 16 × 16 board, for example, our simple construction gives 109 moves, Knuth’s opened cycle gives 139 and Alexander Fischer reached 183 in 2006.
 
 Our [Lean-checked bounds](../chess/lean/Uncrossed/Dense.md) show why the number of misses grows linearly. For $n\ge7$, our construction misses $11n-30$ squares and **every** path must miss at least $2n-4$. The second bound comes from fitting visits along the four edges. Merson counted losses near the edges of his constructions. We found no exact match for the argument that applies to all paths.
 
-A weaker linear lower bound on misses also follows from [Besa, Johnson, Mamano and Osegueda, Lemma 12, pp. 11–12](https://doi.org/10.4230/LIPIcs.FUN.2021.4). They study crossings in full tours. Here is a consequence of their argument for incomplete paths. Each triple of consecutive squares along an edge, each with a jump in and a jump out, has one of 216 patterns of incident jumps. Their graph of patterns has no cycle with zero crossings. In 217 consecutive disjoint triples some pattern would repeat. So every disjoint block of 651 edge squares must contain an endpoint or a miss. There are only two endpoints, giving at least $\lfloor n/651\rfloor-2$ misses on one edge alone.
+[Besa, Johnson, Mamano and Osegueda, Lemma 12, pp. 11–12](https://doi.org/10.4230/LIPIcs.FUN.2021.4) imply a weaker linear bound. They study crossings in full tours. For three consecutive edge squares with a jump in and out of each, there are 216 patterns. Their pattern graph has no cycle without crossings. Any 217 consecutive disjoint triples would repeat a pattern. Each block of 651 edge squares therefore contains an endpoint or a miss. Two endpoints leave at least $\lfloor n/651\rfloor-2$ misses on one edge.
 
 ## Scope of the search
 

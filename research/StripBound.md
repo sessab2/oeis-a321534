@@ -1,6 +1,6 @@
 # A sharper upper bound from the parity of boundary rooks
 
-Let $M(n)$ count the most distinct primitive directions of $n$ nonattacking rooks, identifying sign changes and coordinate swaps. Let $c$ be the limiting optimized gap bound of [HighGap.md](HighGap.md). We prove
+Let $M(n)$ be the maximum number of primitive directions among $n$ nonattacking rooks, up to signs and coordinate order. Let $c$ be the [optimized gap bound](HighGap.md) in the limit. We prove
 
 $$
  \limsup_{n\to\infty}\frac{M(n)}{n^2}

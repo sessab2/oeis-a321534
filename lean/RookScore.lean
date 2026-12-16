@@ -11,54 +11,6 @@ open RookSwap RookSwap.Gain RookBounds
 
 variable {n : Nat}
 
-private theorem splitAt {α : Type} (a : α) (xs : List α) (h : a ∈ xs) :
-    ∃ l r, xs = l ++ a :: r := by
-  induction xs with
-  | nil => simp at h
-  | cons b bs ih =>
-    rcases List.mem_cons.mp h with e | h
-    · exact ⟨[], bs, by rw [e] <;> rfl⟩
-    · obtain ⟨l,r,eq⟩ := ih h
-      exact ⟨b :: l,r,by rw [eq] <;> rfl⟩
-
-private theorem cover {α : Type} {xs ys : List α} (nd : xs.Nodup)
-    (mem : ∀ p ∈ xs, p ∈ ys) : xs.length ≤ ys.length := by
-  induction xs generalizing ys with
-  | nil => exact Nat.zero_le _
-  | cons x xs ih =>
-    obtain ⟨fresh, ns⟩ := List.nodup_cons.mp nd
-    obtain ⟨l,r,eq⟩ := splitAt x ys (mem x (by simp))
-    have sub : ∀ p ∈ xs, p ∈ l ++ r := by
-      intro p hp
-      have m := mem p (List.mem_cons.mpr (Or.inr hp))
-      rw [eq, List.mem_append, List.mem_cons] at m
-      apply List.mem_append.mpr
-      rcases m with h | h | h
-      · exact Or.inl h
-      · exact False.elim (fresh (h ▸ hp))
-      · exact Or.inr h
-    have s := ih ns sub
-    rw [eq]
-    simp only [List.length_append, List.length_cons] at s ⊢
-    omega
-
-private theorem concat {α : Type} {xs ys : List α} (nx : xs.Nodup)
-    (ny : ys.Nodup) (sep : ∀ p ∈ xs, p ∉ ys) : (xs ++ ys).Nodup := by
-  induction xs with
-  | nil => exact ny
-  | cons x xs ih =>
-    obtain ⟨fresh, nd⟩ := List.nodup_cons.mp nx
-    apply List.nodup_cons.mpr
-    exact ⟨fun h => (List.mem_append.mp h).elim fresh (sep x (by simp)),
-      ih nd (fun p hp => sep p (List.mem_cons.mpr (Or.inr hp)))⟩
-
-private theorem partition {α : Type} (xs : List α) (f : α → Bool) :
-    (xs.filter f).length + (xs.filter (fun i => !(f i))).length = xs.length := by
-  induction xs with
-  | nil => rfl
-  | cons i ys ih =>
-    cases h : f i <;> simp [h] <;> omega
-
 private def moved (π : Fin n → Fin n) :=
   (List.finRange n).filter fun x => decide (π x ≠ x)
 
@@ -72,12 +24,13 @@ private def pool (π : Fin n → Fin n) (xs : List (Fin n)) :=
 private theorem slots_length (π : Fin n → Fin n) (i : Fin n) (h : π i ≠ i) :
     (slots π i).length ≤ n-2 := by
   let f := fun j => decide (i ≠ j ∧ π i ≠ j)
-  have hit : ∀ x ∈ [i,π i], x ∈ (List.finRange n).filter (fun j => !(f j)) := by
+  have hit : [i,π i] ⊆ (List.finRange n).filter (fun j => !(f j)) := by
     intro x hx
     simp at hx
     rcases hx with rfl | rfl <;> simp [f, List.mem_finRange]
-  have s := cover (xs:=[i,π i]) (by simp [Ne.symm h]) hit
-  have t := partition (List.finRange n) f
+  have s := (show [i,π i].Nodup by simp [Ne.symm h]).length_le_of_subset hit
+  have t := List.length_eq_countP_add_countP f (l := List.finRange n)
+  simp only [List.countP_eq_length_filter, Bool.not_eq_true, Bool.decide_eq_false] at t
   rw [List.length_finRange] at t
   unfold slots
   rw [if_neg h]
@@ -203,7 +156,7 @@ private theorem extract {π : Fin n → Fin n} (hinv : ∀ i, π (π i) = i)
         have hh := (mem p h).2
         rw [(qm p hp).2] at hh
         exact fresh hh
-      refine ⟨qs ++ ps,concat nq np sep,?_,?_⟩
+      refine ⟨qs ++ ps,nq.append_of_disjoint np sep,?_,?_⟩
       · rw [List.length_cons, List.length_append, ql]
         simp only [List.mem_cons, Ne.symm hd, false_or]
         omega
@@ -216,7 +169,7 @@ theorem score_bound {π : Fin n → Fin n} (hn : 2 ≤ n) (hinv : ∀ i, π (π 
     score π ≤ scoreLimit n ((List.finRange n).filter (fun i => decide (π i ≠ i))).length := by
   obtain ⟨ps,nd,sz,mem⟩ := extract hinv (directions π) (nodup_distinct (raw π))
     (fun d hd => (mem_directions π d).mp hd)
-  have h := cover nd (fun p hp => (mem p hp).1)
+  have h := nd.length_le_of_subset (r := pool π (List.finRange n)) (fun {p} hp => (mem p hp).1)
   let r := (moved π).length
   have b := pool_size π (List.finRange n)
   change (pool π (List.finRange n)).length + r*r ≤ r*(n-2) + (List.finRange n).length*r at b

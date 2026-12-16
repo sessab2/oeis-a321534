@@ -1,6 +1,6 @@
 # Fluctuations of rook scores and the rarity of optimal boards
 
-Let $S_n$ be the number of distinct rider directions in a uniform random permutation board of order $n$. A direction is the sorted pair of absolute gaps divided by their gcd. Write $\mu_n=\mathbb E S_n$, $M_n=\mathrm{A321531}(n)$ and $B_n=\mathrm{A321532}(n)$.
+On a uniform random permutation board of order $n$, let $S_n$ count distinct rider directions. Each is a sorted pair of absolute gaps divided by their gcd. Write $\mu_n=\mathbb E S_n$, $M_n=\mathrm{A321531}(n)$ and $B_n=\mathrm{A321532}(n)$.
 
 **Theorem.** There are absolute constants $C,c>0$ such that, for all sufficiently large $n$, every $1\le t\le c\sqrt n$ and either sign $\sigma\in\{-1,1\}$,
 $$

@@ -1,6 +1,6 @@
 # Counting completions by selected directions
 
-The recurrence below computes an exact histogram of the numbers of selected directions attained by completions of a partial permutation. Keeping all directions on the empty board gives A321531 as the largest occupied bin and A321532 as the size of that bin. Selecting only long directions gives a useful bound at internal search nodes.
+Group completions of a partial board by how many selected directions they realize. Start with no rooks and select all directions. The highest score gives A321531 and the number of completions at that score gives A321532. Selecting only long directions bounds what a partial board can achieve.
 
 Let $P$ be the fixed rooks, $X,Y$ the free columns and rows, and $W$ any chosen set of primitive directions. Set $K=W\cap D(P)$, where $D$ denotes the direction set. Label each free cell $z$ by
 $$

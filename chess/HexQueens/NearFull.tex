@@ -12,11 +12,11 @@
 \date{16 December 2026}
 \maketitle
 
-On a hexagon of side $n$, how many of the $2n-1$ horizontal rows can each hold a queen without two queens attacking? Write $M(n)$ for the maximum in Gli\'nski's chess. The conjecture in \href{https://oeis.org/A309746}{OEIS A309746} asks whether every row can be filled for $n\ge12$. We prove the weaker statement
+Let $M(n)$ be the maximum number of nonattacking queens on a Gli\'nski hexagon of side $n$. Can we fill all $2n-1$ rows for every $n\ge12$, as conjectured in \href{https://oeis.org/A309746}{OEIS A309746}? We can fill all but at most six.
 \[
 \boxed{2n-7 \ \le\ M(n)\ \le\ 2n-1\quad(n\ge12).}
 \]
-In particular $M(n)/(2n-1)\to1$. The upper bound counts rows. The lower bound uses twelve parallel strings of queens. Every time we add 60 cells to the side, each string gains ten queens, so the deficit stays constant.
+The upper bound counts rows. For the lower bound, arrange queens in twelve parallel strings. Increasing the side by 60 adds 120 rows and ten queens per string, preserving the deficit. Hence $M(n)/(2n-1)\to1$.
 
 \term{Coordinates.} Use integers $(x,y)$ with $|x|,|y|,|x+y|\le n-1$. Two queens share an attack line if they agree in any of the six labels below. Each step $(1,2)$ along a string increases every label.
 \[

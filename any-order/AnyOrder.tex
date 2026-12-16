@@ -15,14 +15,13 @@
 \date{16 December 2026}
 \maketitle
 
-On an $n\times n$ chessboard, place one rook in each row and column.
-How many different directions can the pairs of rooks determine? How many placements attain that maximum?
-Write $M_n=\seq{321531}(n)$ and $B_n=\seq{321532}(n)$ for these two numbers.
-A turn or reflection counts again if it changes the occupied squares.
+Place one rook in each row and column of an $n\times n$ board. To find a pair's \emph{direction},
+sort the absolute coordinate gaps and reduce the ratio. Thus $(2,1)$ and $(4,2)$ both give $(1,2)$.
 
-To find a \emph{direction}, take the absolute horizontal and vertical gaps, put the smaller first and reduce
-the ratio. For example, $(2,1)$ and $(4,2)$ both give $(1,2)$. We give a recurrence and a finite sum.
-Each answers both questions for every $n\ge1$.
+How many directions can we realize at once? How many boards tie for first?
+Write $M_n=\seq{321531}(n)$ and $B_n=\seq{321532}(n)$ for the answers.
+Count a turn or reflection again if it changes the occupied squares.
+A recurrence and a finite sum each give both answers for every $n\ge1$.
 
 \section{Count repeats}
 

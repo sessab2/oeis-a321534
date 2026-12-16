@@ -1,12 +1,10 @@
 # One puzzle, three ways to count
 
-Place one rook in each row and column of a square board. Join every pair with a line. How many different directions can you make?
-
-Sort the two gaps and reduce the ratio. A line two squares across and four down gives $(1,2)$, just like one across and two up. Each direction scores once.
+Place one rook in each row and column. Join every pair. To name a direction, sort the two absolute gaps and reduce their ratio. Two across and four down gives $(1,2)$, as does one across and two up.
 
 ![All 24 ways to place four nonattacking rooks. Two boards score one, ten score two, four score three and eight score four.](problems/figures/A321532.svg)
 
-Look at the highlighted row. The best score is **four**. There are **eight** boards with that score. They are all turns or reflections of **one** board.
+The highlighted row gives all three answers. **Eight boards** score **four**. They are rotations and reflections of **one shape**.
 
 | OEIS | Illustrated example | General result |
 | --- | --- | --- |
@@ -16,30 +14,30 @@ Look at the highlighted row. The best score is **four**. There are **eight** boa
 
 ## Find the score and the winners together
 
-Four rooks make six pairs. On each winning board four pairs supply new directions and two repeat old ones. **The fewest repeats win.**
+**The fewest repeats win.** Four rooks give six pairs. The winners use four directions, so two pairs repeat earlier directions.
 
-Fill one column at a time. Try all rows, allowing no repeats at first. Adding a rook can never undo a repeat, so stop an attempt as soon as it exceeds the allowance. Raise the allowance one at a time. The first positive count gives the number of winners.
+Fill each column in turn, trying every unused row. Allow no repeats at first. Stop a branch once it exceeds the allowance, since a repeat can never disappear. Increase the allowance one at a time. The first positive count gives all winners.
 
-The [two-page proof](any-order/AnyOrder.pdf) gives the recurrence and a second method that counts all scores in a single polynomial. For the picture above, read each row as a term. The exponent gives the score and the coefficient gives the number of boards.
+The [two-page proof](any-order/AnyOrder.pdf) also counts boards by score in one polynomial. Each row of the picture supplies a term. Read the exponent as the score and the coefficient as the number of boards.
 
 $$
 H_4(z)=2z+10z^2+4z^3+8z^4.
 $$
 
-[Lean](any-order/AnyOrder.lean) verifies the recurrence and the counts at every score. The polynomial formula has a separate written proof. Both methods can be expensive to evaluate. See the [programs and checks](any-order/README.md) and [REVTeX source](any-order/AnyOrder.tex).
+[Lean](any-order/AnyOrder.lean) checks the recurrence and score counts. The polynomial identity has a written proof. Both methods can be slow. See the [programs](any-order/README.md) and [REVTeX source](any-order/AnyOrder.tex).
 
 ## Why eight?
 
-A square has eight symmetries, but some placements look the same after a turn. The surprise is that a winning placement never does once the board is at least four squares wide.
+A board can look the same after a turn. A winner on a board of side four or more never does. [Try a swap](problems/A321534.md) to see how symmetry can cost points.
 
-[See the eight views and try a swap](problems/A321534.md), then read the [three-page proof](docs/EightImages.pdf). The [detailed argument](PROOF.md) follows the estimates used in [Lean](A321534.lean), including the finite checks that rely on the Lean compiler.
+[Short proof](docs/EightImages.pdf) · [Detailed estimates](PROOF.md) · [Lean proof with compiled finite checks](A321534.lean)
 
 ## How far have the counts been computed?
 
-At side 19 the three answers are **80 directions, 24 winning boards and 3 symmetry classes**. [Two exhaustive searches](order19/README.md) establish that the list is complete. [Lean checks the 24 examples](order19/Witnesses19.lean). The [table](order19/counts4-19.csv) gives all three counts for sides 4 through 19.
+At side 19 the answers are **80 directions, 24 winners and 3 classes**. [Lean checks the examples](order19/Witnesses19.lean). [Two exhaustive searches](order19/README.md) establish completeness.
 
-The [earlier computations](literature/directions.md) we found reach side 13 for the maximum and side 12 for the two winner counts.
+Our [table](order19/counts4-19.csv) covers sides 4–19. The [earlier computations](literature/directions.md) we found reach 13 for the maximum and 12 for both counts.
 
-Does the maximum divided by $n^2$ approach a limit? The [research notes](research/README.md) give bounds. Convergence remains open here.
+Does the maximum divided by $n^2$ converge? The [research notes](research/README.md) give bounds, leaving convergence open.
 
 [Illustrated problem index](README.md) · [Research scoreboard](SCOREBOARD.md) · [Verification](VERIFICATION.md)

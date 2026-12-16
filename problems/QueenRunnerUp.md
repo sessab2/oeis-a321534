@@ -1,6 +1,6 @@
 # How close can queens come to the maximum?
 
-For side $n\ge6$, the [winning board](A275815.md) in [OEIS A275815](https://oeis.org/A275815) has queens of one color all around the border and none inside. It offers $Q_n=8(n-2)^2$ moves. What is the largest score strictly below that?
+For $n\ge6$, the [filled border](A275815.md) wins [OEIS A275815](https://oeis.org/A275815) with $Q_n=8(n-2)^2$ moves. What score comes second?
 
 ![Two ten-by-ten boards scoring 507 moves. Removing a corner loses one arrival at eight destinations. Moving that queen inward loses eight arrivals at one destination. Both gain three arrivals at the corner.](figures/queen-runner-up.svg)
 
@@ -9,11 +9,11 @@ For side $n\ge6$, the [winning board](A275815.md) in [OEIS A275815](https://oeis
 Start with the full border on a ten-by-ten board. It scores $8\times64=512$.
 
 - **Remove a corner queen.** Eight interior squares on its diagonal each lose one move. Three queens can reach the new vacancy, giving $512-8+3=507$.
-- **Move that queen one step diagonally inward.** It can still reach every empty square farther down the diagonal. But its new square loses all eight incoming moves. The corner again gains three, so the score is also 507.
+- **Move it one step diagonally inward.** The queen still covers the diagonal, but its new square loses eight arrivals. The corner gains three. Again the score is 507.
 
 ## Which change is better?
 
-Removing a corner costs $n-5$ moves. Moving it inward costs five at every size. So removal wins on sides 6 through 9, the choices tie at 10, and moving inward wins from 11 onward.
+Removing a corner costs $n-5$ moves. Moving it inward costs five. Remove it on sides 6–9, take either option at 10 and move inward from 11 onward.
 
 No combination of changes does better. For every $n\ge6$ the second-highest score is
 
@@ -25,7 +25,7 @@ $$
 
 With no queens inside, every hole in the border costs at least $n-5$ moves. With queens inside, the proof bounds how many moves they can restore.
 
-At side six the maximum is unique, so the next score must be at least one move lower. For sides seven through eleven, Lean checks 255 sets of inequalities, one for each possible location of a chosen interior queen. Each check covers every way of filling the remaining squares. A general argument handles all larger boards.
+Uniqueness settles side six, where a loss of one suffices. For sides 7–11 Lean checks 255 cases, one per possible interior queen position. Each covers every choice on the remaining squares. A general argument handles larger boards.
 
 ## Read or verify
 

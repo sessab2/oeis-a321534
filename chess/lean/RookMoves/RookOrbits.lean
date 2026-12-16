@@ -50,7 +50,6 @@ def leader (w : Choices) : Bool :=
 
 def digits := List.finRange 8
 
-
 def words : List Choices :=
   digits.flatMap fun a => digits.flatMap fun b =>
     digits.flatMap fun c => digits.map fun d => quad a b c d
@@ -68,45 +67,37 @@ theorem words_all (w : Choices) : w ∈ words := by
   funext i j
   cases i <;> cases j <;> rfl
 
-theorem words_unique : words.Nodup := by
+/-- Blocks with different digits at corner (i,j) are disjoint. -/
+private theorem blocks_nodup (i j : Bool) {f : Digit → List Choices}
+    (read : ∀ a w, w ∈ f a → w i j = a) (unique : ∀ a, (f a).Nodup) :
+    (digits.flatMap f).Nodup := by
   have hd : digits.Nodup := by decide +kernel
-  apply List.pairwise_flatMap.mpr
-  constructor
-  · intro a _
-    apply List.pairwise_flatMap.mpr
-    constructor
-    · intro b _
-      apply List.pairwise_flatMap.mpr
-      constructor
-      · intro c _
-        apply List.pairwise_map.mpr
-        apply List.Pairwise.imp _ hd
-        intro d e ne eq
-        exact ne (congrFun (congrFun eq true) true)
-      · apply List.Pairwise.imp _ hd
-        intro c c' ne w hw v hv e
-        obtain ⟨d,_,rfl⟩ := List.mem_map.mp hw
-        obtain ⟨d',_,rfl⟩ := List.mem_map.mp hv
-        exact ne (congrFun (congrFun e true) false)
-    · apply List.Pairwise.imp _ hd
-      intro b b' ne w hw v hv e
-      obtain ⟨c,_,hc⟩ := List.mem_flatMap.mp hw
-      obtain ⟨d,_,rfl⟩ := List.mem_map.mp hc
-      obtain ⟨c',_,hc'⟩ := List.mem_flatMap.mp hv
-      obtain ⟨d',_,rfl⟩ := List.mem_map.mp hc'
-      exact ne (congrFun (congrFun e false) true)
-  · apply List.Pairwise.imp _ hd
-    intro a a' ne w hw v hv e
-    obtain ⟨b,_,hb⟩ := List.mem_flatMap.mp hw
-    obtain ⟨c,_,hc⟩ := List.mem_flatMap.mp hb
-    obtain ⟨d,_,rfl⟩ := List.mem_map.mp hc
-    obtain ⟨b',_,hb'⟩ := List.mem_flatMap.mp hv
-    obtain ⟨c',_,hc'⟩ := List.mem_flatMap.mp hb'
-    obtain ⟨d',_,rfl⟩ := List.mem_map.mp hc'
-    exact ne (congrFun (congrFun e false) false)
+  refine List.pairwise_flatMap.mpr ⟨fun a _ => unique a, List.Pairwise.imp ?_ hd⟩
+  intro a b ne w hw v hv eq
+  subst v
+  exact ne ((read a w hw).symm.trans (read b w hv))
+
+theorem words_unique : words.Nodup := by
+  unfold words
+  apply blocks_nodup false false
+  · simp only [List.mem_flatMap, List.mem_map]
+    rintro a _ ⟨b, _, c, _, d, _, rfl⟩
+    rfl
+  intro a
+  apply blocks_nodup false true
+  · simp only [List.mem_flatMap, List.mem_map]
+    rintro b _ ⟨c, _, d, _, rfl⟩
+    rfl
+  intro b
+  apply blocks_nodup true false
+  · simp only [List.mem_map]
+    rintro c _ ⟨d, _, rfl⟩
+    rfl
+  intro c
+  have hd : digits.Nodup := by decide +kernel
+  exact hd.map _ (fun _ _ ne eq => ne (congrFun (congrFun eq true) true))
 
 def leaders := words.filter leader
-
 
 theorem image_spec {w v : Choices} :
     v ∈ images w ↔ ∃ s a b, act s a b w = v := by
@@ -159,7 +150,6 @@ theorem leaders_cover (w : Choices) : ∃ v, v ∈ leaders ∧ v ∈ images w :=
 theorem leaders_separate {w v : Choices} (hw : w ∈ leaders)
     (hv : v ∈ leaders) (h : v ∈ images w) : w = v :=
   key_inj (Nat.le_antisymm ((chosen.mp hw) _ h) ((chosen.mp hv) _ (image_symm h)))
-
 
 /-! ## The action on actual squares -/
 
@@ -264,7 +254,6 @@ theorem layout_orbit {n : Nat} (hn : 8 ≤ n) (u v : Choices) :
   · rintro ⟨s,a,b,rfl⟩
     exact ⟨s,a,b,(layout_act hn u s a b).symm⟩
 
-
 set_option maxHeartbeats 8000000 in
 set_option maxRecDepth 12000 in
 theorem six_ten : leaders.length = 610 := by decide +kernel
@@ -274,7 +263,6 @@ set_option maxRecDepth 12000 in
 theorem profile :
     [0,1,2,3,4].map (fun j => (words.filter fun w => decide (extra w = j)).length)
       = [1296,1728,864,192,16] := by decide +kernel
-
 
 def representatives (n : Nat) := leaders.map (layout n)
 

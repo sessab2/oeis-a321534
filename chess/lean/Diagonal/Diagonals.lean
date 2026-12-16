@@ -66,16 +66,8 @@ theorem mapped_bound {u v : α → β} {xs : List α}
 omit [DecidableEq β] in
 theorem nodup_mapped {u : α → β} {xs : List α} (d : xs.Nodup)
     (inj : ∀ x ∈ xs, ∀ y ∈ xs, u x = u y → x = y) : (xs.map u).Nodup := by
-  induction xs with
-  | nil => simp
-  | cons x xs ih =>
-    rw [List.map_cons, List.nodup_cons]
-    refine ⟨?_, ih (List.nodup_cons.mp d).2
-      (fun y hy z hz => inj y (.tail _ hy) z (.tail _ hz))⟩
-    intro h
-    obtain ⟨y, hy, e⟩ := List.mem_map.mp h
-    have eq := inj y (.tail _ hy) x (.head _) e
-    exact (List.nodup_cons.mp d).1 (eq ▸ hy)
+  apply List.pairwise_map.mpr
+  exact List.Pairwise.imp_of_mem (fun ha hb ne eq => ne (inj _ ha _ hb eq)) d
 
 end Counting
 
@@ -125,24 +117,23 @@ private theorem redirect_le (hp : p ∈ R) (hx : x ∈ R) (h : c x ≠ c p)
   apply mapped_bound
   intro y hy z hz eq
   simp only [List.mem_filter, bne_iff_ne] at hy hz
+  have away {i : Nat} (e : c i = c x) : i ≠ p :=
+    fun b => h (e.symm.trans (congrArg c b))
+  -- A redirected edge cannot share its label with an edge still based at x.
+  have disjoint {i j : Nat} (hi : i ∈ R) (hj : j ∈ R)
+      (ix : i ≠ x) (jx : j ≠ x) (e : c i = c x) : f p i ≠ f x j := by
+    intro t
+    rcases up i hi (away e) x hx j hj (Ne.symm jx) t with ⟨px,_⟩|⟨_,ix'⟩
+    · exact h (congrArg c px.symm)
+    · exact ix ix'
   unfold redirected at eq
   split at eq <;> split at eq
   · rename_i ey ez
-    have ep : y ≠ p := fun b => h (ey.symm.trans (congrArg c b))
-    rcases up y hy.1 ep p hp z hz.1 (fun b => h (ez.symm.trans (congrArg c b.symm))) eq
-        with ⟨_,e⟩|⟨_,e⟩
+    rcases up y hy.1 (away ey) p hp z hz.1 (Ne.symm (away ez)) eq with ⟨_,e⟩|⟨_,e⟩
     · rw [e]
-    · contradiction
-  · rename_i ey _
-    have ep : y ≠ p := fun b => h (ey.symm.trans (congrArg c b))
-    rcases up y hy.1 ep x hx z hz.1 (Ne.symm hz.2) eq with ⟨e,_⟩|⟨_,e⟩
-    · exact (h (congrArg c e.symm)).elim
-    · exact (hy.2 e).elim
-  · rename_i _ ez
-    have ep : z ≠ p := fun b => h (ez.symm.trans (congrArg c b))
-    rcases up z hz.1 ep x hx y hy.1 (Ne.symm hy.2) eq.symm with ⟨e,_⟩|⟨_,e⟩
-    · exact (h (congrArg c e.symm)).elim
-    · exact (hz.2 e).elim
+    · exact (away ey e).elim
+  · exact (disjoint hy.1 hz.1 hy.2 hz.2 (by assumption) eq).elim
+  · exact (disjoint hz.1 hy.1 hz.2 hy.2 (by assumption) eq.symm).elim
   · exact eq
 
 private theorem redirect_into (hp : p ∈ R) (hx : x ∈ R) (h : c x ≠ c p)
@@ -486,17 +477,16 @@ theorem score_one (hx : x ∈ R) : score R (one x) = 1 + (star ratio R x).length
 
 theorem exists_best (nonempty : 0 < R.length) :
     ∃ x ∈ R, collisions R x = best R ∧ ∀ y ∈ R, collisions R y ≤ best R := by
-  have ne : R.map (collisions R) ≠ [] := List.length_pos_iff.mp (by simpa)
-  have h : ∃ v, (R.map (collisions R)).max? = some v := by
-    cases eq : (R.map (collisions R)).max? with
-    | none => exact (ne (List.max?_eq_none_iff.mp eq)).elim
-    | some v => exact ⟨v,rfl⟩
-  obtain ⟨_,h⟩ := h
-  obtain ⟨mem,mx⟩ := List.max?_eq_some_iff.mp h
-  obtain ⟨x,hx,e⟩ := List.mem_map.mp mem
-  unfold best
-  rw [h]
-  exact ⟨x,hx,e,fun y hy => mx _ (List.mem_map.mpr ⟨y,hy,rfl⟩)⟩
+  cases h : (R.map (collisions R)).max? with
+  | none =>
+    have empty := List.max?_eq_none_iff.mp h
+    simp [List.length_pos_iff.mp nonempty] at empty
+  | some v =>
+    obtain ⟨mem,mx⟩ := List.max?_eq_some_iff.mp h
+    obtain ⟨x,hx,e⟩ := List.mem_map.mp mem
+    unfold best
+    rw [h]
+    exact ⟨x,hx,e,fun y hy => mx _ (List.mem_map.mpr ⟨y,hy,rfl⟩)⟩
 
 theorem split_one (d : R.Nodup) (size : 2 ≤ R.length) (hx : x ∈ R) :
     Split R (one x) := by
@@ -619,16 +609,14 @@ def test (n : Nat) := (choices (radii n)).all (checkColor (radii n))
 
 private theorem cut_size_agrees {a : Color} (e : ∀ x ∈ R, a x = c x) :
     (cut ratio R a).length = (cut ratio R c).length := by
-  apply Nat.le_antisymm
-  · apply subset_size (unique_nodup _)
-    intro l h
-    obtain ⟨x,hx,y,hy,ne,rfl⟩ := mem_cut.mp h
-    rw [e _ hy, e _ hx] at ne
-    exact mem_cut.mpr ⟨_,hx,_,hy,ne,rfl⟩
-  · apply subset_size (unique_nodup _)
-    intro l h
-    obtain ⟨x,hx,y,hy,ne,rfl⟩ := mem_cut.mp h
-    exact mem_cut.mpr ⟨_,hx,_,hy,by rw [e _ hy, e _ hx]; exact ne,rfl⟩
+  unfold cut
+  congr 2
+  rw [List.flatMap_def, List.flatMap_def]
+  apply congrArg List.flatten
+  apply List.map_congr_left
+  intro x hx
+  apply congrArg (List.map (ratio x))
+  exact List.filter_congr fun y hy => by rw [e x hx, e y hy]
 
 theorem test_sound {n : Nat} (pass : test n = true) : Strict (radii n) := by
   intro c hs hn
@@ -654,11 +642,15 @@ theorem test_sound {n : Nat} (pass : test n = true) : Strict (radii n) := by
 /-- The exhaustive small-order check uses compiler evaluation. -/
 theorem small : ∀ n : Fin 22, test n.val = true := by native_decide
 
-theorem strict_radii (h : Ramanujan) (n : Nat) : Strict (radii n) := by
+private theorem strict_at (n : Nat) (primes : 11 ≤ top n → PrimePair (top n)) :
+    Strict (radii n) := by
   by_cases big : 11 ≤ top n
-  · exact prime_case (h _ big) big
+  · exact prime_case (primes big) big
   · unfold top at big
     exact test_sound (small ⟨n,by split at big <;> omega⟩)
+
+theorem strict_radii (h : Ramanujan) (n : Nat) : Strict (radii n) :=
+  strict_at n (h _)
 
 theorem minimum {n : Nat} (h : Strict (radii n)) (hn : 4 ≤ n) :
     (∃ x ∈ radii n, Split (radii n) (one x) ∧ score (radii n) (one x) = n/2 - best (radii n)) ∧
@@ -713,16 +705,18 @@ theorem gap_sorted (h : a < b) :
 
 theorem classes (ab : a ≠ b) (uv : u ≠ v) :
     gap a b = gap u v ↔ ratio a b = ratio u v := by
-  by_cases l : a < b <;> by_cases h : u < v
-  · rw [gap_sorted l,gap_sorted h,gap_classes l h]
-  · have k : v < u := by omega
-    rw [gap_comm u v,ratio_symm u v,gap_sorted l,gap_sorted k,gap_classes l k]
-  · have k : b < a := by omega
-    rw [gap_comm a b,ratio_symm a b,gap_sorted k,gap_sorted h,gap_classes k h]
-  · have k : b < a := by omega
-    have t : v < u := by omega
-    rw [gap_comm a b,ratio_symm a b,gap_comm u v,ratio_symm u v,
-      gap_sorted k,gap_sorted t,gap_classes k t]
+  have ordered {x y : Nat} (ne : x ≠ y) :
+      min x y < max x y ∧ gap x y = gap (min x y) (max x y) ∧
+      ratio x y = ratio (min x y) (max x y) := by
+    by_cases h : x ≤ y
+    · rw [Nat.min_eq_left h, Nat.max_eq_right h]
+      exact ⟨by omega,rfl,rfl⟩
+    · have h' : y ≤ x := by omega
+      rw [Nat.min_eq_right h', Nat.max_eq_left h']
+      exact ⟨by omega,gap_comm ..,ratio_symm ..⟩
+  obtain ⟨l,g,r⟩ := ordered ab
+  obtain ⟨h,g',r'⟩ := ordered uv
+  rw [g,g',r,r',gap_sorted l,gap_sorted h,gap_classes l h]
 
 def pairs (R : List Nat) (c : Color) :=
   R.flatMap fun x => (R.filter fun y => c y != c x).map (Prod.mk x)
@@ -898,7 +892,7 @@ theorem on_axis (hi : i < n) (hj : j < n) (ne : i ≠ j)
     unfold board
     rw [eq]
     split
-    · unfold mirror dist; omega
+    · exact dist_mirror hi hj
     · rfl
   have pos : 0 < dist i j := by unfold dist; omega
   unfold between axis
@@ -992,15 +986,17 @@ theorem isolated_board (iso : Isolated (radii n) c) (eq : ∀ i, i < n → p i =
 
 1. A board switching one radius attains the divisor prediction.
 2. Every mixed diagonal board scores at least the prediction.
-3. Equality forces that single-radius pattern, up to switching the colors.
-
-This first version takes the strict inequality for non-singleton cuts as input. -/
-theorem physical_reduction (h : Strict (radii n)) (hn : 4 ≤ n) :
+3. Equality forces that single-radius pattern, up to switching the colors. -/
+abbrev PhysicalMinimum (n : Nat) : Prop :=
     (∃ x ∈ radii n, DiagonalBoard n (board n (one x)) ∧ Mixed n (board n (one x)) ∧
       (directions n (board n (one x))).length = n/2 - best (radii n)) ∧
     (∀ p, DiagonalBoard n p → Mixed n p →
       n/2 - best (radii n) ≤ (directions n p).length ∧
-      ((directions n p).length = n/2 - best (radii n) → SingleRadius n p)) := by
+      ((directions n p).length = n/2 - best (radii n) → SingleRadius n p))
+
+/-- It suffices to show that every cut with no singleton side loses to a star. -/
+theorem physical_reduction (h : Strict (radii n)) (hn : 4 ≤ n) :
+    PhysicalMinimum n := by
   have big : 2 ≤ n := by omega
   obtain ⟨⟨x,hx,s,e⟩,lb,only⟩ := minimum h hn
   refine ⟨⟨x,hx,board_valid ..,(mixed_split ..).mpr s, (geometric_score big _).trans e⟩,?_⟩
@@ -1016,20 +1012,12 @@ theorem physical_reduction (h : Strict (radii n)) (hn : 4 ≤ n) :
 /-- General geometric theorem using two primes only at this one radius bound.
 No native computation is needed for this implication. -/
 theorem physical_from_primes (hn : 4 ≤ n) (large : 11 ≤ top n) (pp : PrimePair (top n)) :
-    (∃ x ∈ radii n, DiagonalBoard n (board n (one x)) ∧ Mixed n (board n (one x)) ∧
-      (directions n (board n (one x))).length = n/2 - best (radii n)) ∧
-    (∀ p, DiagonalBoard n p → Mixed n p →
-      n/2 - best (radii n) ≤ (directions n p).length ∧
-      ((directions n p).length = n/2 - best (radii n) → SingleRadius n p)) :=
+    PhysicalMinimum n :=
   physical_reduction (prime_case pp large) hn
 
 /-- Full all-order statement under Ramanujan's two-prime bound. -/
 theorem physical_minimum (h : Ramanujan) (hn : 4 ≤ n) :
-    (∃ x ∈ radii n, DiagonalBoard n (board n (one x)) ∧ Mixed n (board n (one x)) ∧
-      (directions n (board n (one x))).length = n/2 - best (radii n)) ∧
-    (∀ p, DiagonalBoard n p → Mixed n p →
-      n/2 - best (radii n) ≤ (directions n p).length ∧
-      ((directions n p).length = n/2 - best (radii n) → SingleRadius n p)) :=
+    PhysicalMinimum n :=
   physical_reduction (strict_radii h n) hn
 
 /-! ## An independent finite certificate for the prime premise -/
@@ -1042,14 +1030,10 @@ private theorem primeTest_sound {p : Nat} (hp : primeTest p = true) : IsPrime p 
     List.mem_range, Bool.or_eq_true, Bool.not_eq_true'] at hp
   refine ⟨hp.1,?_⟩
   intro d hd
-  have dp := Nat.le_of_dvd (by have := hp.1; omega) hd
+  have pos : 0 < p := Nat.lt_trans (by decide) hp.1
+  have dp := Nat.le_of_dvd pos hd
   by_cases lt : d < p
-  · have nz : d ≠ 0 := by
-      intro e
-      have := hp.1
-      subst d
-      simp at hd
-      omega
+  · have := Nat.pos_of_dvd_of_pos hd pos
     rcases hp.2 d lt with t|t
     · left; omega
     · simp [hd] at t
@@ -1087,16 +1071,8 @@ theorem certified_interval : ∀ N, 11 ≤ N → N ≤ 1243881 → PrimePair N :
 
 /-- A second route using only finite certificates. No number-theory premise. -/
 theorem physical_certified (hn : 4 ≤ n) (upper : top n ≤ 1243881) :
-    (∃ x ∈ radii n, DiagonalBoard n (board n (one x)) ∧ Mixed n (board n (one x)) ∧
-      (directions n (board n (one x))).length = n/2 - best (radii n)) ∧
-    (∀ p, DiagonalBoard n p → Mixed n p →
-      n/2 - best (radii n) ≤ (directions n p).length ∧
-      ((directions n p).length = n/2 - best (radii n) → SingleRadius n p)) := by
-  apply physical_reduction _ hn
-  by_cases big : 11 ≤ top n
-  · exact prime_case (certified_interval _ big upper) big
-  · unfold top at big
-    exact test_sound (small ⟨n,by split at big <;> omega⟩)
+    PhysicalMinimum n :=
+  physical_reduction (strict_at n fun big => certified_interval _ big upper) hn
 
 #print axioms strict_star
 #print axioms gap_classes
