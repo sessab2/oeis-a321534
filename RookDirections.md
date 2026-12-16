@@ -38,6 +38,8 @@ A square has eight symmetries, but some placements look the same after a turn. T
 
 At side 19 the three answers are **80 directions, 24 winning boards and 3 symmetry classes**. [Two exhaustive searches](order19/README.md) establish that the list is complete. [Lean checks the 24 examples](order19/Witnesses19.lean). The [table](order19/counts4-19.csv) gives all three counts for sides 4 through 19.
 
+The [earlier computations](literature/directions.md) we found reach side 13 for the maximum and side 12 for the two winner counts.
+
 Does the maximum divided by $n^2$ approach a limit? The [research notes](research/README.md) give bounds. Convergence remains open here.
 
-[Illustrated problem index](README.md) · [Verification](VERIFICATION.md)
+[Illustrated problem index](README.md) · [Research scoreboard](SCOREBOARD.md) · [Verification](VERIFICATION.md)

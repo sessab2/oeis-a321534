@@ -4,11 +4,13 @@
 
 ![The path on a 10-by-10 board appears beside a second board numbering the same 62 squares in order.](../../problems/figures/Ten.svg)
 
+[Jeff Sponaugle](https://oeis.org/A003192) established the maxima for sides 10–14 on 25 November 2026 by a row-by-row computation. Our search also [counts all ties](../../literature/knight.md) at side ten.
+
 ## An example with 61 moves
 
 A path visits each square at most once. Draw each move as a straight segment between square centers. Only consecutive segments may meet, at their shared endpoint. Count the jumps, so the picture with 62 numbered squares gives 61 moves.
 
-Robin Merson already achieved this length in 1990–91, as [G. P. Jelliss records](https://mayhematics.com/t/2n.htm). We found the example above independently using a beam search, which keeps the most promising partial paths at each length. Its coordinates are in [Ten.lean](../lean/Uncrossed/Ten.lean). Lean verifies the example by kernel reduction. The [drawing program](../../problems/generate_ten.py) reads those same coordinates and checks the moves and intersections independently.
+Robin Merson already achieved this length in 1990, as [G. P. Jelliss records](https://mayhematics.com/t/2n.htm). We found the example above independently using a beam search, which keeps the most promising partial paths at each length. Its coordinates are in [Ten.lean](../lean/Uncrossed/Ten.lean). Lean verifies the example by kernel reduction. The [drawing program](../../problems/generate_ten.py) reads those same coordinates and checks the moves and intersections independently.
 
 ## Why 62 moves are impossible
 

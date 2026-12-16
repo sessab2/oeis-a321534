@@ -2,7 +2,7 @@
 
 ![A 32 by 32 board with 30 diagonal rooks. The rooks in rows 10 and 22 have exchanged columns. Fourteen reduced directions appear alongside.](../../problems/figures/MinimumDirections.svg)
 
-[Try one swap](../../problems/MinimumDirections.md) · [All problems](../../README.md)
+[Try one swap](../../problems/MinimumDirections.md) · [Earlier work](../../literature/directions.md) · [All problems](../../README.md)
 
 [Diagonals.pdf](Diagonals.pdf) gives a theorem and a conjecture inspired by Peter Kagey's [A321531](https://oeis.org/A321531) and [A321532](https://oeis.org/A321532). The original questions ask about a maximum. Here the quantity L(n) is the smallest score of a noncollinear placement. It starts at n = 3, with L(3) = 2. We use n ≥ 4 in the paper because the two-diagonal restriction first permits noncollinear boards there.
 

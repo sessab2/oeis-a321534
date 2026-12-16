@@ -2,7 +2,7 @@
 
 ![A seven by seven board with alternating rows and an eight by eight board with column pairs labeled A, A, B, B. Green kings occupy odd rows and orange kings occupy even rows.](../../problems/figures/A390419.svg)
 
-[From six boards to 1,550](../../problems/A390419.md) · [All problems](../../README.md)
+[From six boards to 1,550](../../problems/A390419.md) · [Earlier work](../../literature/kings.md) · [All problems](../../README.md)
 
 [OEIS A390419](https://oeis.org/A390419), by Hamidreza Maleki Tirabadi, counts ways to put $k$ nonattacking kings in each row. Different sets of occupied squares count separately, even when one is a reflection of another. Prescribing the column counts too leads to the [balanced kings problem](../BalancedKings/README.md).
 

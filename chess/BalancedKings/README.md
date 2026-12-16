@@ -8,6 +8,8 @@ Each row and each column must hold $k$ kings. No two may touch, even diagonally.
 
 Start with [the one-page proof](Kings.pdf) for the two patterns. [BalancedKings.pdf](BalancedKings.pdf) constructs solutions on every larger board and studies how quickly the count grows. The related [row-only problem](../RowKings/README.md) allows 1,550 placements on the same eight-by-eight board.
 
+The minimum size and both patterns were proved in [*Parks*, Theorem 3](https://arxiv.org/pdf/2411.02251#page=7). The [literature review](../../literature/kings.md) treats the larger boards and growth estimates separately.
+
 ## Which claims have been checked?
 
 | Claim | Proof |

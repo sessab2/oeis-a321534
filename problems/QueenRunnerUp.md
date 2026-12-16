@@ -31,4 +31,4 @@ At side six the maximum is unique, so the next score must be at least one move l
 
 [Written proof](../chess/Moves/RunnerUp.pdf) · [Lean theorem](../chess/lean/Border/RunnerAll.lean) · [Verification guide](../chess/lean/Border/RunnerUp.md) · [Independent certificate check](../chess/lean/Border/check_credits.py)
 
-Back to [problem index](../README.md)
+[Problem index](../README.md) · [Earlier work](../literature/moves.md) · [Research scoreboard](../SCOREBOARD.md)

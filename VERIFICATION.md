@@ -1,5 +1,7 @@
 # Verifying the rook results
 
+[Research scoreboard](SCOREBOARD.md) · [Earlier work on rook directions](literature/directions.md) · [All chess proofs](chess/README.md)
+
 For the recurrence and the two polynomial formulas, see [the all-orders guide](any-order/README.md). The symmetry proof, the finite searches and the combined verification commands are described below.
 
 ## The idea in one swap

@@ -235,7 +235,7 @@ $$
 
 [OEIS {name}](https://oeis.org/{name}) · [Two-page proof](../chess/Tours/Tours.pdf) · [Lean verification](../chess/lean/Tours/README.md) · [All nine identities](../chess/lean/Tours/Series.lean)
 
-Back to [problem index](../README.md)
+[Problem index](../README.md) · [Earlier work](../literature/tours.md) · [Research scoreboard](../SCOREBOARD.md)
 """
     (BASE / (name + ".md")).write_text(page_text, encoding="utf-8")
 

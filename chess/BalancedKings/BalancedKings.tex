@@ -176,7 +176,7 @@ For every $k\ge1$, is $P_{n+1,k}>P_{n,k}$ for all $n\ge4k$? Equivalently, does
 \]
 always hold in this range? The first correction is negative for $k\ge2$ and vanishes for $k=1$. A negative correction alone does not prove monotonicity. Page 5 proves eventual monotonicity.
 
-\smallskip\noindent{\small AI-assisted draft for independent review. No priority claim is intended.}
+\smallskip\noindent{\small The leading term also follows from Bender and Canfield (1999), Theorem 1. See the \href{https://github.com/sessab2/oeis-a321534/blob/main/literature/kings.md}{comparison}. AI-assisted draft for review.}
 \newpage
 \section{How much of monotonicity can we prove?}
 
@@ -205,5 +205,5 @@ Write $a_n=T(n,1)$ and $a_0=1$. A permutation is legal if consecutive values nev
 \]
 Start with $a_4=2$, $a_5=14$, $a_6=90$. For $n\ge7$, if $a_{n-1}>(n-1)a_{n-2}$ and $a_{n-2}>(n-2)a_{n-3}$, the recurrence gives $a_n-na_{n-1}>3a_{n-3}+(n-3)a_{n-4}\ge0$. This proves strict increase by induction. \hfill$\square$
 
-\smallskip\noindent{\small The conjecture concerns \emph{every} $n\ge4k$ for $k\ge2$. The argument above gives no explicit cutoff.}
+\smallskip\noindent{\small For an earlier proof at $k=1$ see \href{https://theoremdb.org/records/R1696/}{TheoremDB R1696}. For $k\ge2$ the conjecture from $n=4k$ remains open here.}
 \end{document}

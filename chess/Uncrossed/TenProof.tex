@@ -26,7 +26,7 @@
 How long can a knight travel on an empty $10\times10$ board without revisiting a square or crossing its own path? Draw each jump as a straight segment between the square centers. Two consecutive jumps meet at their shared endpoint. All other intersections are forbidden.
 
 \topic{Result.} The maximum is \textbf{61 moves}, the value at $n=10$ of
-\href{https://oeis.org/A003192}{OEIS A003192}. Robin Merson achieved this length in 1990--91. We give an independently found example checked in Lean and a computer-assisted proof that a longer path is impossible.
+\href{https://oeis.org/A003192}{OEIS A003192}. Robin Merson drew a route in 1990. Jeff Sponaugle proved optimality in November 2026. We give a second proof by exhaustive search and classify all the routes that tie.
 
 \begin{center}
 \begin{tikzpicture}[x=.74cm,y=-.74cm,line join=round]
@@ -128,5 +128,5 @@ The first run leaves no candidates. The second omits cycle detection while build
 
 \small\topic{Reproduction.} Compile \texttt{ten.cpp} with a C++17 compiler. Run it first without options, then with \texttt{--late} to allow cycles and with \texttt{--classify} to count all optima. Lean 4.24.0 checks the lower bound in \texttt{Ten.lean} using the path definition in \texttt{Uncrossed.lean}. The upper bound relies on the C++ enumeration.
 
-\topic{Source.} G. P. Jelliss, \href{https://mayhematics.com/t/2n.htm}{\emph{Non-Intersecting Paths}}, with Robin Merson's examples. This AI-assisted work is offered for independent review. No priority claim is made.
+\topic{Sources.} G.~P. Jelliss, \href{https://mayhematics.com/t/2n.htm}{\emph{Non-Intersecting Paths}}. J.~Sponaugle, \href{https://oeis.org/A003192}{A003192}, 25 November 2026, and \href{https://oeis.org/A003192/a003192.txt}{optimal paths for sides 3--14}. AI-assisted work for review.
 \end{document}

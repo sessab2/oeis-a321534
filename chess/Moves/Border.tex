@@ -134,5 +134,5 @@ Queens & 0 (2)&4 (6)&17 (8)&40 (18)&76 (2)&128 (1)\\
 \end{center}
 The search chooses occupied or empty at each square. For each line give every square still available as a destination two moves, subtracting one for each end from which a source is already impossible. With the board fixed this count is exact. The bound also uses the larger of $\ell-1$ and $2(\ell-2)$ from page 1. It discards a partial board only if its upper bound falls strictly below the best known score.
 
-\smallskip\noindent{\small Peter Kagey introduced both entries. Chai Wah Wu recorded the border construction. A separate \href{https://lefttosolve.com/a/ahrazzle}{Lean proof effort for A275815} predates this AI-assisted draft for independent review. No priority is claimed.}
+\smallskip\noindent{\small P.~Kagey introduced both entries. C.~W. Wu gave the construction. Earlier Lean proofs by math0 cover the \href{https://github.com/Foundation-0/math0/tree/main/results/oeis-a278212}{bishop identity} and \href{https://github.com/Foundation-0/math0/tree/main/results/oeis-a275815}{queen maximum} (October 2026). This AI-assisted proof also gives uniqueness.}
 \end{document}

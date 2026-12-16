@@ -129,5 +129,5 @@ A final step enlarges the range if it sets a new maximum or minimum. A new maxim
 \]
 Substituting separately for even and odd $k$ gives $S_k=(2k+1+(k\bmod 2))\binom{k}{\lfloor k/2\rfloor}-2^k$.
 
-\smallskip\noindent{\small\textbf{Verification.} In Lean 4.24, \texttt{Walks.lean} proves (1), \texttt{Counts.lean} and \texttt{Series.lean} check the tables, and \texttt{Sharp.lean} proves the cutoff and numerator degree. The largest enumerations use Lean's native compiler. The closed expressions for the last coefficient in this section are proved here by hand. AI-assisted work for independent review.}
+\smallskip\noindent{\small\textbf{Verification.} All nine fixed identities have \href{https://github.com/sessab2/oeis-a321534/blob/main/literature/tours.md}{earlier Lean proofs} (November 2026). Here Lean 4.24 checks (1), the tables, the exact cutoff and the numerator degree. Large counts use the native compiler. The last coefficient formulas are proved by hand. AI-assisted work for review.}
 \end{document}

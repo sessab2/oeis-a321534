@@ -1,10 +1,10 @@
-# Candidate OEIS updates and three questions
+# Open questions and companion counts
 
-These are review notes. Check the current entries, supporting arguments and code before proposing any change. The proofs and programs were developed with OpenAI ChatGPT (Codex). Several underlying questions or formulas have prior work. No priority is claimed.
+See the [scoreboard](../SCOREBOARD.md) for the scope of each proof and the [literature review](../literature/README.md) for prior results. These AI-assisted notes are for review before any proposed OEIS change.
 
 ## Two questions from the OEIS
 
-- [A003192](https://oeis.org/A003192) asks for the maximum number of uncrossed knight moves. The [10 × 10 proof](Uncrossed/README.md) combines a checked 61-move route with exhaustive search. The [general bounds](lean/Uncrossed/Dense.md) show that the number of missed squares grows linearly. We have no exact formula for every size.
+- [A003192](https://oeis.org/A003192) asks for the maximum number of uncrossed knight moves. Jeff Sponaugle established the maxima for sides 10–14 in November 2026. The [10 × 10 search](Uncrossed/README.md) also finds one winning shape. The [bounds](lean/Uncrossed/Dense.md) show that the number of missed squares grows linearly with the side length. An exact formula for every size remains open here.
 - [A309746](https://oeis.org/A309746) asks whether every hexagon of side at least 12 admits a full set of nonattacking queens. We have [full placements](HexQueens/README.md) for sides 12 through 60 and [infinitely many more sizes](HexQueens/Growth.md). We can [leave at most six rows empty](lean/HexQueens/NearFull.md) for every side from 12. The full conjecture remains open here.
 
 ## Rook moves
@@ -24,7 +24,7 @@ The [Lean proofs](lean/RookMoves/README.md) cover the maximum at every order and
 
 ## Balanced kings
 
-For positive $k$, [A387098](https://oeis.org/A387098) has a nonzero count precisely at $n\ge4k$ and at the exceptional $(1,1)$. There are two boards at $4k$. Both facts are [verified in Lean](BalancedKings/KingsComplete.lean). For each fixed $k$ the separate [asymptotic argument](BalancedKings/BalancedKings.pdf) gives
+For positive $k$, [A387098](https://oeis.org/A387098) has a nonzero count precisely at $n\ge4k$ and at the exceptional $(1,1)$. There are two boards at $4k$. The lower bound on size and the two equality cases are [due to earlier work](../literature/kings.md). Both facts are [verified in Lean](BalancedKings/KingsComplete.lean). For each fixed $k$ the separate [asymptotic argument](BalancedKings/BalancedKings.pdf) gives
 
 $$
 T(n,k)\sim \frac{(nk)!}{(k!)^{2n}}\,e^{-(3k-1)^2/2}.
@@ -36,6 +36,6 @@ $$
 
    2, 2, 2, 3, 3, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 10, 10, 11, 11, 12, 12.
 
-2. **More room for kings.** Does $(k!)^{2n}T(n,k)/(nk)!$ increase strictly at every step from $n=4k$ onward? Page 5 of [BalancedKings.pdf](BalancedKings/BalancedKings.pdf) proves this for $k=1$ and eventually for each fixed $k\ge2$. The open part is the uniform starting point.
+2. **More room for kings.** Does $(k!)^{2n}T(n,k)/(nk)!$ increase strictly at every step from $n=4k$ onward? Page 5 of [BalancedKings.pdf](BalancedKings/BalancedKings.pdf) proves this for $k=1$ and eventually for each fixed $k\ge2$. The $k=1$ case has an [earlier proof](https://theoremdb.org/records/R1696/). The open part is the starting point for all $k\ge2$.
 
 3. **Sixfold symmetry.** For the hexagonal queens of [A309746](https://oeis.org/A309746), let $S(n)$ count placements fixed under a 60-degree rotation. Is $S(3t+1)>0$ for every $t\ge8$ with $t\equiv0,1\pmod4$? The [certificates](HexQueens/certificates.txt) cover the permitted cases through $t=43$. The [paper](HexQueens/HexQueens.pdf) proves the congruence restriction and supplies infinitely many examples. This is a more restrictive placement condition than the original question.

@@ -2,7 +2,7 @@
 
 Place one rook in each row and column of a square board. Exclude placements where every rook lies on one line. How few different directions can the pairs of rooks determine?
 
-Use the scoring rule from [OEIS A321531](https://oeis.org/A321531). Take the two absolute gaps between a pair of rooks, put the smaller first and divide out their common factor. Gaps of 6 and 2 therefore give the label $(1,3)$. The OEIS entry asks for the maximum. The minimum is a separate question.
+Use the scoring rule from [OEIS A321531](https://oeis.org/A321531). Take the two absolute gaps between a pair of rooks, put the smaller first and divide out their common factor. Gaps of 6 and 2 therefore give the label $(1,3)$. Peter Kagey also [asked about the minimum](https://peterkagey.com/problems/030/). We exclude straight lines because they give just one direction.
 
 ![A 32 by 32 board with 30 diagonal rooks. The rooks in rows 10 and 22 have exchanged columns. Fourteen reduced directions appear alongside.](figures/MinimumDirections.svg)
 
@@ -22,4 +22,4 @@ The [combinatorial proof](../chess/Diagonals/NearDiagonal.pdf) uses a [C++ check
 
 **Open question.** Does one swap always attain the [unrestricted minimum](../chess/Diagonals/README.md), even when the competing boards have few rooks on either diagonal?
 
-Back to [problem index](../README.md)
+[Problem index](../README.md) · [Earlier work](../literature/directions.md) · [Research scoreboard](../SCOREBOARD.md)

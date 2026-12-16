@@ -36,8 +36,7 @@ Let $T(n,k)$ count placements of kings on an $n\times n$ board with exactly $k$ 
 \[
   \boxed{\quad T(n,k)=0\quad\text{if } n<4k,\qquad T(4k,k)=2.\quad}
 \]
-This proves the conjecture and the count at equality recorded by Hamidreza Maleki Tirabadi in
-\href{https://oeis.org/A387098}{OEIS A387098}.
+This result for \href{https://oeis.org/A387098}{OEIS A387098} is the square case of Minevich et al., \href{https://arxiv.org/abs/2411.02251}{\emph{Parks}, Theorem 3} (2024). Their trees play the role of kings.
 
 \term{Why the board must be this wide.} For $n=1$ the result is immediate. Suppose $n\ge2$. Choose a king in column 2 and consider its row together with any neighboring row. The $2k$ kings in these two rows occupy distinct columns, no two consecutive. The first column they use must therefore be column 2. Counting a gap of at least two between successive columns, we get
 \[

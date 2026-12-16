@@ -1,10 +1,10 @@
 # Chessboard proofs and conjectures
 
-For worked examples, see the [illustrated problem index](../README.md). The [rook directions overview](../RookDirections.md) covers A321531, A321532 and A321534.
+[Illustrated index](../README.md) · [Research scoreboard](../SCOREBOARD.md) · [Earlier work](../literature/README.md) · [Rook directions](../RookDirections.md)
 
 Start with [ChessProofs.pdf](ChessProofs.pdf). Its opening page links to sixteen short papers. The original PDFs and REVTeX sources are included in the topic folders. For each problem the Lean guide describes the board model, names the theorems and gives the commands to check them.
 
-| Papers and computations | What Lean verifies | Guide |
+| Papers and computations | What the proofs establish | Guide |
 |---|---|---|
 | [Short knight tours](Tours/README.md) | Nine exact formulas and generating functions. For both pieces with $k\ge2$ moves, the quadratic begins exactly at side $2k$. | [Five modules](lean/Tours/README.md) |
 | [A003192 on 10 × 10](Uncrossed/README.md) | Lean checks 61 moves. [Exhaustive C++ search](Uncrossed/ten.cpp) proves optimality and counts all winning paths. | [The 62 squares](lean/Uncrossed/Ten.lean) |

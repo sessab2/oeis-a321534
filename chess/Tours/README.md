@@ -51,6 +51,8 @@ Each article works through a small board and gives the answer for all sizes. Exp
 | 6 | 5 | [A187176](../../problems/A187176.md) | [A187854](../../problems/A187854.md) | 10 |
 | 7 | 6 | [A187177](../../problems/A187177.md) | — | 12 |
 
+All nine fixed identities have [earlier public Lean proofs](../../literature/tours.md). The exact starting point above works at **every length** of at least two moves.
+
 ## How the generating functions follow
 
 Colin Barker proposed generating functions for these nine entries in 2018. A generating function stores $F_k(n)$ as the coefficient of $x^n$. Multiplying the series by $(1-x)^3=1-3x+3x^2-x^3$ changes that coefficient to

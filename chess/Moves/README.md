@@ -17,7 +17,7 @@ How many moves are available in a single position? Count by destination. The que
 
 The rooks here may share rows and columns. The [rook directions problem](../../RookDirections.md) requires exactly one rook in each row and column.
 
-A [separate proof effort](https://lefttosolve.com/a/ahrazzle) covers A275815. A187235 also records a related Stirling number identity.
+Earlier Lean proofs by math0 establish the [queen and bishop maxima](../../literature/moves.md). The proofs here also determine when equality holds. The [semi-bishop identity](../../literature/kings.md) follows from older Stirling number formulas.
 
 ## Lean proofs
 
