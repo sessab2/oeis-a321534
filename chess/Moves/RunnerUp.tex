@@ -1,0 +1,77 @@
+% Compile twice with pdfLaTeX. Companion to Border.tex.
+\documentclass[aps,pre,onecolumn,11pt,tightenlines,amsmath,amssymb,nofootinbib]{revtex4-2}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,booktabs,microtype,xcolor}
+\usepackage[colorlinks=true,urlcolor=teal]{hyperref}
+\newcommand{\term}[1]{\par\medskip\noindent\textbf{#1}\enspace}
+\raggedbottom
+\begin{document}
+\title{The second-highest total number of queen moves}
+\date{16 December 2026}
+\maketitle
+
+On an $n\times n$ board, count all moves of any collection of queens of one side as in Peter Kagey's \href{https://oeis.org/A275815}{OEIS A275815}. The companion paper \emph{Where to put bishops and queens for the most moves} proves that, for $n\ge6$, the largest score is $Q_n=8(n-2)^2$ and only the filled border attains it. Here we determine the next distinct score.
+
+\term{Theorem.} For every $n\ge6$, the second-highest score is
+\[
+ \boxed{Q_n-\min(n-5,5).}
+\]
+Deleting a corner queen gains two moves on the sides but loses $n-3$ on the main diagonal. Moving that queen one step diagonally toward the center instead loses five moves in total. Indeed, adding the interior queen to the full border first costs eight moves, two on each of four lines. Then deleting the corner gains two side moves and one diagonal move. This proves attainability.
+
+\section{A bound for a fixed interior}
+
+Write $N=n-1$, and fix $k$ queens off the border. If the border is filled, each interior queen costs eight moves, even in the presence of the others. We bound the benefit of opening holes in the border.
+
+For each border square $b$, follow its rays strictly into the board up to the opposite border. Count the ray of a length-two diagonal as well. On each ray let $d$ count steps to the nearest interior queen or, if there is none, to the opposite endpoint. Define
+\[
+ g(b)=\begin{cases}
+ 4-d & \text{at a corner (one diagonal)},\\
+ 8-d_1-d_2-d_3 & \text{elsewhere (one perpendicular and two diagonals)}.
+ \end{cases}
+\]
+A hole permits at most two moves along the sides. On each other line it adds at most $2-d$ moves, by the line-loss identity in the companion paper. If the opposite endpoint is removed as well, the actual distance can only increase. Thus for a set $H$ of holes the deficit below the maximum satisfies
+\[
+ Q_n-\mathrm{score}\ \ge\ 8k-\sum_{b\in H}g(b)
+ \ \ge\ 8k-\sum_{b\ \mathrm{on\ border}}\max(0,g(b)).
+ \tag{1}
+\]
+With $k=0$, corner gains are $4-N$ and other gains $8-2N$, so any hole costs at least $n-5$.
+
+\term{One or two interior queens when $n\ge12$.} A positive corner gain requires a queen on the main diagonal within three steps. Such a queen can account for only one positive corner.
+
+At a noncorner with positive gain, the three distances sum to at most seven. The perpendicular ray has full length $N$ and the longer diagonal ray has full length at least six. Both must hit an interior queen within five steps. They need different queens, say $P$ on the perpendicular and $R$ on the long diagonal.
+
+For a given ordered pair $(P,R)$ there is at most one such hole. Indeed $P$ cannot lie within five steps of opposite sides. If two sides work they are adjacent. Take their common corner as $(0,0)$ and write $P=(i,j)$ with $1\le i,j\le5$. At the two candidate holes $(i,0)$ and $(0,j)$ the longer diagonals are parallel and distinct, so $R$ cannot lie on both.
+
+Charge each positive noncorner gain to $R$. With at most two interior queens, the other queen $P$ is determined. Moreover $R$ cannot be on a main diagonal in the direction of the long ray. It could be on the other main diagonal, but to give a positive corner gain it would need to be within three steps of a corner. We address this overlap below.
+
+\newpage
+\section{Completing the estimate}
+
+\term{Avoiding double counting.} Suppose $R$ lies on the long ray from $(i,0)$ with $1\le i\le5$. Then $R=(i+s,s)$ for $1\le s\le5$. If it also lies on a main diagonal, it must satisfy $i+2s=N$. In that case its distance to the nearer endpoint of that diagonal is $s$, and the corner gain is $4-s$ at most. A positive corner gain would require $s\le3$. The short diagonal from $(i,0)$ has no interior queen because both $P$ and $R$ are on other rays. Its length in steps is $i$. Hence positive noncorner gain requires $i+s+1\le7$. Together these give $N=i+2s\le9$, impossible. The same argument holds at any side by symmetry.
+
+There are therefore at most $k$ positive gains. Each is at most five, and when $k=1$ only a corner can give a gain, at most three. Formula (1) now gives deficit at least five for one interior queen and at least six for two.
+
+\term{Three or more interior queens.} We use the line inequality of the companion paper with different weights. For $n\ge12$ put $h=4/(N-3)\le1/2$. Give a diagonal of $t+1$ squares weight
+\[
+ w_1=-1,\qquad w_2=0,\qquad w_t=h(t-3)\ (3\le t<N),\qquad w_N=2.
+\]
+An internal row or column has weight $a_j=2-w_j-w_{N-j}$. These obey the same length bound as before. With $j\le N/2$ the values for $j=1,2,\ge3$ are respectively $-1+h,-2+2h,-2+3h$.
+
+We show that each interior queen costs at most six in the companion paper's weight estimate. This leaves a deficit of at least $2k$. Reflect and interchange coordinates so that $1\le x\le y\le N/2$. Use the four lines in the cost table of that paper, with $c(u,d)=\max(0,u+2-d)$. Terms at distance $N-x$ or $N-y$ vanish because these distances are at least six.
+
+If $x=1$ and $y=1,2$, the total costs are $5+2h$ and $6-h$, respectively. For $x=1$ and $y\ge3$ the nearer diagonal terms sum to $6-h$. The other diagonal term vanishes, and the orthogonal terms add at most $\max(0,3h-1)\le h$.
+
+If $x\ge2$, all orthogonal terms vanish. The two diagonal terms at distance $x$ sum to at most $4+h(2x-3)+4-2x\le4.5$ when both are positive, using $w_t\le h(t-3)$ for $t\ge3$. If only one is positive, it is at most four. The remaining term is at most $\max(0,h(x+y-3)+2-y)\le 1/2$. This proves the required bound.
+
+\term{Small boards.} At $n=6$, uniqueness and integrality suffice. At orders $7,8,9$ the companion cost bounds per queen are $47/6,7,7$. At $10,11$ the weights on this page give maxima $19/3,43/7$ by direct substitution. Since each queen leaves at least eight minus its cost, we need only check $k\le6,2,3,2,2$, respectively. The supplied \texttt{gap.py} evaluates the last bound in (1) over all such sets of $k$ interior squares. Its minima for successive positive $k$ are
+\[
+ \begin{array}{c|ccccc}
+ n&7&8&9&10&11\\ \hline
+ \text{minimum deficits guaranteed}&3,5,7,8,7,8&5,7&5,8,10&5,8&5,8
+ \end{array}
+\]
+All are sufficient. \hfill$\square$
+
+\noindent{\small This AI-assisted extension of the maximum-move question is for independent review.}
+\end{document}

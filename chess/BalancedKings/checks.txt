@@ -1,0 +1,2 @@
+One witness for (1,1) and every 1 <= k <= floor(n/4), n <= 132.
+All 2124 boards in both spaced-set families for odd m <= 21 verified.

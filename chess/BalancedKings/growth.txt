@@ -1,0 +1,7 @@
+k = 1 recurrence matches direct counts through n = 9 and OEIS through 23.
+Strict increase on tabulated sizes 4 through 23 for k = 1
+Strict increase on tabulated sizes 8 through 16 for k = 2
+Strict increase on tabulated sizes 12 through 15 for k = 3
+Strict increase on tabulated sizes 16 through 17 for k = 4
+Slot graph edge and triangle counts checked.
+First-order correction agrees with the sum over shapes for k = 1 through 50.

@@ -1,0 +1,8 @@
+8 610 classes. Distribution by piece count [(20, 1296), (21, 1728), (22, 864), (23, 192), (24, 16)]
+8 4096 distinct placements each scoring 152
+9 610 classes. Distribution by piece count [(24, 1296), (25, 1728), (26, 864), (27, 192), (28, 16)]
+9 4096 distinct placements each scoring 204
+10 610 classes. Distribution by piece count [(28, 1296), (29, 1728), (30, 864), (31, 192), (32, 16)]
+10 4096 distinct placements each scoring 264
+14 610 classes. Distribution by piece count [(44, 1296), (45, 1728), (46, 864), (47, 192), (48, 16)]
+14 4096 distinct placements each scoring 584

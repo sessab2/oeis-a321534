@@ -1,0 +1,12 @@
+Bishops 1: 0 moves, 2 maximizing placements.
+Queens 1: 0 moves, 2 maximizing placements.
+Bishops 2: 2 moves, 4 maximizing placements.
+Queens 2: 4 moves, 6 maximizing placements.
+Bishops 3: 8 moves, 20 maximizing placements.
+Queens 3: 17 moves, 8 maximizing placements.
+Bishops 4: 20 moves, 4 maximizing placements.
+Queens 4: 40 moves, 18 maximizing placements.
+Bishops 5: 38 moves, 28 maximizing placements.
+Queens 5: 76 moves, 2 maximizing placements.
+Bishops 6: 64 moves, 1 maximizing placements.
+Queens 6: 128 moves, 1 maximizing placements.

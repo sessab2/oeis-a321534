@@ -1,0 +1,61 @@
+% Assemble with pdfLaTeX, twice, from the directory containing this source.
+\documentclass[letterpaper,11pt]{article}
+\usepackage[margin=.92in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,tikz,pdfpages}
+\definecolor{navy}{HTML}{183C4A}
+\definecolor{green}{HTML}{006558}
+\definecolor{grayink}{HTML}{51616A}
+\usepackage[colorlinks=true,linkcolor=green,urlcolor=green,bookmarksopen=true,pdftitle={Chessboard proofs and conjectures}]{hyperref}
+\setlength\parindent{0pt}
+\pagestyle{empty}
+\newcommand{\seq}[1]{\href{https://oeis.org/A#1}{A#1}}
+\newcommand{\itemline}[4]{\par\smallskip
+\noindent\begin{minipage}{.075\linewidth}\color{green}\sffamily\large\bfseries #1\end{minipage}%
+\begin{minipage}{.925\linewidth}
+\textbf{\hyperlink{#2.1}{#3}}\\[-1pt]{\small #4}
+\end{minipage}\par\smallskip}
+\newcommand{\parthead}[1]{\par\medskip{\color{navy}\sffamily\bfseries\footnotesize #1}\par\vspace{-3pt}{\color{green!36}\rule{\linewidth}{.6pt}}\par}
+\newcommand{\paper}[3]{\includepdf[pages=-,link=true,linkname=#1,addtotoc={1,section,1,{#3},#1}]{#2.pdf}}
+\begin{document}
+\pdfbookmark[1]{Reading guide}{start}
+{\sffamily\small\color{green}\bfseries DISCRETE MATHEMATICS\hfill 16 DECEMBER 2026}\par
+\vspace{12pt}
+{\color{navy}\sffamily\fontsize{26}{31}\selectfont\bfseries Chessboard proofs and conjectures}\par
+\vspace{8pt}
+Eleven short papers on counting placements, maximizing moves and finding symmetries. Select a title to jump to a paper. Page numbers below refer to this collection. Each paper keeps its original numbering.
+
+\parthead{01 \quad OPTIMAL ROOK PLACEMENTS AND BALANCED KINGS}
+\itemline{02}{rooks}{Exactly 4,096 ways to maximize rook moves}{A sharp formula for \seq{278211} and a count of all maximizing boards up to symmetry.}
+\itemline{05}{king}{Why exactly two placements fit at the threshold}{The conjecture in \seq{387098} and the two patterns at $n=4k$.}
+\itemline{06}{all}{Which boards work, and how fast do the counts grow?}{The full existence criterion, an asymptotic expansion and a conjecture about monotonicity. Lean checks existence and the two placements at equality.}
+
+\parthead{02 \quad DIAGONALS AND TOTAL MOVES}
+\itemline{11}{semi}{From semi-bishops to permutation cycles}{A one-page bijection proving the interpretation conjectured in \seq{187235}.}
+\itemline{12}{border}{Where to put bishops and queens for the most moves}{A unique optimal border for $n\ge6$ in \seq{278212} and \seq{275815}.}
+\itemline{15}{next}{The second-highest total number of queen moves}{The shortfall from the maximum is $\min(n-5,5)$ for $n\ge6$.}
+
+\parthead{03 \quad TWO PROPOSED QUESTIONS}
+\itemline{17}{diag}{How few directions can noncollinear rooks determine?}{A theorem on the two diagonals and a row-swap conjecture tested through $n=29$.}
+\itemline{19}{near}{How far from the diagonal must a counterexample lie?}{The row-swap bound for $n\ge2^{18}$ and at least $15n/16$ rooks on one diagonal.}
+\itemline{22}{hex}{Seven queens at a time}{Infinite families for \seq{309746}, a symmetry formula for \seq{309669} and a conjecture about rotations. The general existence question remains unresolved here.}
+
+\parthead{04 \quad KINGS WITH ONLY ROW COUNTS PRESCRIBED}
+\itemline{24}{row}{Counting kings near the narrowest possible board}{Two exact formulas for \seq{390419} and the exponential growth rate.}
+\itemline{26}{rate}{A sharper asymptotic formula}{The leading constant and the effect of a single long run of identical letters.}
+
+\vfill
+{\small\color{grayink} AI-assisted manuscripts for independent review. The companion archive includes the individual papers with live references, REVTeX sources, Lean proofs, data and verification programs. No priority or OEIS acceptance is claimed.}
+\clearpage
+\paper{rooks}{Moves/RookMoves}{Exactly 4096 ways to maximize rook moves}
+\paper{king}{BalancedKings/Kings}{Two ways to pack nonattacking kings}
+\paper{all}{BalancedKings/BalancedKings}{Balanced kings on a square board}
+\paper{semi}{Moves/Semibishops}{From semi-bishops to permutation cycles}
+\paper{border}{Moves/Border}{Bishops and queens with the most moves}
+\paper{next}{Moves/RunnerUp}{The second-highest queen score}
+\paper{diag}{Diagonals/Diagonals}{Minimum directions for noncollinear rooks}
+\paper{near}{Diagonals/NearDiagonal}{Boards near one diagonal}
+\paper{hex}{HexQueens/HexQueens}{Seven queens at a time}
+\paper{row}{RowKings/RowKings}{Counting kings with fixed row counts}
+\paper{rate}{RowKings/RowKingsAsymptotic}{A sharper asymptotic formula}
+\end{document}

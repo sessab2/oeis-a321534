@@ -1,0 +1,4 @@
+'Border.trial_score' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Border.runner_attained' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Border.Gap.no_interior' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Border.Gap.many_interior' depends on axioms: [propext, Classical.choice, Quot.sound]

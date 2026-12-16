@@ -1,0 +1,2 @@
+'RookMoves.Small.table' does not depend on any axioms
+'RookMoves.Small.all_orders' depends on axioms: [propext, Classical.choice, Quot.sound]

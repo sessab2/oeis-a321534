@@ -1,0 +1,771 @@
+import Std
+
+/-!
+# Seven queens at a time, OEIS A309746 and A309669
+
+An exact finite model and a proof for infinitely many board sizes. Coordinates
+are cube coordinates on the hexagonal lattice. Two occupied cells on a common
+queen line are forbidden. The count is on distinct subsets of cells, including
+each rotated or reflected copy when it gives a different subset.
+
+Lean 4.24.0 with the standard library. AI-assisted draft for independent review.
+-/
+
+namespace HexQueens
+
+structure Cell where
+  x : Int
+  y : Int
+  z : Int
+  deriving DecidableEq, Repr
+
+abbrev Board := Cell → Prop
+
+/-- A hexagon of side n, including its boundary. -/
+def inside (n : Nat) (p : Cell) : Prop :=
+  p.x + p.y + p.z = 0 ∧
+    1-(n : Int) ≤ p.x ∧ p.x < n ∧ 1-(n : Int) ≤ p.y ∧ p.y < n ∧
+    1-(n : Int) ≤ p.z ∧ p.z < n
+
+inductive Axis where
+  | x | y | z | xy | yz | zx
+  deriving DecidableEq
+
+def line : Axis → Cell → Int
+  | .x, p => p.x
+  | .y, p => p.y
+  | .z, p => p.z
+  | .xy, p => p.x - p.y
+  | .yz, p => p.y - p.z
+  | .zx, p => p.z - p.x
+
+/-- A legal placement of exactly 2n−1 queens. The list witnesses the size only. -/
+structure Legal (n : Nat) (P : Board) : Prop where
+  onBoard : ∀ p, P p → inside n p
+  safe : ∀ (a : Axis) p q, P p → P q → line a p = line a q → p = q
+  size : ∃ l : List Cell, l.Nodup ∧ l.length = 2*n-1 ∧ ∀ p, p ∈ l ↔ P p
+
+theorem someQueen {n : Nat} {P : Board} (h : Legal n P) (hn : 1 ≤ n) : ∃ p, P p := by
+  obtain ⟨l, _, len, mem⟩ := h.size
+  cases l with
+  | nil => simp only [List.length_nil] at len; omega
+  | cons p l => exact ⟨p, (mem p).mp List.mem_cons_self⟩
+
+/-! ## The two local patterns -/
+
+/-- Index the seven dots by a digit. Reflect by exchanging x and y. -/
+def dot (b : Bool) (i : Fin 7) : Cell :=
+  let p : Cell := match i.val with
+    | 0 => ⟨0,0,0⟩
+    | 1 => ⟨1,2,-3⟩
+    | 2 => ⟨2,-3,1⟩
+    | 3 => ⟨3,-1,-2⟩
+    | 4 => ⟨-3,1,2⟩
+    | 5 => ⟨-2,3,-1⟩
+    | _ => ⟨-1,-2,3⟩
+  if b then ⟨p.y,p.x,p.z⟩ else p
+
+private theorem dotBounds (b : Bool) (i : Fin 7) : inside 4 (dot b i) := by
+  revert i b
+  unfold inside
+  decide +kernel
+
+set_option maxHeartbeats 1200000 in
+private theorem dotSeparation (b : Bool) (a : Axis) (i j : Fin 7)
+    (h : line a (dot b i) % 7 = line a (dot b j) % 7) : i = j := by
+  revert h j i b
+  cases a <;> decide +kernel
+
+private theorem dotCross (b c : Bool) (i j : Fin 7)
+    (hx : (dot b i).x % 7 = (dot c j).x % 7)
+    (hy : (dot b i).y % 7 = (dot c j).y % 7) :
+    (b = c ∧ i = j) ∨ (i = 0 ∧ j = 0) := by
+  revert hy hx j i c b
+  decide +kernel
+
+def join (p q : Cell) : Cell := ⟨7*p.x + q.x, 7*p.y + q.y, 7*p.z + q.z⟩
+
+theorem join_inside {n : Nat} {p : Cell} (hp : inside n p) (b : Bool) (i : Fin 7) :
+    inside (7*n-3) (join p (dot b i)) := by
+  have hq := dotBounds b i
+  unfold inside at *
+  simp only [join]
+  omega
+
+theorem line_join (a : Axis) (p q : Cell) : line a (join p q) = 7*line a p + line a q := by
+  cases a <;> simp only [line, join] <;> omega
+
+private theorem congr7 {r s x y : Int} (h : 7*r + x = 7*s + y) : x % 7 = y % 7 := by
+  omega
+
+theorem join_unique {b c : Bool} {i j : Fin 7} {p q : Cell}
+    (e : join p (dot b i) = join q (dot c j)) :
+    p = q ∧ i = j ∧ (b = c ∨ i = 0) := by
+  have cross := dotCross b c i j (congr7 (congrArg Cell.x e)) (congr7 (congrArg Cell.y e))
+  have canc : ∀ a : Cell, join p a = join q a → p = q := by
+    cases p; cases q
+    simp only [join, Cell.mk.injEq]
+    intros
+    omega
+  rcases cross with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩
+  · exact ⟨canc _ e,rfl,.inl rfl⟩
+  · have z : dot b 0 = dot c 0 := by cases b <;> cases c <;> rfl
+    rw [z] at e
+    exact ⟨canc _ e,rfl,.inr rfl⟩
+
+def expand (b : Bool) (P : Board) : Board :=
+  fun x => ∃ p i, P p ∧ join p (dot b i) = x
+
+private def tile (b : Bool) (p : Cell) := List.ofFn (fun i => join p (dot b i))
+
+private theorem tile_nodup (b : Bool) (p : Cell) : (tile b p).Nodup := by
+  rw [List.nodup_iff_pairwise_ne, List.pairwise_iff_getElem]
+  intro i j hi hj hij
+  simp only [tile, List.getElem_ofFn]
+  intro h
+  have he := congrArg Fin.val (join_unique h).2.1
+  simp only at he
+  omega
+
+private theorem expand_nodup (b : Bool) (l : List Cell) (d : l.Nodup) :
+    (l.flatMap (tile b)).Nodup := by
+  induction l with
+  | nil => simp
+  | cons p l ih =>
+    rw [List.nodup_cons] at d
+    rw [List.flatMap_cons, List.nodup_append]
+    refine ⟨tile_nodup _ _, ih d.2, ?_⟩
+    intro x hx y hy e
+    obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hx
+    obtain ⟨q, hq, h⟩ := List.mem_flatMap.mp hy
+    obtain ⟨j, rfl⟩ := List.mem_ofFn.mp h
+    exact d.1 ((join_unique e).1.symm ▸ hq)
+
+theorem expand_legal {n : Nat} {P : Board} (h : Legal n P) (b : Bool) :
+    Legal (7*n-3) (expand b P) := by
+  constructor
+  · rintro x ⟨p,i,hp,rfl⟩
+    exact join_inside (h.onBoard p hp) b i
+  · rintro a x y ⟨p,i,hp,rfl⟩ ⟨q,j,hq,rfl⟩ e
+    rw [line_join, line_join] at e
+    have ij := dotSeparation b a i j (congr7 e)
+    subst j
+    have pq := h.safe a p q hp hq (by omega)
+    rw [pq]
+  · obtain ⟨l,nd,len,mem⟩ := h.size
+    refine ⟨l.flatMap (tile b), expand_nodup _ _ nd, ?_, ?_⟩
+    · have eq : (l.flatMap (tile b)).length = 7*l.length := by
+        clear len mem nd
+        induction l with
+        | nil => simp
+        | cons p l ih =>
+          rw [List.flatMap_cons, List.length_append, ih, List.length_cons]
+          simp only [tile, List.length_ofFn]
+          omega
+      omega
+    · intro p
+      simp only [List.mem_flatMap, tile, List.mem_ofFn, mem, expand]
+      exact ⟨fun ⟨q,hq,i,e⟩ => ⟨q,i,hq,e⟩, fun ⟨q,i,hq,e⟩ => ⟨q,hq,i,e⟩⟩
+
+theorem recover (b : Bool) (P : Board) (p : Cell) :
+    expand b P (join p (dot b 0)) ↔ P p := by
+  constructor
+  · rintro ⟨q,i,hq,e⟩
+    exact (join_unique e).1 ▸ hq
+  · intro hp; exact ⟨p,0,hp,rfl⟩
+
+theorem expand_injective {P Q : Board} {b : Bool} (e : expand b P = expand b Q) :
+    P = Q := by
+  funext p
+  apply propext
+  rw [← recover b P p, e, recover]
+
+theorem expand_disjoint {n : Nat} {P Q : Board} (h : Legal n P) (hn : 1 ≤ n) :
+    expand false P ≠ expand true Q := by
+  intro e
+  obtain ⟨p,hp⟩ := someQueen h hn
+  have hit : expand true Q (join p (dot false 1)) := e ▸ (show
+      expand false P (join p (dot false 1)) from ⟨p,1,hp,rfl⟩)
+  obtain ⟨q,i,_,he⟩ := hit
+  rcases (join_unique he.symm).2.2 with ne | ne <;> contradiction
+
+/-! ## Counting the actual subsets of the board -/
+
+private def cube (n : Nat) : List Cell :=
+  let coords := (List.range (2*n)).map (fun i : Nat => (i : Int) - n + 1)
+  coords.flatMap fun x => coords.flatMap fun y => coords.map fun z => ⟨x,y,z⟩
+
+private theorem inside_in_cube {n : Nat} {p : Cell} (h : inside n p) : p ∈ cube n := by
+  let coords := (List.range (2*n)).map (fun i : Nat => (i : Int) - n + 1)
+  have inRange : ∀ x : Int, 1-(n : Int) ≤ x → x < n → x ∈ coords := by
+    intro x lo hi
+    apply List.mem_map.mpr
+    exact ⟨(x + n - 1).toNat, List.mem_range.mpr (by omega), by omega⟩
+  exact List.mem_flatMap.mpr ⟨p.x, inRange p.x h.2.1 h.2.2.1, List.mem_flatMap.mpr
+    ⟨p.y, inRange p.y h.2.2.2.1 h.2.2.2.2.1, List.mem_map.mpr
+      ⟨p.z, inRange p.z h.2.2.2.2.2.1 h.2.2.2.2.2.2, rfl⟩⟩⟩
+
+private def sublists {α : Type} : List α → List (List α)
+  | [] => [[]]
+  | x::xs => sublists xs ++ (sublists xs).map (x :: ·)
+
+private theorem sublists_filter {α : Type} (l : List α) (f : α → Bool) :
+    l.filter f ∈ sublists l := by
+  induction l with
+  | nil => simp [sublists]
+  | cons x xs ih =>
+    rw [sublists]
+    cases h : f x with
+    | false => simpa only [List.filter_cons, h, Bool.false_eq_true, ↓reduceIte] using
+        (List.mem_append_left ((sublists xs).map (x :: ·)) ih)
+    | true =>
+      simp only [List.filter_cons, h, ↓reduceIte]
+      exact List.mem_append.mpr (.inr (List.mem_map.mpr ⟨_,ih,rfl⟩))
+
+open Classical in
+noncomputable def distinct {α : Type} : List α → List α
+  | [] => []
+  | x::xs => if x ∈ xs then distinct xs else x :: distinct xs
+
+theorem distinct_mem {α : Type} {x : α} {xs : List α} :
+    x ∈ distinct xs ↔ x ∈ xs := by
+  induction xs with
+  | nil => simp [distinct]
+  | cons y ys ih =>
+    rw [distinct]
+    split
+    · rename_i hy
+      rw [ih, List.mem_cons]
+      exact ⟨Or.inr, fun h => h.elim (fun e => e.symm ▸ hy) id⟩
+    · rw [List.mem_cons, ih, List.mem_cons]
+
+theorem distinct_nodup {α : Type} (xs : List α) : (distinct xs).Nodup := by
+  induction xs with
+  | nil => simp [distinct]
+  | cons x xs ih =>
+    rw [distinct]
+    split
+    · exact ih
+    · exact List.nodup_cons.mpr ⟨fun h => by exact absurd (distinct_mem.mp h) (by assumption), ih⟩
+
+theorem le_of_inclusion {α : Type} {xs ys : List α}
+    (nd : xs.Nodup) (incl : ∀ x, x ∈ xs → x ∈ ys) : xs.length ≤ ys.length := by
+  classical
+  induction xs generalizing ys with
+  | nil => exact Nat.zero_le _
+  | cons x xs ih =>
+    rw [List.nodup_cons] at nd
+    have hx := incl x List.mem_cons_self
+    have sub : ∀ y, y ∈ xs → y ∈ ys.erase x := by
+      intro y hy
+      rw [List.mem_erase_of_ne (show y ≠ x by intro e; subst y; exact nd.1 hy)]
+      exact incl y (List.mem_cons.mpr (.inr hy))
+    have bound := ih nd.2 sub
+    rw [List.length_erase_of_mem hx] at bound
+    have pos := List.length_pos_of_mem hx
+    rw [List.length_cons]
+    omega
+
+open Classical in
+noncomputable def boards (n : Nat) : List Board :=
+  distinct (((sublists (cube n)).map (fun ps p => p ∈ ps)).filter
+    (fun P => decide (Legal n P)))
+
+theorem boards_nodup (n : Nat) : (boards n).Nodup := distinct_nodup _
+
+theorem boards_mem {n : Nat} {P : Board} : P ∈ boards n ↔ Legal n P := by
+  classical
+  rw [boards, distinct_mem, List.mem_filter, decide_eq_true_eq]
+  refine ⟨And.right, fun h => ⟨?_,h⟩⟩
+  apply List.mem_map.mpr
+  refine ⟨_, sublists_filter (cube n) (fun p => decide (P p)), ?_⟩
+  funext p
+  apply propext
+  change p ∈ (cube n).filter _ ↔ _
+  rw [List.mem_filter, decide_eq_true_eq]
+  exact ⟨And.right, fun hp => ⟨inside_in_cube (h.onBoard p hp),hp⟩⟩
+
+/-- Count every legal subset once. Symmetry-related copies may be distinct. -/
+noncomputable def A (n : Nat) : Nat := (boards n).length
+
+theorem nd_map_inj {α β : Type} {xs : List α} (d : xs.Nodup) (f : α → β)
+    (inj : ∀ a b, a ∈ xs → b ∈ xs → f a = f b → a = b) : (xs.map f).Nodup := by
+  rw [List.nodup_iff_pairwise_ne, List.pairwise_map]
+  exact List.Pairwise.imp_of_mem (fun {a b} ha hb h e => h (inj a b ha hb e)) d
+
+/-- The two constructions produce twice as many distinct legal boards. -/
+theorem doubling (n : Nat) (hn : 1 ≤ n) : 2 * A n ≤ A (7*n-3) := by
+  let l := boards n
+  let f := fun b => l.map (expand b)
+  have nd : ∀ b, (f b).Nodup := fun b =>
+    nd_map_inj (boards_nodup n) _ (fun _ _ _ _ => expand_injective)
+  have dis : (f false ++ f true).Nodup := by
+    refine List.nodup_append.mpr ⟨nd _, nd _, ?_⟩
+    intro p hp q hq
+    obtain ⟨P,hP,rfl⟩ := List.mem_map.mp hp
+    obtain ⟨Q,_,rfl⟩ := List.mem_map.mp hq
+    exact expand_disjoint (boards_mem.mp hP) hn
+  have sub : ∀ b p, p ∈ f b → p ∈ boards (7*n-3) := by
+    intro b p hp
+    obtain ⟨P,hP,rfl⟩ := List.mem_map.mp hp
+    exact boards_mem.mpr (expand_legal (boards_mem.mp hP) b)
+  have count := le_of_inclusion dis (fun p hp =>
+    (List.mem_append.mp hp).elim (sub false p) (sub true p))
+  simp only [f, l, List.length_append, List.length_map] at count
+  unfold A
+  omega
+
+def origin : Cell := ⟨0,0,0⟩
+
+theorem one : Legal 1 (fun p => p = origin) := by
+  constructor
+  · rintro p rfl; unfold inside origin; decide
+  · rintro a p q rfl rfl _; rfl
+  · exact ⟨[origin],by simp,rfl,fun p => List.mem_singleton⟩
+
+theorem A_pos {n : Nat} : 0 < A n ↔ ∃ P, Legal n P := by
+  unfold A
+  constructor
+  · intro h
+    exact ⟨_, boards_mem.mp (List.getElem_mem (n:=0) h)⟩
+  · rintro ⟨P,h⟩
+    exact List.length_pos_of_mem (boards_mem.mpr h)
+
+def side (k : Nat) := (7^k + 1)/2
+
+theorem side_succ (k : Nat) : side (k+1) = 7*side k-3 := by
+  have h : 7^k % 2 = 1 := by
+    induction k with
+    | zero => rfl
+    | succ k ih => rw [Nat.pow_succ]; omega
+  unfold side
+  rw [Nat.pow_succ]
+  omega
+
+theorem growing (k : Nat) : k+1 ≤ side k := by
+  induction k with
+  | zero => exact Nat.le_refl 1
+  | succ k ih => rw [side_succ]; omega
+
+theorem powers_of_seven (k : Nat) : 2^k ≤ A ((7^k + 1)/2) := by
+  change 2^k ≤ A (side k)
+  induction k with
+  | zero => exact A_pos.mpr ⟨_,one⟩
+  | succ k ih =>
+    rw [side_succ, Nat.pow_succ]
+    have h := growing k
+    exact Nat.le_trans (show 2^k * 2 ≤ 2 * A (side k) by omega)
+      (doubling (side k) (by omega))
+
+theorem infinitely_many (M : Nat) : ∃ n > M, 0 < A n :=
+  ⟨side M, growing M, Nat.lt_of_lt_of_le (Nat.pow_pos (by decide : 0 < 2)) (powers_of_seven M)⟩
+
+/-! ## Reflecting individual rotation orbits -/
+
+def cyc (p : Cell) : Cell := ⟨p.y,p.z,p.x⟩
+def neg (p : Cell) : Cell := ⟨-p.x,-p.y,-p.z⟩
+def swap (p : Cell) : Cell := ⟨p.y,p.x,p.z⟩
+
+/-- A 120° rotation and a half-turn generate the rotations by 60°. -/
+structure Symmetric (P : Board) : Prop where
+  cycle : ∀ p, P p → P (cyc p)
+  opposite : ∀ p, P p → P (neg p)
+
+theorem expand_symmetric {P : Board} (h : Symmetric P) :
+    Symmetric (expand false P) := by
+  constructor
+  · rintro _ ⟨p,i,hp,rfl⟩
+    have inQ : ∀ i, ∃ j, dot false j = cyc (dot false i) := by decide +kernel
+    obtain ⟨j,e⟩ := inQ i
+    exact ⟨_,j,h.cycle p hp, by rw [e]; rfl⟩
+  · rintro _ ⟨p,i,hp,rfl⟩
+    have inQ : ∀ i, ∃ j, dot false j = neg (dot false i) := by decide +kernel
+    obtain ⟨j,e⟩ := inQ i
+    refine ⟨_,j,h.opposite p hp, ?_⟩
+    rw [e]
+    simp only [neg,join,Cell.mk.injEq]
+    omega
+
+/-- A key constant on an orbit and its mirror image. -/
+def radius (p : Cell) : Int := max (max (max p.x (-p.x)) (max p.y (-p.y))) (max p.z (-p.z))
+
+private theorem rad_neg (p : Cell) : radius (neg p) = radius p := by
+  simp only [neg, radius]; omega
+
+private theorem rad_cyc (p : Cell) : radius (cyc p) = radius p := by
+  simp only [cyc, radius]; omega
+
+private theorem rad_swap (p : Cell) : radius (swap p) = radius p := by
+  simp only [swap, radius]; omega
+
+private theorem swap_swap (p : Cell) : swap (swap p) = p := rfl
+
+private theorem swapped_absent {n : Nat} {P : Board} (h : Legal n P) (s : Symmetric P)
+    (p : Cell) (hp : P p) (ne : p ≠ origin) : ¬P (swap p) := by
+  intro hs
+  have he := h.safe .z p _ hp hs rfl
+  have same : line .xy p = line .xy (neg p) := by
+    have e := congrArg Cell.x he
+    simp only [swap] at e
+    simp only [line, neg]
+    omega
+  have e := h.safe _ _ _ hp (s.opposite p hp) same
+  apply ne; cases p
+  simp only [origin, neg, Cell.mk.injEq] at e ⊢
+  omega
+
+abbrev Choice := Int → Bool
+
+def flip (f : Choice) (p : Cell) := if f (radius p) then swap p else p
+
+def changed (f : Choice) (P : Board) : Board := fun q => ∃ p, P p ∧ flip f p = q
+
+private theorem flip_flip (f : Choice) (p : Cell) : flip f (flip f p) = p := by
+  cases e : f (radius p) <;> simp [flip, e, rad_swap, swap_swap]
+
+private theorem flip_inj {f : Choice} {p q : Cell} (h : flip f p = flip f q) : p = q := by
+  rw [← flip_flip f p, h, flip_flip]
+
+theorem changed_mem (f : Choice) (P : Board) (p : Cell) : changed f P p ↔ P (flip f p) := by
+  constructor
+  · rintro ⟨q,hq,rfl⟩; rw [flip_flip]; exact hq
+  · intro h; exact ⟨_,h,flip_flip _ _⟩
+
+theorem changed_symmetric {P : Board} (h : Symmetric P) (f : Choice) :
+    Symmetric (changed f P) := by
+  constructor
+  · intro p hp
+    rw [changed_mem] at hp ⊢
+    cases e : f (radius p) <;> simp only [flip, rad_cyc, e, Bool.false_eq_true,
+      ↓reduceIte] at hp ⊢
+    · exact h.cycle _ hp
+    · exact h.cycle _ (h.cycle _ hp)
+  · intro p hp
+    rw [changed_mem] at hp ⊢
+    cases e : f (radius p) <;> simp only [flip, rad_neg, e, Bool.false_eq_true,
+      ↓reduceIte] at hp ⊢ <;> exact h.opposite _ hp
+
+/-- On any of the six axes a reflected queen shares its label with one of
+the rotations of the original queen. -/
+private def shadow : Axis → Cell → Cell
+  | .x, p => cyc p
+  | .y, p => cyc (cyc p)
+  | .z, p => p
+  | .xy, p => neg p
+  | .yz, p => neg (cyc p)
+  | .zx, p => neg (cyc (cyc p))
+
+private theorem shadow_line (a : Axis) (p : Cell) :
+    line a (swap p) = line a (shadow a p) := by
+  cases a <;> simp only [line, swap, shadow, neg, cyc] <;> omega
+
+private theorem shadow_rad (a : Axis) (p : Cell) : radius (shadow a p) = radius p := by
+  cases a <;> simp only [shadow, rad_neg, rad_cyc]
+
+private theorem shadow_inj (a : Axis) {p q : Cell} (e : shadow a p = shadow a q) : p = q := by
+  cases p; cases q; cases a <;> simp only [shadow, neg, cyc, Cell.mk.injEq] at e ⊢ <;> omega
+
+private theorem shadow_mem {P : Board} (s : Symmetric P) (a : Axis) {p : Cell} (h : P p) :
+    P (shadow a p) := by
+  have h1 := s.cycle _ h
+  have h2 := s.cycle _ h1
+  cases a
+  · exact h1
+  · exact h2
+  · exact h
+  · exact s.opposite _ h
+  · exact s.opposite _ h1
+  · exact s.opposite _ h2
+
+theorem changed_legal {n : Nat} {P : Board} (h : Legal n P) (s : Symmetric P)
+    (f : Choice) : Legal n (changed f P) := by
+  constructor
+  · rintro _ ⟨p,hp,rfl⟩
+    have mem := h.onBoard p hp
+    unfold flip
+    split
+    · simp only [inside, swap] at mem ⊢; omega
+    · exact mem
+  · rintro a _ _ ⟨p,hp,rfl⟩ ⟨q,hq,rfl⟩ e
+    cases ep : f (radius p) <;> cases eq : f (radius q) <;>
+      simp only [flip, ep, eq, Bool.false_eq_true, ↓reduceIte, shadow_line] at e ⊢
+    · exact h.safe _ _ _ hp hq e
+    · have r := congrArg radius (h.safe _ _ _ hp (shadow_mem s a hq) e)
+      rw [shadow_rad] at r
+      rw [r,eq] at ep
+      contradiction
+    · have r := congrArg radius (h.safe _ _ _ (shadow_mem s a hp) hq e)
+      rw [shadow_rad] at r
+      rw [r,eq] at ep
+      contradiction
+    · rw [shadow_inj a (h.safe _ _ _ (shadow_mem s a hp) (shadow_mem s a hq) e)]
+  · obtain ⟨l,nd,len,mem⟩ := h.size
+    refine ⟨l.map (flip f), nd_map_inj nd _ (fun _ _ _ _ => flip_inj), ?_, ?_⟩
+    · rw [List.length_map,len]
+    · intro p; simp only [List.mem_map, mem, changed]
+
+private theorem changed_ne {n : Nat} {P : Board} (h : Legal n P) (s : Symmetric P)
+    {f g : Choice} (hit : ∃ p, P p ∧ p ≠ origin ∧ f (radius p) ≠ g (radius p)) :
+    changed f P ≠ changed g P := by
+  obtain ⟨p,hp,ne,diff⟩ := hit
+  have other := swapped_absent h s p hp ne
+  intro e
+  have iff : P (flip f p) ↔ P (flip g p) := by rw [← changed_mem f P p, e, changed_mem]
+  cases ef : f (radius p) <;> cases eg : g (radius p) <;>
+    simp [flip, ef, eg, hp, other] at diff iff
+
+/-! ## How many independent choices are available? -/
+
+/-- A ring of fixed radius has six sides. Choose one side containing each cell. -/
+private def slot (p : Cell) : Nat :=
+  if p.x = radius p then 0 else
+  if p.x = -radius p then 1 else
+  if p.y = radius p then 2 else
+  if p.y = -radius p then 3 else
+  if p.z = radius p then 4 else 5
+
+private theorem slot_lt (p : Cell) : slot p < 6 := by
+  unfold slot
+  repeat' split
+  all_goals decide
+
+private theorem slot_last (p : Cell) (h : slot p = 5) : p.z = -radius p := by
+  unfold slot at h
+  repeat' first | contradiction | split at h
+  unfold radius at *
+  omega
+
+private theorem slot_spec (p : Cell) :
+    (slot p = 0 ∧ p.x = radius p) ∨ (slot p = 1 ∧ p.x = -radius p) ∨
+    (slot p = 2 ∧ p.y = radius p) ∨ (slot p = 3 ∧ p.y = -radius p) ∨
+    (slot p = 4 ∧ p.z = radius p) ∨ (slot p = 5 ∧ p.z = -radius p) := by
+  have last := slot_last p
+  unfold slot at last ⊢
+  repeat' split
+  all_goals simp_all
+
+private theorem slot_tie {p q : Cell} (e : radius p = radius q) (h : slot p = slot q) :
+    p.x = q.x ∨ p.y = q.y ∨ p.z = q.z := by
+  have hp := slot_spec p
+  have hq := slot_spec q
+  omega
+
+private theorem partition_len {α : Type} (l : List α) (f : α → Bool) :
+    (l.filter f).length + (l.filter (fun p => !(f p))).length = l.length := by
+  induction l with
+  | nil => rfl
+  | cons p l ih =>
+    cases ep : f p <;> simp only [List.filter_cons, ep, Bool.not_false, Bool.not_true,
+      Bool.false_eq_true, ↓reduceIte, List.length_cons] <;> omega
+
+private theorem ring_bound {n : Nat} {P : Board} (h : Legal n P) {l : List Cell}
+    (nd : l.Nodup) (inc : ∀ p, p ∈ l → P p) (r : Int) :
+    (l.filter (fun p => decide (radius p = r))).length ≤ 6 := by
+  let test := fun p => decide (radius p = r)
+  have d : ((l.filter test).map slot).Nodup := by
+    apply nd_map_inj (nd.filter test)
+    intro p q hp hq he
+    have ⟨mp,rp⟩ := List.mem_filter.mp hp
+    have ⟨mq,rq⟩ := List.mem_filter.mp hq
+    have re : radius p = radius q :=
+      (of_decide_eq_true rp).trans (of_decide_eq_true rq).symm
+    rcases slot_tie re he with ex|ey|ez
+    · exact h.safe .x _ _ (inc _ mp) (inc _ mq) ex
+    · exact h.safe .y _ _ (inc _ mp) (inc _ mq) ey
+    · exact h.safe .z _ _ (inc _ mp) (inc _ mq) ez
+  have len := le_of_inclusion (ys := List.range 6) d (by
+    intro s hs
+    obtain ⟨p,_,rfl⟩ := List.mem_map.mp hs
+    exact List.mem_range.mpr (slot_lt p))
+  rw [List.length_map, List.length_range] at len
+  exact len
+
+private def Differ (l : List Cell) (f g : Choice) : Prop :=
+  ∃ p, p ∈ l ∧ p ≠ origin ∧ f (radius p) ≠ g (radius p)
+
+private theorem choices {n : Nat} {P : Board} (h : Legal n P) {l : List Cell}
+    (nd : l.Nodup) (inc : ∀ p, p ∈ l → P p) (t : Nat) (big : 6*t+1 ≤ l.length) :
+    ∃ fs : List Choice, fs.length = 2^t ∧ fs.Pairwise (Differ l) := by
+  induction t generalizing l with
+  | zero => exact ⟨[fun _ => false],rfl,by simp⟩
+  | succ t ih =>
+    have pick : ∃ p, p ∈ l ∧ p ≠ origin := by
+      apply Classical.byContradiction
+      intro hnone
+      have len := le_of_inclusion (ys := [origin]) nd (fun p hp =>
+        List.mem_singleton.mpr (Classical.byContradiction
+          (fun ne => hnone ⟨p,hp,ne⟩)))
+      simp only [List.length_cons, List.length_nil] at len
+      omega
+    obtain ⟨p,hp,ne⟩ := pick
+    let test := fun q => decide (radius q = radius p)
+    let rem := l.filter (fun q => !(test q))
+    have kept : ∀ q, q ∈ rem → q ∈ l ∧ radius q ≠ radius p := by
+      intro q hq; simpa [rem, test] using hq
+    have small := ring_bound h nd inc (radius p)
+    have len : 6*t+1 ≤ rem.length := by
+      change (l.filter test).length ≤ 6 at small
+      have eq := partition_len l test
+      unfold rem
+      omega
+    obtain ⟨fs,fl,fd⟩ := ih (nd.filter (fun q => !(test q)))
+      (fun q hq => inc q (kept q hq).1) len
+    let put := fun (b : Bool) (f : Choice) (r : Int) =>
+      if r = radius p then b else f r
+    have sides : ∀ b, (fs.map (put b)).Pairwise (Differ l) := by
+      intro b
+      apply List.Pairwise.map (put b) _ fd
+      rintro f g ⟨q,hq,nq,dq⟩
+      exact ⟨q,(kept _ hq).1,nq,by simpa [put,(kept _ hq).2] using dq⟩
+    refine ⟨fs.map (put false) ++ fs.map (put true), ?_, ?_⟩
+    · rw [List.length_append,List.length_map,List.length_map,fl,Nat.pow_succ]; omega
+    · refine List.pairwise_append.mpr ⟨sides _,sides _,?_⟩
+      intro f hf g hg
+      obtain ⟨u,_,rfl⟩ := List.mem_map.mp hf
+      obtain ⟨v,_,rfl⟩ := List.mem_map.mp hg
+      exact ⟨p,hp,ne,by simp [put]⟩
+
+/-- On a symmetric board large enough for t rings, at least 2^t distinct
+symmetric boards result by independently reflecting entire rings. -/
+theorem mirror_choices {n : Nat} {P : Board} (h : Legal n P) (s : Symmetric P)
+    (t : Nat) (big : 6*t+1 ≤ 2*n-1) :
+    ∃ l : List Board, l.Nodup ∧ l.length = 2^t ∧ ∀ Q, Q ∈ l →
+      Legal n Q ∧ Symmetric Q ∧ ∃ f, Q = changed f P := by
+  obtain ⟨ps,nd,len,mem⟩ := h.size
+  obtain ⟨fs,fl,fd⟩ := choices h nd (fun p hp => (mem _).mp hp) t (len.symm ▸ big)
+  refine ⟨fs.map (fun f => changed f P), ?_, by rw [List.length_map,fl], ?_⟩
+  · rw [List.nodup_iff_pairwise_ne]
+    apply List.Pairwise.map _ _ fd
+    rintro f g ⟨p,hp,ne,diff⟩
+    exact changed_ne h s ⟨p,(mem _).mp hp,ne,diff⟩
+  · intro Q hQ
+    obtain ⟨f,_,rfl⟩ := List.mem_map.mp hQ
+    exact ⟨changed_legal h s f, changed_symmetric s f, f, rfl⟩
+
+/-- A nonzero local dot in a specified residue class identifies a parent.
+Look at both mirror images so the choices of rings do not matter. -/
+theorem decode (P : Board) (f : Choice) (p : Cell) :
+    let q := join p (dot false 1)
+    let Q := changed f (expand false P)
+    (Q q ∨ Q (swap q)) ↔ P p := by
+  let q := join p (dot false 1)
+  have present : expand false P q ↔ P p := by
+    constructor
+    · rintro ⟨u,i,hu,e⟩
+      exact (join_unique e).1 ▸ hu
+    · intro hp; exact ⟨p,1,hp,rfl⟩
+  have absent : ¬ expand false P (swap q) := by
+    rintro ⟨u,i,_,e⟩
+    have alt : swap q = join (swap p) (dot true 1) := rfl
+    rw [alt] at e
+    rcases (join_unique e.symm).2.2 with he|he <;> contradiction
+  change (changed f (expand false P) q ∨ changed f (expand false P) (swap q)) ↔ _
+  rw [changed_mem, changed_mem]
+  cases e : f (radius q) <;> simp [flip, e, rad_swap, swap_swap, absent, present]
+
+theorem parent_unique {P Q : Board} {f g : Choice}
+    (e : changed f (expand false P) = changed g (expand false Q)) : P = Q := by
+  funext p
+  apply propext
+  have u := decode P f p
+  rw [e] at u
+  exact u.symm.trans (decode Q g p)
+
+private theorem grow_list {n t : Nat}
+    (big : 6*t+1 ≤ 2*(7*n-3)-1) (l : List Board)
+    (nd : l.Nodup) (leg : ∀ P, P ∈ l → Legal n P ∧ Symmetric P) :
+    ∃ m : List Board, m.Nodup ∧ m.length = l.length * 2^t ∧
+      ∀ Q, Q ∈ m → Legal (7*n-3) Q ∧ Symmetric Q ∧
+        ∃ P, P ∈ l ∧ ∃ f, Q = changed f (expand false P) := by
+  induction l with
+  | nil => exact ⟨[],by simp,by simp,by simp⟩
+  | cons P l ih =>
+    rw [List.nodup_cons] at nd
+    have h := leg P List.mem_cons_self
+    obtain ⟨ps,pd,pl,pm⟩ := mirror_choices (expand_legal h.1 false)
+      (expand_symmetric h.2) t big
+    obtain ⟨qs,qd,ql,qm⟩ := ih nd.2 (fun Q hQ => leg Q (List.mem_cons.mpr (.inr hQ)))
+    refine ⟨ps ++ qs, ?_, ?_, ?_⟩
+    · refine List.nodup_append.mpr ⟨pd,qd,?_⟩
+      intro X hx Y hy e
+      obtain ⟨f,hf⟩ := (pm X hx).2.2
+      obtain ⟨Q,hq,g,hg⟩ := (qm Y hy).2.2
+      rw [hf,hg] at e
+      exact nd.1 (parent_unique e ▸ hq)
+    · rw [List.length_append,pl,ql,List.length_cons,Nat.add_mul,Nat.one_mul,Nat.add_comm]
+    · intro X hx
+      rcases List.mem_append.mp hx with hit|hit
+      · obtain ⟨h1,h2,h3⟩ := pm _ hit
+        exact ⟨h1,h2,P,List.mem_cons_self,h3⟩
+      · obtain ⟨h1,h2,Q,hq,h3⟩ := qm _ hit
+        exact ⟨h1,h2,Q,List.mem_cons.mpr (.inr hq),h3⟩
+
+open Classical in
+noncomputable def symmetricBoards (n : Nat) := (boards n).filter (fun p => decide (Symmetric p))
+
+theorem symmetric_mem {n : Nat} {P : Board} :
+    P ∈ symmetricBoards n ↔ Legal n P ∧ Symmetric P := by
+  classical
+  rw [symmetricBoards,List.mem_filter,boards_mem,decide_eq_true_eq]
+
+/-- Number of legal placements invariant under rotation by 60 degrees. -/
+noncomputable def S (n : Nat) := (symmetricBoards n).length
+
+theorem S_le_A (n : Nat) : S n ≤ A n := by
+  classical
+  exact List.length_filter_le _ _
+
+theorem rotation_growth (n t : Nat) (big : 6*t+1 ≤ 2*(7*n-3)-1) :
+    S n * 2^t ≤ S (7*n-3) := by
+  classical
+  obtain ⟨m,md,ml,mm⟩ := grow_list big (symmetricBoards n)
+    ((boards_nodup _).filter _) (fun _ h => symmetric_mem.mp h)
+  unfold S
+  rw [← ml]
+  exact le_of_inclusion md (fun Q hQ => symmetric_mem.mpr ⟨(mm Q hQ).1,(mm Q hQ).2.1⟩)
+
+def exponent (k : Nat) := (7^(k+1) - 7 - 6*k)/36
+
+private theorem exponent_eq (k : Nat) : 7^(k+1) = 36*exponent k + 7 + 6*k := by
+  induction k with
+  | zero => rfl
+  | succ k ih =>
+    unfold exponent
+    rw [Nat.pow_succ 7 (k+1)]
+    omega
+
+theorem lower_symmetric (k : Nat) : 2^exponent k ≤ S (side k) := by
+  induction k with
+  | zero =>
+    have sym : Symmetric (fun p => p = origin) := by
+      constructor <;> rintro _ rfl <;> rfl
+    exact List.length_pos_of_mem (symmetric_mem.mpr ⟨one,sym⟩)
+  | succ k ih =>
+    have pe := exponent_eq k
+    have pn := exponent_eq (k+1)
+    rw [Nat.pow_succ 7 (k+1)] at pn
+    let t := exponent (k+1) - exponent k
+    have exp : exponent (k+1) = exponent k + t := by unfold t; omega
+    have big : 6*t+1 ≤ 2*(7*side k-3)-1 := by
+      rw [← side_succ]
+      unfold side t
+      omega
+    rw [exp,Nat.pow_add,side_succ]
+    exact Nat.le_trans (Nat.mul_le_mul_right _ ih) (rotation_growth _ _ big)
+
+/-- Exponential lower bound for OEIS A309746. -/
+theorem exponential (k : Nat) :
+    2^((7^(k+1)-7-6*k)/36) ≤ A ((7^k+1)/2) :=
+  Nat.le_trans (lower_symmetric k) (S_le_A _)
+
+theorem side25 : 512 ≤ S 25 := lower_symmetric 2
+
+#print axioms expand_legal
+#print axioms doubling
+#print axioms infinitely_many
+#print axioms mirror_choices
+#print axioms rotation_growth
+#print axioms exponential
+#print axioms side25
+
+end HexQueens

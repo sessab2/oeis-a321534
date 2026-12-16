@@ -1,0 +1,101 @@
+\documentclass[aps,pre,onecolumn,11pt,tightenlines,amsmath,amssymb,nofootinbib]{revtex4-2}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[colorlinks=true,urlcolor=teal,linkcolor=teal]{hyperref}
+\usepackage{xcolor}
+\newcommand{\term}[1]{\par\smallskip\noindent\textbf{#1}\enspace}
+\newcommand{\fl}[1]{\lfloor #1\rfloor}
+\newcommand{\ce}[1]{\lceil #1\rceil}
+\raggedbottom
+\begin{document}
+\title{How far from the diagonal must a counterexample lie?}
+\date{16 December 2026}
+\maketitle
+Number the rows and columns from $0$ to $n-1$. Place rooks at $(i,\pi(i))$ for a permutation $\pi$. As in \href{https://oeis.org/A321531}{A321531}, two directions agree if their gaps agree up to scale, sign changes and interchange of coordinates. We seek the \emph{fewest} directions on a noncollinear board. Let $B(n)$ be the best score obtained by swapping two rows of the identity board.
+
+\term{Theorem.} For $n\ge 2^{18}$, the minimum among noncollinear placements with at least $15n/16$ rooks on one long diagonal is $B(n)$.
+
+A single swap qualifies once $n\ge32$. We prove the reverse inequality. Reflect the board if necessary, so $\ell\le n/16$ rooks are off the main diagonal. Call their columns moved. Write $m=\fl{n/2}$.
+
+\section{A way to count directions}
+
+For a displacement $(a,b)$ use the ratio $|a+b|/|a-b|$, identifying reciprocals and identifying zero with infinity. This encodes the direction exactly. Indeed the invertible change $(a,b)\mapsto(a+b,a-b)$ conjugates the group of signed coordinate permutations to itself. The common diagonal label is present since there are at least two fixed columns.
+
+A moved rook $(i,j)$ has jump $d=|j-i|>0$. Its directions to the fixed rooks $(x,x)$ have representatives
+\[
+                         u/d,\qquad u=|2x-i-j|.
+\]
+Each $u$ occurs at most twice. Distinct positive numerators $u,v$ collide only if $uv=d^2$. Between jumps $d,e$, reciprocal collisions require $uv=de$. Write $\tau$ for the number of positive divisors. For $s\le n^2$,
+\[
+         \tau(s)\le9s^{1/4}\le9\sqrt n .
+\]
+Indeed $a+1\le p^{a/4}$ for primes $p\ge16$. For $p=2,3,5,7,11,13$, successive ratios show that $(a+1)p^{-a/4}$ peaks at $a=5,3,2,1,1,1$, respectively. The product of these six maxima is less than nine. Each jump therefore loses at most $4.5\sqrt n$ labels internally, since each collision uses two divisors. The two jumps together lose at most $9\sqrt n$ more to reciprocal coincidences between them.
+
+\term{The benchmark.} For $N=n$ or $n+1$ let $R_N$ consist of $1,\dots,\fl{N/2}$ if $N$ is odd and $1,3,\dots,N-1$ otherwise. For any $r\in R_N$,
+\[
+ B(n)\le \fl{N/2}-\#\{v\in R_N:v>r,\ r^2/v\in R_N\}. \tag{1}
+\]
+On the $N$-board interchange the two columns at radius $r$ from the middle, doubling the units for even $N$. The remaining radii give ratios with denominator $r$, in addition to the diagonal. Each counted $v$ saves one label. If $N=n+1$, delete an outer fixed column and its row. If $r$ is outermost there are no savings, and the bound follows instead from $B(n)\le m$ by taking $N=n$.
+
+\term{Two different jumps suffice.} Suppose $d>e$ occur. The $e$-rook already supplies at least $(n-\ell)/2-4.5\sqrt n$ labels. Write $d=gA,e=gC$ with $\gcd(A,C)=1$. For a direct coincidence $u/d=v/e$, we have $u=At,v=Ct$. The parities of $u,v$ are those of $d,e$, so $t\equiv g\pmod 2$ since at least one of $A,C$ is odd. Thus $|2x-i-j|\equiv d\pmod{2A}$ and $x\equiv i\pmod A$. Since $A\ge2$, at least $m-\ell$ fixed columns lie outside this class. After the reciprocal losses, the two rooks give at least $(n+m)/2-\ell-18\sqrt n>m$ directions since $\sqrt n\ge512$.
+
+\newpage
+\section{When all jumps have one length}
+
+The edges of length $d$ form disjoint paths on the residue classes modulo $d$. The only possible nontrivial permutation cycles along these paths are swaps. Put $M=n-d$ and let $I\subseteq\{0,\ldots,M-1\}$ be their left endpoints. Thus $\ell=2|I|$. For a common denominator $d$, we call $t$ available if we can realize $t/d$. A fixed column $x$ and a swap at $i$ give $t=|2(x-i)-d|$. Two different swaps at $i,j$ give $t=|i-j|$ by taking one rook above and one below the diagonal.
+
+\term{All short values occur.} Take $0<t<d$ of the same parity as $d$ and set $h=(d-t)/2$. A fixed column $i+h$ for any $i\in I$ gives $t$. Otherwise every $i\in I$ has a successor in $I$ at step $h$ or $h-d$. Follow these steps indefinitely. In the finite interval the sign must change. Two consecutive steps of opposite signs add to $2h-d=-t$, giving two swaps at distance $t$. These short values and the diagonal give $\ce{d/2}$ distinct labels.
+
+\term{Which long values matter?} Put one swap at $i=\fl{(M-1)/2}$. Its fixed columns give only short values, the diagonal and long values
+\[
+                      d+2h,\qquad 1\le h\le\fl{M/2}. \tag{2}
+\]
+Thus if every value in (2) is available, the board scores at least $B(n)$, even allowing for reciprocal collisions.
+
+\term{Overlapping strips, $M>n/2$.} Suppose a value in (2) is missing. Write $a=\min I$, $b=\max I$ and $w=b-a$. The columns $a-h$ and $b+d+h$ would be fixed if on the board, so $a<h$ and $b\ge M-h$. Hence $w\ge M-2h+1$. Since $b\ge h$, the column $b-h$ is on the board and must be moved. Thus $b-h\ge a$ and $w\ge h$. Together these give $w\ge(M+1)/3$.
+
+One extreme swap has midpoint at least $w/2$ from the board center. Along the longer side from that midpoint, the numerators from all columns are distinct. Deleting moved columns and allowing for reciprocal collisions leaves at least
+\[
+                    (n-1)/2+w/2-\ell-4.5\sqrt n>m
+\]
+directions, since $w/2>n/12$ and $\ell\le n/16$.
+
+\term{Disjoint strips, $M\le n/2$.} Color the $M$ positions according to membership in $I$. If every position is in $I$, the swap differences give all integers from $1$ to $M-1$. Those of parity opposite to $d$ are additional distinct short labels. Together with $\ce{d/2}$ they give at least $m$.
+
+Otherwise both colors occur. Each distance $h$ between unlike colors gives a long value $d+2h$. Indeed if $i\in I$ and $j\notin I$, then $j$ and $j+d$ are fixed. Use the farther one from the midpoint of the swap at $i$. Write $K$ for the number of such distances. These are exactly the nonperiods of the binary word, a period meaning equality of letters at that offset wherever both positions exist.
+
+\term{Period bound.} Let $p$ be the least positive period, allowing $M$. If $p>M/2$, (2) is complete. Otherwise $2\le p\le M/2$. Any nonconstant word has $K\ge\fl{M/2}$ by induction. The case $p>M/2$ is immediate. In the other case its prefix of length $M-p$ contains a mixed period block. Each nonperiod $h$ of the prefix gives a nonperiod $h+p$ of the word, by shifting the second letter by $p$. Counting also $1,\dots,p-1$ gives $K\ge p-1+\fl{(M-p)/2}\ge\fl{M/2}$.
+
+\newpage
+\section{Paying for reciprocal coincidences}
+
+The long values from the $K$ offsets are distinct directions from one another. Let $W$ count the coincidences with the short values of the same parity as $d$. We claim
+\[
+                      W\le\max(0,M/6-2).
+\]
+If $M\ge n/15$, then $W\le4.5\sqrt n\le n/90-2$. Otherwise a coincidence $(d+2h)(d-2j)=d^2$ gives a positive integer
+\[
+            h-j=\frac{2h^2}{d+2h}<\frac{2M^2}{n+M}<\frac M8 .
+\]
+The expression is strictly increasing in $h$, so these integers are distinct. For $M\ge48$ the last bound suffices. For $M<48$ the middle bound is below one.
+
+If $p\ge3$ then $K\ge2M/3-2$. Indeed for $p\ge M/3$ the induction estimate above gives at least $M/2+p/2-2$. For smaller $p$, every $h\le M-p$ not divisible by $p$ is a nonperiod. Such a period would preserve the first block under a nontrivial cyclic shift, forcing a smaller period. Thus $K\ge (M-p)(1-1/p)\ge2M/3-2$ by $(p-3)(M/3-p)\ge0$. If $W=0$ we already have $\ce{d/2}+K\ge m$. Otherwise $K-W\ge M/2$, as required.
+
+\term{The alternating word.} Only $p=2$ remains. Exactly the odd offsets occur, so $K=\fl{M/2}$ and $M\le\ell+1$. For odd $d$, the swaps give at least $\fl{M/2}-1$ extra even short values by their mutual differences. These cannot collide with odd long numerators since $d^2$ is odd. The extra labels cover $W$.
+
+Write $d=2r$. The base count is $r+K=m$. Each loss pairs a long numerator $2(r+h)$ with a short numerator $2s$ satisfying $s(r+h)=r^2$. This gives a distinct $v=r+h>r$ dividing $r^2$, with $h$ odd. If $W=0$ we are done. Otherwise $r$ is even, for an even $v$ cannot divide an odd square. Write $r=2^a r_0$ with $r_0$ odd. All these $v$ are odd divisors of $r_0^2$ with $v\le r+M-1\le n-1$. In (1) choose the even $N$ and radius $r_0$. We have $W$ savings already. If $n$ is odd we need one more.
+
+Let $k$ count the distinct prime divisors of $r_0$. If $W>2^k-1$, record each $v/r_0$ by the vector of prime exponents, in the box $[-e_i,e_i]$ where $r_0=\prod p_i^{e_i}$. Assign zeros to the positive side. Since $v/r_0>1$, the all-negative pattern is impossible. Two vectors have the same sign pattern. Their difference stays in the box. The quotient $z$ of the larger $v$ by the smaller satisfies $1<z<2$ because $M\le n/16+1$ and $r=(n-M)/2$. Hence $r_0z$ is an odd divisor of $r_0^2$ strictly between $r_0$ and $2r_0\le r$. This is the extra saving.
+
+\term{A supply of divisors.} Finally suppose $0<W\le2^k-1$. Use the odd $N$ in (1), whose radii are $1,\ldots,m$. Let $p_1=2$ followed by the $k$ distinct prime factors of $r_0$ in increasing order. Take $q=p_1\cdots p_k$. Then
+\[
+              q p_{k+1}\le 2r_0\le r\le m .
+\]
+We can obtain a different saving at radius $q$ for every nonempty subset of the first $k$ primes. Start at $z=1$ and, for each selected prime $p$ in turn, replace
+\[
+                          z\longleftarrow\max(z/p,p/z).
+\]
+Each step keeps $1\le z\le p_k$. It may reverse the signs of the old exponents, but the new exponent is $1$ or $-1$. In the end the primes having nonzero exponent are exactly the chosen ones. Thus $z>1$ by unique factorization, and $qz$ is an integer divisor of $q^2$ in $(q,m]$. Distinct subsets yield distinct divisors. This gives at least $W$ savings, so $B(n)\le m-W$ as required. \hfill$\square$
+
+\smallskip\noindent{\small AI-assisted written proof for independent review. The unrestricted minimum remains open here.}
+\end{document}

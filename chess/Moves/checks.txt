@@ -1,0 +1,7 @@
+All semi-bishop counts agree with permutation counts through order 5.
+Central counts 1 5 51 769 15345
+Every occupied subset tested on lines of lengths 2 through 14.
+Cost row for n = 7 47/6 47/6 47/6 43/6 47/6 50/9
+Cost row for n = 8 7 7 6 6 6 5
+Cost row for n = 9 7 7 6 6 5 1
+The weighted cost is below 8 at every interior square through order 100.

@@ -1,0 +1,5 @@
+'Diagonal.swap_minimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Diagonal.unrestricted_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Diagonal.cycle_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Diagonal.three_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Diagonal.small_support_minimum' depends on axioms: [propext, Classical.choice, Quot.sound]

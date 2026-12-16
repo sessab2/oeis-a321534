@@ -63,7 +63,7 @@ Run the commands below from the repository root. The scripts use Python 3.9 or n
 
 | Command | Coverage |
 | --- | --- |
-| `python3 verify.py` | Reconstruct the single file, compare it to the checked-in source, check the symmetry theorem, the order-19 witnesses and the all-orders recurrence, audit the axioms, repeat the finite computations for both expositions and check the representatives and CSV through order 19. |
+| `python3 verify.py` | Rebuild the [chess proofs](chess/README.md) including the small SAT cases with bundled CaDiCaL. Reconstruct the single file, compare it to the checked-in source, check the symmetry theorem, the order-19 witnesses and the all-orders recurrence, audit the axioms, repeat the finite computations for both expositions and check the representatives and CSV through order 19. |
 | `python3 verify.py --modules` | Also compile all 25 Lean modules separately in a fresh temporary directory. |
 | `python3 verify.py --modules --smoke` | Also compile the C++ enumerator and reproduce all representatives for orders 4 through 12. |
 | `python3 verify.py --modules --exhaustive` | Run all Lean checks, the independent checks and the full exhaustive search through order 18. Allow extra time for the last order. |

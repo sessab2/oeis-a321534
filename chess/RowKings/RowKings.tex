@@ -1,0 +1,104 @@
+% Build twice with pdfLaTeX. Needs REVTeX 4.2 and TikZ.
+\documentclass[aps,pre,onecolumn,11pt,tightenlines,amsmath,amssymb,nofootinbib]{revtex4-2}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,tikz}
+\definecolor{ink}{HTML}{1A4252}
+\definecolor{accent}{HTML}{006353}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent]{hyperref}
+\hypersetup{pdftitle={Counting kings near the narrowest possible board}}
+\newcommand{\term}[1]{\par\medskip\noindent\textbf{#1}\enspace}
+\newcommand{\U}{U(4k,k)}
+\newcommand{\one}{\mathbf{1}}
+\raggedbottom
+\begin{document}
+\title{Counting kings near the narrowest possible board}
+\date{16 December 2026}
+\maketitle
+Let $U(n,k)$ count ways to put $k$ nonattacking kings in each row of an $n\times n$ board, as in
+Hamidreza Maleki Tirabadi's \href{https://oeis.org/A390419}{OEIS A390419}. No two kings may share an edge or a corner. The columns have no prescribed counts. Take $k\ge1$ and $n\ge2$.
+
+\section{Two exact counts}
+
+\term{The narrowest board.}
+In two neighboring rows the $2k$ kings occupy distinct columns, no two consecutive. Hence $n\ge4k-1$. At equality they must occupy precisely the odd columns. Choose $k$ of those for the first row. Each subsequent row takes the complement of the previous row among the odd columns. This gives
+\[
+ \boxed{U(4k-1,k)=\binom{2k}{k}.}
+\]
+
+\term{One extra column.}
+Now let $n=4k$. Group columns in pairs $(1,2),(3,4),\ldots$. In two neighboring rows the $2k$ kings fill the $2k$ blocks of size $2\times2$ exactly once each. Thus in each column pair the occupied rows alternate. Write $A$ for a pair occupied in odd rows and $B$ for one occupied in even rows. This gives a word $w$ with $k$ copies of each letter.
+
+Across two neighboring rows, a king on the right of its block cannot be followed by a king on the left of the next block. All left choices precede all right choices. Consequently each odd row is specified by the number $i$ of its first $A$ positions that use the left square, and each even row by the analogous number $j$ for $B$.
+
+\term{The compatibility test.}
+These two rows fit together exactly when some prefix of $w$ has $i$ copies of $A$ and $j$ of $B$. Indeed the prefix consists of the blocks choosing left. Conversely any such prefix followed by right choices separates all kings in those two rows. Checking all adjacent rows also checks each row internally.
+
+\medskip
+\noindent\begin{minipage}[c]{.36\linewidth}
+\centering
+\begin{tikzpicture}[x=1.3cm,y=.87cm]
+\foreach \i in {0,1,2}{
+  \node[draw=ink,circle,fill=ink!7,inner sep=2pt] (a\i) at (\i,1.45) {$A_{\i}$};
+  \node[draw=accent,circle,fill=accent!7,inner sep=2pt] (b\i) at (\i,0) {$B_{\i}$};}
+\foreach \i/\j in {0/0,1/0,2/0,2/1,2/2}{\draw[ink,thick](a\i)--(b\j);}
+\end{tikzpicture}\\[2pt]
+{\small The five prefixes of $AABB$.}
+\end{minipage}\hfill
+\begin{minipage}[c]{.62\linewidth}
+Make a graph with one edge $A_iB_j$ for each prefix, including the empty and full prefixes. It is a tree. Each new letter increments one index and introduces a new vertex joined to an old one.
+
+A board now corresponds to a walk of $4k-1$ steps starting on the $A$ side. The vertices specify the rows, so each walk gives exactly one board.
+\end{minipage}
+
+\term{The formula.}
+Let $P_w(i,j)$ be $1$ for an edge $A_iB_j$ and $0$ otherwise. Both indices run from $0$ to $k$. Summing the walk counts over all balanced words gives
+\[
+ \boxed{\U=\sum_w \one^{\mathsf T}(P_w P_w^{\mathsf T})^{2k-1}P_w\one.}
+\]
+For $k=2$, the words $AABB,ABAB,ABBA$ give $341,169,265$ walks. Interchanging $A$ and $B$ preserves the counts by reversing each walk. Thus $U(8,2)=2(341+169+265)=1550$.
+\newpage
+
+\section{How quickly the count grows}
+
+\term{Theorem.} With the endpoint interpreted by continuity,
+\[
+ \boxed{\displaystyle
+ \lim_{k\to\infty}\frac{\U^{1/k}}{k^2}
+ = \max_{0<x\le1}x^2\frac{(2-x)^{2-x}}{(1-x)^{1-x}}
+ \ \simeq\ 1.134019938.}
+\]
+The key parameter is the longest run of equal letters in $w$. A long run allows many choices on alternate rows. It also occurs in fewer words. We bound these two effects separately.
+
+\term{How many walks can one word supply?}
+Write $W(w)$ for the walk count and $L$ for the longest run. A run of $L$ letters gives $L+1$ consecutive edges sharing a vertex. Keeping that vertex fixed on one side of the walk gives $L+1$ choices independently on each of the $2k$ visits to the other side. Thus $W(w)\ge(L+1)^{2k}$.
+
+For an upper bound, consider the symmetric adjacency matrix $D$ of the tree. The vertices of degree at least two are the centers of the successive runs. Each pair of successive centers shares the edge at the change of letter. They form a path because each run introduces a new center after the first and a tree has no cycles. The largest degree is $L+1$.
+
+Remove the path edges. What remains is a disjoint union of stars and isolated vertices. A star with $d$ leaves has adjacency norm $\sqrt d$, as one sees by squaring its matrix. A path has norm at most two by the maximum degree bound. The triangle inequality for the Euclidean operator norm gives
+\[
+ \|D\|\le \sqrt{L+1}+2.
+\]
+Let $u,v$ indicate the two sides. By Cauchy--Schwarz,
+\[
+ W(w)=u^{\mathsf T}D^{4k-1}v\le(k+1)(\sqrt{L+1}+2)^{4k-1}.
+\]
+
+\term{How many words have a long run?}
+For $1\le l\le k$, put $b_l=\binom{2k-l}{k}$. Exactly $b_l$ words start with $l$ copies of $A$. At most $4k b_l$ words have a run of length at least $l$, by choosing its start and letter. Grouping by the longest run therefore yields
+\[
+ \max_l b_l(l+1)^{2k}
+ \ \le\ \U\ \le\
+ 4k^2(k+1)\max_l b_l(\sqrt{l+1}+2)^{4k-1}.
+\]
+
+\term{Matching the bounds.}
+For any $l=l(k)$ with $l/k\to x\in[0,1]$, Stirling's formula, with $0!=1$, gives
+\[
+ b_l^{1/k}\longrightarrow \frac{(2-x)^{2-x}}{(1-x)^{1-x}}.
+\]
+After taking $k$th roots and dividing by $k^2$, both walk factors tend to $x^2$, including at $x=0$. The polynomial prefactor tends to one under the root. For the lower bound choose $l/k$ tending to a maximizer. For the upper bound take a subsequence realizing the upper limit and then a further subsequence on which the maximizing $l/k$ converges. Its limit gives at most the displayed maximum. This proves the theorem. \hfill$\square$
+
+The log derivative $2/x+\log((1-x)/(2-x))$ decreases from $+\infty$ to $-\infty$. Its unique zero is approximately $0.883856747$.
+
+\medskip\noindent{\small The companion programs \texttt{check\_row\_kings.py}, \texttt{walks.cpp} and \texttt{threshold.cpp} check finite examples. The growth argument is a written proof. AI-assisted draft for independent review.}
+\end{document}

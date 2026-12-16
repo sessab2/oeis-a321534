@@ -1,0 +1,6 @@
+'RookMoves.reach_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RookMoves.source_unique' depends on axioms: [propext, Quot.sound]
+'RookMoves.oeis_A278211' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RookMoves.grid_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RookMoves.corners_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RookMoves.exactly_4096' depends on axioms: [propext, Classical.choice, Quot.sound]

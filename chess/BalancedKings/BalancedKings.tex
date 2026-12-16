@@ -1,0 +1,209 @@
+% Compile twice with pdfLaTeX, REVTeX 4.2, and TikZ.
+\documentclass[aps,pre,onecolumn,11pt,tightenlines,amsmath,amssymb,nofootinbib]{revtex4-2}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,tikz,booktabs}
+\definecolor{ink}{HTML}{163A50}
+\definecolor{accent}{HTML}{006958}
+\definecolor{liftcolor}{HTML}{A14423}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent]{hyperref}
+\newcommand{\term}[1]{\par\medskip\noindent\textbf{#1}\enspace}
+\newcommand{\seq}[1]{\href{https://oeis.org/A#1}{\textup{A#1}}}
+\newcommand{\fall}[2]{(#1)_{#2}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\board}[1]{
+\begin{tikzpicture}[x=.36cm,y=-.36cm]
+\path[use as bounding box] (0,0) rectangle (10,10);
+\ifnum#1=10
+\fill[accent!10] (0,9) rectangle (10,10);
+\fill[accent!10] (9,0) rectangle (10,9);
+\fi
+\draw[ink!36,thin,step=1] (0,0) grid (#1,#1);
+\draw[ink] (0,0) rectangle (#1,#1);
+\foreach \i in {0,...,8}{
+ \foreach \t in {0,1}{
+ \pgfmathtruncatemacro{\j}{mod(2*\i+4*\t+1,9)}
+ \pgfmathtruncatemacro{\pick}{(\i==0 || \i==2) && \t==0}
+ \ifnum\pick=1
+   \ifnum#1=9
+   \fill[liftcolor] (\j+.5,\i+.5) circle[radius=3.5pt];
+   \else
+   \draw[liftcolor,thick] (\j+.5,\i+.5) circle[radius=3pt];
+   \fill[accent] (\j+.5,9.5) circle[radius=3.5pt];
+   \fill[accent] (9.5,\i+.5) circle[radius=3.5pt];
+   \fi
+ \else
+   \fill[ink] (\j+.5,\i+.5) circle[radius=3pt];
+ \fi}}
+\end{tikzpicture}}
+\raggedbottom
+\begin{document}
+\title{Balanced kings on a square board}
+\date{16 December 2026}
+\maketitle
+
+Write $T(n,k)$ for the number of placements of kings with exactly $k$ in each row and column of an $n\times n$ board. Kings must not touch along an edge or at a corner. Count each set of squares once. Hamidreza Maleki Tirabadi's \seq{387098} asks when this count can be positive. We give an exact criterion, constructions, and an asymptotic formula for each fixed $k$.
+
+\section{Which sizes work?}
+
+\noindent For positive integers $n,k$,
+\[
+ \boxed{\quad T(n,k)>0\quad\Longleftrightarrow\quad(n,k)=(1,1)\ \text{or}\ n\ge4k.\quad}
+\]
+
+\term{Necessity.} Use coordinates starting at zero. For $n\ge2$, choose a king in column $1$ and take its row together with a neighboring row. Their $2k$ kings occupy distinct, nonconsecutive columns. Column $0$ is forbidden. The last column used is at least $1+2(2k-1)=4k-1$, as required. The one-square case is immediate.
+
+\term{At $n=4k$.} Split the board into $2\times2$ blocks. In block $(i,j)$ put the king in the right half exactly when $i\ge k$, and in the bottom half exactly when $j< k$. Each row and column receives $k$ kings. Neighboring blocks in one line give a separation of two along that line. Diagonal contact would require both choices to switch in the same direction, whereas they switch in opposite directions. The companion note \emph{Two ways to pack nonattacking kings} proves that only this pattern and its reflection work.
+
+\term{At odd $m>4k$.} Put kings in row $i$ at the columns
+\[
+ 2i+1+4a\pmod m,\qquad 0\le a<k.
+\]
+Each $a$ gives a permutation since $m$ is odd. Within a row, consecutive positions in cyclic order have gaps at least four. The next row shifts all positions by two. Each shifted position therefore stays at least two columns away from every old position, even measuring distance around the cycle.
+
+\term{At even $n>4k$.} Begin with the odd board of side $m=n-1$. Append a row and column. For each $0\le a<k$, replace one king by two.
+\[
+ (2a,4a+1)\quad\longmapsto\quad(2a,m)\quad\text{and}\quad(m,4a+1).
+\]
+Each old line retains its count. The new lines each gain $k$ kings. We check the distances on the next page.
+
+\begin{center}
+\board{9}\hspace{1.5cm}\board{10}\\[-2pt]
+{\small Two kings per line. On the right the two rings mark the old squares of the four green kings.}
+\end{center}
+
+\newpage
+\section{Why the extra row and column are safe}
+
+Only the old last row and column could cause trouble. We can check both at once for a larger family of constructions. This gives lower bounds as well as existence.
+
+\term{A family for odd boards.}
+On a cycle of $m$ columns take any $k$-set $S$ with successive cyclic gaps at least four. Use the columns $2i+S\bmod m$ in row $i$. The odd-board proof works without change. Reading row zero recovers $S$, so different choices give different boards.
+
+For integers $b\ge hk$, the number of $k$-sets on a labeled $b$-cycle with gaps at least $h$ is
+\[
+ F(b,k,h)=\frac bk\binom{b-hk+k-1}{k-1}.
+\]
+Indeed, mark one chosen point in $b$ ways. After reserving $h$ steps for each gap, distribute the remaining $b-hk$ steps among the $k$ gaps. Unmarking the starting point divides the count by $k$.
+
+\term{A family for even boards.}
+Write $m=2q+1\ge4k+1$. Take a $k$-set $D\subseteq\{0,\ldots,q-1\}$ with cyclic gaps at least two. Put $a_0=\min D$ and use
+\[
+ S=\{2a+1:a\in D\}.
+\]
+Its ordinary gaps are at least four and its wraparound gap is at least five. For each $a\in D$, set $i=a-a_0$ and $j=2a+1$. There is a king at $(i,j)$ since $2i+(2a_0+1)=j$. Replace it by kings at $(i,m)$ and $(m,j)$. The example on page 1 uses $D=\{0,2,\ldots,2k-2\}$.
+
+\term{Clearance.}
+The new column has kings in rows at most $q-1$, separated by at least two. In the old last column $m-1$, the kings were in rows $m-1-a$ for $a\in D$, all at least $q+1$. Thus there is no contact across this boundary.
+
+The new row uses columns $S$. The old last row used $S-2\bmod m$, which stays at cyclic distance at least two from $S$. The new row is internally safe, and it lies at least two rows below every king in the new column. This proves the even construction and completes the existence proof. \hfill$\square$
+
+\term{Counting the constructions.}
+The new last row recovers $D$. For every odd $m=2q+1>4k$ we have proved
+\[
+ \boxed{T(m,k)\ge F(m,k,4),\qquad T(m+1,k)\ge F(q,k,2).}
+\]
+For example, $T(4k+1,k)\ge4k+1$. The bounds count only these particular families.
+
+\term{What happens on much larger boards?}
+For fixed $k$, the relevant scale is factorial. The next two pages derive the asymptotic count and suggest a monotonicity question. All proofs here are independent of numerical checks.
+
+\smallskip
+\noindent{\small Lean 4.24.0 checks the existence criterion and the two solutions at equality in \texttt{KingsComplete.lean}. The family sizes and asymptotic formulas have written proofs.
+The program \texttt{check\_constructions.py} generates a board for any admissible pair. The case $k=1$ is Hertzsprung's problem \seq{002464}. The columns $k=2,3$ are \seq{389766} and \seq{389770}.
+For related work on existence see the \href{https://conference.csm.calpoly.edu/index.php/start/mobile/poster/all/all}{Cal Poly research conference abstract, no.~43}, by R.~Stricker, K.~Rutenberg, R.~Nadhani and D.~Retsek.}
+
+\newpage
+\section{How many boards are there for a fixed line count?}
+
+\noindent Fix $k\ge1$ and let $n$ tend to infinity. Give every row $k$ labeled slots and do the same for the columns. Pair the $N=nk$ row slots uniformly with the $N$ column slots. Each pair marks the square where its row and column meet. A legal board comes from $(k!)^{2n}$ bijections, by independently assigning its kings to the slots in each line. Thus the probability of success is
+\[
+ P_{n,k}=\frac{(k!)^{2n}T(n,k)}{(nk)!}.
+\]
+\term{Theorem.} Put $d=3k-1$, $t=d(d-1)-2k^2$ and $c=(4dk^2-d^3)/2-t^2/6$. Then
+\[
+ \boxed{\displaystyle
+ P_{n,k}=e^{-d^2/2}\left(1+\frac cN+O_k(N^{-2})\right).}
+\]
+In particular $T(n,2)\sim e^{-25/2}(2n)!/4^n$ and $T(n,3)\sim e^{-32}(3n)!/36^n$. The correction can be large. The estimate concerns $n\to\infty$ with $k$ fixed.
+
+\term{Counting conflicts.}
+Join two different row slots when their rows are equal or consecutive. Use the identical graph $G$ on column slots. An edge mapped to an edge is exactly a conflict, including two marks on the same square. Most slots have $d$ neighbors. Each of the $2k$ boundary slots loses $k$ neighbors, so there are $L=Nd-2k^2$ oriented edges for $n\ge2$.
+
+Apply inclusion--exclusion over source edges. In a selected edge set, ignore unused vertices. If its graph has $v$ vertices, each injective mapping of them to target vertices has probability $1/\fall Nv$, where $\fall Nv=N(N-1)\cdots(N-v+1)$. Each selected edge must map to an edge. Additional target edges are allowed.
+
+\term{Why only tiny components matter.}
+A connected set of edges on $s$ vertices has at most $NC^s$ possible occurrences in $G$, for a constant $C$ depending only on $k$. Choose a root, traverse a spanning tree in $2s-2$ steps with at most $d$ choices per step, and choose a subset of at most $ds/2$ available edges. A fixed connected graph has at most $Nd^{s-1}$ injective edge-preserving maps by following a spanning tree.
+
+If $m_s$ components have size $s$, order those of like size temporarily. Ignoring collisions between components only enlarges the count. Since $\fall Nv\ge(N/e)^v$ by integrating $\log x$ from $N-v$ to $N$, the total absolute contribution for this profile is at most
+\[
+ \prod_{s\ge2}\frac{(C_1^s N^{2-s})^{m_s}}{m_s!}
+\]
+for a constant $C_1$ depending only on $k$. Summing this product uses the exponential series. Components of size two give a bounded factor. One component of size three costs $O_k(N^{-1})$. Two or more such components, or any larger one, contribute $O_k(N^{-2})$ in total. More than $\lfloor\log N\rfloor$ two-vertex components give a factorial tail smaller than every fixed power of $1/N$.
+
+\newpage
+\section{The first correction and a conjecture}
+
+\term{Disjoint edges.}
+Let $M_r$ count ordered lists of $r$ oriented edges with disjoint endpoints. Start with $L^r$ lists. A given oriented edge $(u,v)$ meets $2(\deg u+\deg v-1)$ oriented edges. Except for $O_k(1)$ boundary edges this is $2(2d-1)$. Two distinct pairwise intersection conditions have probability $O_k(N^{-2})$ even if the pairs share an index, by conditioning on the common edge. The first two inclusion--exclusion bounds therefore give, uniformly for $r\le\log N$,
+\[
+ M_r=(Nd)^r\left[1-\frac{2rk^2+r(r-1)(2d-1)}{Nd}
+ +O_k\left(\frac{(1+r)^4}{N^2}\right)\right].
+\]
+An edge matching on the source side has $2^r r!$ orders and orientations. Fixing one of these, its images are counted by $M_r$. Put $\lambda=d^2/2$. Expanding the falling factorial yields
+\[
+ \frac{(-1)^r M_r^2}{2^r r!\fall N{2r}}
+ =\frac{(-\lambda)^r}{r!}
+ \left[1+\frac{(1-4k^2/d)r-(2-2/d)r(r-1)}{N}
+ +O_k\left(\frac{(1+r)^4}{N^2}\right)\right].
+\]
+The errors sum absolutely. Summing the three displayed terms by the exponential series gives
+\[
+ e^{-\lambda}\left[1+
+ \frac{-\lambda(1-4k^2/d)-(2-2/d)\lambda^2}{N}\right].
+\]
+
+\term{One component of size three.}
+There are $Nd(d-1)+O_k(1)$ ordered paths of length two. Of these, $Nt+O_k(1)$ close to triangles since the two neighbors fail to touch only when they lie in opposite adjoining rows, in $2k^2$ ordered ways per interior center. For either shape square the ordered count, divide by $\fall N3$, and divide by the number of its symmetries, two for a path and six for a triangle. The signs are positive for paths and negative for triangles. Accompanying disjoint edges again contribute $e^{-\lambda}$ to leading order. Indeed, deleting three vertices changes $L$ by $O_k(1)$, causing a relative $O_k((1+r)^2/N)$ error for $r$ matching edges, summable with the factorial weights. The added term is
+\[
+ \frac{e^{-\lambda}}{N}\left[\frac{d^2(d-1)^2}{2}-\frac{t^2}{6}\right]+O_k(N^{-2}).
+\]
+Combining coefficients gives $c$ as claimed. \hfill$\square$
+
+\term{Conjecture.}
+For every $k\ge1$, is $P_{n+1,k}>P_{n,k}$ for all $n\ge4k$? Equivalently, does
+\[
+ (k!)^2 T(n+1,k) > (nk+1)\cdots(nk+k)\,T(n,k)
+\]
+always hold in this range? The first correction is negative for $k\ge2$ and vanishes for $k=1$. A negative correction alone does not prove monotonicity. Page 5 proves eventual monotonicity.
+
+\smallskip\noindent{\small AI-assisted draft for independent review. No priority claim is intended.}
+\newpage
+\section{How much of monotonicity can we prove?}
+
+\noindent For each fixed $k$ the conjecture holds for all sufficiently large $n$. For $k=1$ it holds from the very first admissible size $n=4$ in the proposed range. Here are proofs of both claims.
+
+\term{For fixed $k\ge2$.}
+We need one small refinement to the error estimate on page 4. For some constant $b_k$,
+\[
+ P_{n,k}=e^{-\lambda}\big(1+c/N+b_k/N^2+o_k(N^{-2})\big).
+\]
+To justify existence of this next coefficient, group terms by the number $r$ of isolated edges and the isomorphism types of the other components. Write $h=\sum_{s\ge3}(s-2)m_s$. The product bound on page 3 gives a total $O_k(N^{-3})$ for $h\ge3$, by summing the exponential series and retaining only powers of $1/N$ of degree at least three.
+
+Fix one of the finitely many types with $h\le2$ apart from its isolated edges. For each fixed $r$, its contribution is eventually a rational function of $N$. Indeed, on each connected component the relative block indices in an embedding have bounded range. There are finitely many relative patterns and slot choices, each valid under $n$ minus a constant number of translations. Maps of disconnected graphs multiply if collisions are allowed. To enforce injectivity, apply inclusion--exclusion to equalities of vertices, thereby counting maps of finitely many quotient graphs. A loop gives zero. Dividing by the fixed symmetry factor and the falling factorial preserves rationality.
+
+Subtract each term's constant and linear parts in $1/N$ as computed on page 4. After multiplying by $N^2$ each fixed term has a limit, by rationality and the error bounds. Those same bounds dominate these scaled remainders, for $r\le\log N$, by $C^{r+1}(1+r)^4/r!$ for some fixed $C$. For $h=2$ use the product bound directly. The remaining factorial tails are negligible even after scaling. Thus we can sum the limits, proving the refinement.
+
+Since $d>2k$ for $k\ge2$, we have $c<0$. Replacing $N$ by $N+k$ now gives
+\[
+ P_{n+1,k}-P_{n,k}\sim -kc\,e^{-\lambda}/N^2>0.
+\]
+
+\term{For $k=1$.}
+Write $a_n=T(n,1)$ and $a_0=1$. A permutation is legal if consecutive values never occupy adjacent positions. Apply inclusion--exclusion to these forbidden adjacencies. Selected links group the values into consecutive blocks. A singleton contributes $z$, while a block of length $j\ge2$ contributes $2(-1)^{j-1}z^j$ for its two orientations. Permute the blocks freely. Hence $A(z)=\sum a_nz^n=\sum_{r\ge0}r! f(z)^r$, where $f(z)=z(1-z)/(1+z)$. Differentiating formally gives $f^2 A'=f'((1-f)A-1)$. Clearing denominators and reading coefficients for $n\ge4$ gives the classical recurrence
+\[
+ a_n=(n+1)a_{n-1}-(n-2)a_{n-2}-(n-5)a_{n-3}+(n-3)a_{n-4}.
+\]
+Start with $a_4=2$, $a_5=14$, $a_6=90$. For $n\ge7$, if $a_{n-1}>(n-1)a_{n-2}$ and $a_{n-2}>(n-2)a_{n-3}$, the recurrence gives $a_n-na_{n-1}>3a_{n-3}+(n-3)a_{n-4}\ge0$. This proves strict increase by induction. \hfill$\square$
+
+\smallskip\noindent{\small The conjecture concerns \emph{every} $n\ge4k$ for $k\ge2$. The argument above gives no explicit cutoff.}
+\end{document}

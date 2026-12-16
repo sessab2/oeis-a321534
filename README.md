@@ -1,4 +1,17 @@
-# Directions between nonattacking rooks
+# Chessboard problems from the OEIS
+
+The [proof index](chess/README.md) links each result to its Lean source and verification instructions. The [eleven papers](chess/ChessProofs.pdf) have a clickable contents page. This repository began with the rook directions problem below.
+
+| Problem | Main result | Lean |
+|---|---|---|
+| [A275815](https://oeis.org/A275815) and [A278212](https://oeis.org/A278212) | For $n\ge6$ the unique maximizing placement fills the border. Queen and bishop maxima are $8(n-2)^2$ and $4(n-2)^2$. The bishop maximum is half the queen maximum rounded down at every positive order. | [Border](chess/lean/Border/README.md) |
+| [A278211](https://oeis.org/A278211) | Exact rook maximum for every order, with 4,096 optimal placements in 610 symmetry classes for $n\ge8$. | [Rook moves](chess/lean/RookMoves/README.md) |
+| [A187235](https://oeis.org/A187235) | A direct bijection between semi-bishop placements and parity-preserving permutations with prescribed cycle count. | [Semi-bishops](chess/lean/SemiBishops/README.md) |
+| [A387098](https://oeis.org/A387098) and [A390419](https://oeis.org/A390419) | Sharp thresholds for balanced and row-restricted kings, and exact counts at the boundary. | [Balanced](chess/BalancedKings/README.md) and [row-restricted](chess/lean/RowKings/README.md) |
+| [A309746](https://oeis.org/A309746) and [A309669](https://oeis.org/A309669) | Placements for every side from 12 through 60, infinite families and a symmetry formula. Existence at every side from 12 onward remains open here. | [Hexagonal queens](chess/lean/HexQueens/README.md) |
+| [Minimum directions](chess/Diagonals/README.md) | A proposed counterpart to A321531. Several restricted cases are proved. The unrestricted minimum is conjectural. | [Two diagonals](chess/lean/Diagonal/README.md) and [up to three moved columns](chess/lean/Diagonal/Swaps.md) |
+
+## Directions between nonattacking rooks
 
 Place one rook in each row and column of an $n\times n$ board. Two pairs give the same direction if their absolute gaps agree after sorting and dividing by their greatest common divisor. For example, $(1,2)$ and $(2,-4)$ both give $(1,2)$.
 
@@ -30,7 +43,7 @@ The [table through order 19](order19/counts4-19.csv) includes all three counts s
 
 ## Reproduce the results
 
-Use Python 3.9 or newer and Lean 4.24.0 with its bundled standard library. The first two commands need only Python. The third checks both formal proofs, examples and saved data.
+Use Python 3.9 or newer and Lean 4.24.0 with its bundled standard library. The first two commands need only Python. The third rebuilds the formal proofs across this repository, checks their dependencies and reruns the supporting examples. Use the full Lean distribution including CaDiCaL.
 
 ```sh
 python3 any-order/rook_all.py 4 12
@@ -42,4 +55,4 @@ See [VERIFICATION.md](VERIFICATION.md) for the dependency audit, C++ searches an
 
 ## Provenance
 
-Peter Kagey posed the conjecture in 2018. OpenAI ChatGPT (Codex) developed the argument, formalization, programs and documentation with the project owner directing the investigation. This repository presents the work for independent review. It makes no claim of priority, external peer review or OEIS approval.
+Peter Kagey posed the A321534 conjecture in 2018. OpenAI ChatGPT (Codex) developed the argument, formalization, programs and documentation with the project owner directing the investigation. This repository presents the work for independent review. It makes no claim of priority, external peer review or OEIS approval.

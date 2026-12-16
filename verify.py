@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Recheck both rook proofs and their supporting computations from source."""
+"""Recheck the rook and chessboard proofs and their supporting computations."""
 import argparse
 import os
 from pathlib import Path
@@ -104,6 +104,7 @@ def main():
     require(summary == (ROOT / "order19/counts4-19.csv").read_text().splitlines(), "CSV mismatch")
     if args.exhaustive or args.smoke:
         check_enumeration(args.exhaustive)
+    run(sys.executable, "-B", "chess/verify.py")
     print("All requested checks passed.")
 
 

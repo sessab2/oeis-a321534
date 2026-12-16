@@ -1,0 +1,7 @@
+'HexQueens.expand_legal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HexQueens.doubling' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HexQueens.infinitely_many' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HexQueens.mirror_choices' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HexQueens.rotation_growth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HexQueens.exponential' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HexQueens.side25' depends on axioms: [propext, Classical.choice, Quot.sound]

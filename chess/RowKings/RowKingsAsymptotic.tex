@@ -1,0 +1,85 @@
+% Compile twice with pdfLaTeX. Companion to RowKings.tex.
+\documentclass[aps,pre,onecolumn,11pt,tightenlines,amsmath,amssymb,nofootinbib]{revtex4-2}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,xcolor}
+\definecolor{accent}{HTML}{006353}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent]{hyperref}
+\newcommand{\term}[1]{\par\medskip\noindent\textbf{#1}\enspace}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\tr}{^{\mathsf T}}
+\newcommand{\uK}{U_k}
+\raggedbottom
+\begin{document}
+\title{One long run determines the asymptotic count of kings}
+\date{16 December 2026}
+\maketitle
+Write $\uK$ for the number of placements of $k$ nonattacking kings in each row of a $4k\times4k$ board, with unrestricted column counts. This is a diagonal of Hamidreza Maleki Tirabadi's \href{https://oeis.org/A390419}{OEIS A390419}. Here we sharpen the growth rate proved in \emph{Counting kings near the narrowest possible board}.
+
+\term{Theorem.} Define $f(x)=2\log x+(2-x)\log(2-x)-(1-x)\log(1-x)$ on $0<x\le1$ by continuity at $1$. Let $a$ be its unique maximizer and $C=e^{f(a)}$. Then
+\[
+ \boxed{\displaystyle \uK\sim K k^{2k+1} C^k,\qquad
+ K=\frac{2 e^{2/a}}{\sqrt{1+2(2-a)(1-a)/a^2}}.}
+\]
+Numerically, $a\approx0.883857$, $C\approx1.134020$ and $K\approx16.654190$. Convergence can be very slow. The exact count at $k=14$ gives $\uK/(k^{2k+1}C^k)\approx1001.27$.
+
+\section{Which words matter?}
+
+Recall the representation from the companion note. The columns form $2k$ pairs. Each pair is occupied in alternating rows, either odd ($A$) or even ($B$). This gives a balanced word $w$. An edge $A_iB_j$ records a prefix of $i$ letters $A$ and $j$ letters $B$. In adjacent rows, this prefix specifies the blocks choosing left. Hence $\uK=\sum_w W(w)$ where $W(w)$ counts walks of length $4k-1$ starting on the $A$ side.
+
+Each maximal run of $l$ equal letters corresponds to a vertex of degree $l+1$. These vertices form a path and all other vertices are leaves. For longest run $L$, the companion note gives
+\[
+ (L+1)^{2k}\le W(w)\le (k+1)(\sqrt{L+1}+2)^{4k-1}.
+\]
+Define a simpler weight $S(w)=\sum_{\rm runs}(l+1)^{2k}$. In particular $S(w)\le2kW(w)$. We will show that the two weights have asymptotically equal sums.
+
+\term{Discard lengths far from the maximum.}
+Let $I=[4/5,19/20]$ and $b_l=\binom{2k-l}{k}$. At most $4k b_l$ words have $L=l$. Stirling's formula gives $\log b_l=k[f(x)-2\log x]+O(\log k)$ uniformly for $x=l/k$, interpreting $0!=1$ directly. For any sequence $l/k\to y$, the upper estimate
+\[
+ \left(\frac{4k b_l(k+1)(\sqrt{l+1}+2)^{4k-1}}{k^{2k}}\right)^{1/k}
+ \longrightarrow e^{f(y)}
+\]
+uses $e^{f(0)}=0$. The derivative $f'(x)=2/x+\log((1-x)/(2-x))$ decreases through zero inside $I$. Compactness, applied to a maximizing subsequence outside $I$, gives a strict exponential loss there. Summing over at most $k$ lengths, the contributions of both weights outside $I$ are $o(k^{2k} C^k)$.
+
+\term{Discard a second long run.}
+Put $r=\lceil k^{3/4}\rceil$ and suppose $l/k\in I$. Prescribe disjoint intervals of lengths $l$ and $r$, each with a specified constant letter. After the first interval, at most $k$ copies of either letter remain among $2k-l$ places. Sampling without replacement, at most a fraction $(k/(2k-l))^r\le(20/21)^r$ of the $b_l$ words fit the second interval. There are at most $16k^2$ choices of intervals and letters. Uniformly here the walk bound is at most $l^{2k}\exp(O(\sqrt k))$. Thus words with $L=l$ and a second run of length at least $r$ contribute at most $k^{2k}C^k\exp(O(\sqrt k+\log k))(20/21)^r$ to either sum. This remains negligible after summing over $l$.
+\newpage
+\section{Walks near a single large star}
+
+It remains to treat words whose longest run has length $l$ with $l/k\in I$ and whose other runs have length below $r$. Put $d=l+1$. Uniformly for these words $S(w)\sim d^{2k}$, since all other terms together are at most $2k r^{2k}$.
+
+Orient the bipartite adjacency matrix $P$ so the vertex of degree $d$ comes first on the row side. Reversal gives the same walk count if the two sides are exchanged. Write
+\[
+ P=\begin{pmatrix}z\tr\\ E\end{pmatrix},\qquad
+ PP\tr=\begin{pmatrix}d&v\tr\\ v&EE\tr\end{pmatrix},\quad v=Ez,\qquad
+ W(w)=\one\tr(PP\tr)^{2k-1}P\one.
+\]
+Removing this vertex leaves a path with pendant stars, possibly in several components. All degrees are now at most $r$. Splitting into stars and path edges gives $\|E\|\le\sqrt r+2$ by the same adjacency norm estimate as in the companion note. Only two neighbors of the removed vertex can have further neighbors, and no two can share a further neighbor in a tree. Hence $\|v\|^2\le2r$.
+
+\term{The dominant eigenvalue.}
+The largest eigenvalue $\lambda$ of $PP\tr$ satisfies $\lambda\ge d$, and by interlacing all others are at most $\|E\|^2=O(r)=o(k)$. For large $k$ the first coordinate of a top eigenvector is nonzero. Scale it to $1$ and write the vector as $q=(1,y)\tr$. The block equations give
+\[
+ y=(\lambda I-EE\tr)^{-1}v,\quad
+ \|y\|=O(\sqrt r/k),\quad
+ 0\le\lambda-d=v\tr y=O(r/k)=o(1).
+\]
+It follows that $\lambda^{2k-1}\sim d^{2k-1}$. Also $\one\tr q=1+O(\sqrt{r/k})$ and $q\tr P\one=d+O(\sqrt r)$ because $\|P\one\|\le2k+1$, the number of edges. The spectral decomposition now gives, uniformly,
+\[
+ W(w)=\lambda^{2k-1}\frac{(\one\tr q)(q\tr P\one)}{\|q\|^2}
+       +O\!\left(k^{3/2}\|E\|^{4k-2}\right)
+       \sim d^{2k}.
+\]
+
+\section{Counting a marked run}
+
+There are $k+1$ gaps around the $k$ copies of $B$. To mark one run of exactly $l$ letters $A$, put $l$ there and distribute the remaining $k-l$ among the other $k$ gaps. Accounting for either letter gives
+\[
+ \sum_w S(w)=2(k+1)\sum_{l=1}^k \binom{2k-l-1}{k-1}(l+1)^{2k}.
+\]
+Terms with $l/k\notin I$ are negligible by the same exponential estimate on page 1, applied to each summand using $\binom{2k-l-1}{k-1}\le b_l$. For $x=l/k\in I$ the summand inside the sum equals, uniformly by Stirling,
+\[
+ k^{2k}\,\frac{e^{2/x}}{\sqrt{2\pi k(2-x)(1-x)}}\,e^{kf(x)}(1+O(k^{-1})).
+\]
+Since $f''(x)=-2/x^2-1/((2-x)(1-x))$, terms with $|x-a|>k^{-2/5}$ are exponentially suppressed by a factor $\exp(-\Omega(k^{1/5}))$. Inside this window replace $k(f(x)-f(a))$ by $kf''(a)(x-a)^2/2$ with uniform error $O(k^{-1/5})$. The resulting Gaussian sum is asymptotic to $\sqrt{2\pi k/|f''(a)|}$ by Riemann summation at mesh $1/\sqrt{k}$. Thus $\sum_w S(w)\sim K k^{2k+1}C^k$. The discarded weights are negligible, and the uniform walk comparison proves the claim. \hfill$\square$
+
+\smallskip\noindent{\small AI-assisted proof draft for independent review.}
+\end{document}

@@ -1,0 +1,50 @@
+% Compile twice with pdflatex. Requires REVTeX 4.2.
+\documentclass[aps,pre,onecolumn,11pt,tightenlines,amsmath,amssymb,nofootinbib]{revtex4-2}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,booktabs,microtype,xcolor}
+\usepackage[colorlinks=true,urlcolor=teal]{hyperref}
+\newcommand{\term}[1]{\par\medskip\noindent\textbf{#1}\enspace}
+\raggedbottom
+\begin{document}
+\title{From semi-bishops to permutation cycles}
+\date{16 December 2026}
+\maketitle
+
+A semi-bishop attacks along only one family of diagonals. Thus a legal placement uses at most one square on each attacking diagonal. A permutation preserves parity when it sends odd numbers to odd numbers and even numbers to even numbers.
+
+\term{Theorem.} For $n\ge1$ and $0\le k\le 2n-1$, the number of ways to place $k$ nonattacking semi-bishops on an $n\times n$ board equals the number of parity-preserving permutations of $\{1,\dots,2n+1\}$ with $2n+1-k$ cycles, counting fixed points.
+
+At $k=n$ this proves the conjecture of Peter Luschny in \href{https://oeis.org/A187235}{OEIS A187235}, which asks for exactly $n+1$ cycles.
+
+\term{The idea.} List the attacking diagonals in order of length, breaking ties by the topmost endpoint and numbering the squares from top to bottom. The lengths are
+\[
+ 1,1,2,2,\dots,n-1,n-1,n.
+\]
+Now read the numbers $3,4,\dots,2n+1$. How many smaller numbers have the same parity as each of them? We get precisely the same list.
+
+\term{The bijection.} Write $(1)(2)$ and associate the successive diagonals with the numbers $m=3,4,\dots,2n+1$. On reaching $m$ use the following rule.
+\begin{itemize}
+\item If its diagonal is empty, start a new cycle $(m)$.
+\item If its $j$th square is occupied, insert $m$ immediately after the $j$th smallest earlier number of its own parity, wherever that number lies in the cycles.
+\end{itemize}
+All cycles remain of one parity. An empty diagonal starts a cycle and an occupied one leaves the cycle count unchanged. Thus the final number of cycles is $2+(2n-1-k)=2n+1-k$.
+
+To reverse the process, delete the numbers from largest to smallest down to $3$. A singleton gives an empty diagonal. Otherwise the predecessor in its cycle determines the occupied square uniquely. Every parity-preserving permutation ends at $(1)(2)$ under these deletions. \hfill$\square$
+
+\term{Example.} On the $3\times3$ board take the following choices.
+\begin{center}
+\begin{tabular}{lccccc}
+\toprule
+Number $m$ & 3 & 4 & 5 & 6 & 7\\
+Diagonal length & 1 & 1 & 2 & 2 & 3\\
+Occupied position & 1 & empty & 2 & 1 & empty\\
+\bottomrule
+\end{tabular}
+\end{center}
+The insertions put $3$ after $1$, $5$ after $3$ and $6$ after $2$. We get $(1\,3\,5)(2\,6)(4)(7)$, with four cycles. The number of such placements is
+\[
+ [x^3](1+x)^2(1+2x)^2(1+3x)=51.
+\]
+
+\smallskip\noindent{\small V\'aclav Kote\v{s}ovec introduced A187235. Its entry already gives an equivalent Stirling-number formula. The bijection also explains the connection to \href{https://oeis.org/A246117}{A246117}. This AI-assisted proof is for independent review.}
+\end{document}

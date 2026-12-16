@@ -1,0 +1,62 @@
+% Compile twice with pdflatex. Requires REVTeX 4.2 and TikZ.
+\documentclass[aps,pre,onecolumn,11pt,tightenlines,amsmath,amssymb,nofootinbib]{revtex4-2}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,tikz}
+\definecolor{king}{HTML}{006556}
+\definecolor{block}{HTML}{315164}
+\usepackage[colorlinks=true,urlcolor=king]{hyperref}
+\hypersetup{pdftitle={Two ways to pack nonattacking kings}}
+\newcommand{\term}[1]{\par\medskip\noindent\textbf{#1}\enspace}
+% At k=2 the bits for the horizontal and vertical offsets change in opposite senses.
+\newcommand{\board}[1]{%
+  \begin{tikzpicture}[x=0.405cm,y=-0.405cm]
+    \foreach \i in {0,...,3} {
+      \foreach \j in {0,...,3} {
+        \ifodd\numexpr\i+\j\relax
+          \fill[block!6] (2*\j,2*\i) rectangle (2*\j+2,2*\i+2);
+        \fi
+        \pgfmathtruncatemacro{\cbit}{abs(#1-floor(\i/2))}
+        \pgfmathtruncatemacro{\rbit}{1-abs(#1-floor(\j/2))}
+        \fill[king] (2*\j+\cbit+0.5,2*\i+\rbit+0.5) circle[radius=3.7pt];
+      }
+    }
+    \draw[step=1,block!30,line width=.28pt] (0,0) grid (8,8);
+    \draw[step=2,block,line width=.55pt] (0,0) grid (8,8);
+    \draw[block,line width=.9pt] (0,0) rectangle (8,8);
+  \end{tikzpicture}}
+\raggedbottom
+\begin{document}
+\title{Two ways to pack nonattacking kings}
+\date{16 December 2026}
+\maketitle
+
+Let $T(n,k)$ count placements of kings on an $n\times n$ board with exactly $k$ kings in every row and every column. No two occupied squares may share an edge or a corner. We count different sets of occupied squares separately, even when one is a reflection of another.
+
+\term{Theorem.} For positive integers $n,k$, apart from $T(1,1)=1$,
+\[
+  \boxed{\quad T(n,k)=0\quad\text{if } n<4k,\qquad T(4k,k)=2.\quad}
+\]
+This proves the conjecture and the count at equality recorded by Hamidreza Maleki Tirabadi in
+\href{https://oeis.org/A387098}{OEIS A387098}.
+
+\term{Why the board must be this wide.} For $n=1$ the result is immediate. Suppose $n\ge2$. Choose a king in column 2 and consider its row together with any neighboring row. The $2k$ kings in these two rows occupy distinct columns, no two consecutive. The first column they use must therefore be column 2. Counting a gap of at least two between successive columns, we get
+\[
+   n\ge 2+2(2k-1)=4k.
+\]
+
+\term{What equality forces.} Tile the $4k\times4k$ board by $2\times2$ blocks. There are $4k^2$ kings and just as many blocks. Each block holds at most one king, so each holds exactly one.
+
+Record the horizontal position of each king by a bit, $0$ for left and $1$ for right. Along a row of blocks, a $1$ followed by a $0$ would put two kings in adjacent columns at most one row apart. Thus the bits never decrease from left to right. Each column of blocks has exactly $k$ ones, since its right column of squares contains $k$ kings. Equal column sums leave no room for an increase. Hence all kings in block row $i$ have the same horizontal bit $c_i$.
+
+Likewise, writing $0$ for top and $1$ for bottom, each block column $j$ has a common vertical bit $r_j$. Both strings $c$ and $r$ contain $k$ zeros and $k$ ones.
+
+\term{Only two patterns survive.} If both strings have a $1\to0$ change, the changes meet in a square of four blocks. The kings in its upper left and lower right blocks touch diagonally. Two $0\to1$ changes instead make the upper right and lower left kings touch. Each string must change at least once. Thus one can only increase and the other can only decrease. They are therefore $0^k1^k$ and $1^k0^k$, in either order.
+
+Both choices work. Each row and column has $k$ kings. Kings in blocks sharing an edge are two squares apart along one axis. A diagonal contact would require the two strings to change in the same direction. \hfill$\square$
+
+\begin{center}
+\board{0}\hspace{1.0cm}\board{1}\\[2pt]
+{\small The two placements for $k=2$. Each dot marks a king. Heavy lines separate the blocks.}
+\end{center}
+\noindent{\small\itshape AI-assisted proof draft for independent review.}
+\end{document}

@@ -1,0 +1,138 @@
+% Compile twice using pdfLaTeX and REVTeX 4.2.
+\documentclass[aps,pre,onecolumn,11pt,tightenlines,amsmath,amssymb,nofootinbib]{revtex4-2}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,booktabs,microtype,xcolor,tikz}
+\usepackage[colorlinks=true,urlcolor=teal]{hyperref}
+\newcommand{\term}[1]{\par\medskip\noindent\textbf{#1}\enspace}
+\newcommand{\patch}[1]{\begin{tikzpicture}[x=.32cm,y=-.32cm]
+\draw[step=1,black!35] (0,0) grid (3,3);
+\draw[thick] (0,3)--(0,0)--(3,0);
+\foreach \x/\y in {#1}{\fill[teal] (\x+.5,\y+.5) circle[radius=2.4pt];}
+\end{tikzpicture}}
+\raggedbottom
+\begin{document}
+\title{Exactly 4096 ways to maximize rook moves}
+\date{16 December 2026}
+\maketitle
+
+Place any number of identical rooks of one side on an $n\times n$ board. Count moves by their starting and ending squares. Rooks cannot jump or capture one another.
+
+\term{Theorem.} The maximum in Peter Kagey's \href{https://oeis.org/A278211}{OEIS A278211} is
+\[
+ \boxed{4(n-2)^2+8\quad\text{for all } n\ge7.}
+\]
+For every $n\ge8$ exactly $8^4=4096$ sets of occupied squares attain it, in 610 symmetry classes. The count treats distinct placements separately even when related by symmetry.
+
+\term{Attainment.} Fill only the border and leave its four corners empty, as in Chai Wah Wu's lower bound in A278211. Each of the $(n-2)^2$ interior squares can be reached from four directions and each corner from two.
+
+\section{Why no placement scores more}
+
+Call a row or column that is not a side of the board an \emph{internal line}. Give such a line weight $a=1$ if next to a side, and $a=2$ otherwise. Write $v$ for its number of vacant endpoints.
+
+\term{Moves along the sides.} At each end of a side, consider the corner and the next square together. If that next square is occupied, the pair admits at most one move along the side. If empty, the pair admits at most two. Indeed, when both are empty, only the nearer rook along that side could reach them. Every remaining vacant square on the side admits at most two moves along it. Summing over the eight ends gives the upper bound
+\[
+ 8+\sum_{\text{internal lines}} av.
+\]
+
+\term{Moves along an internal line.} With just the two endpoints occupied, a line gives $2(n-2)$ moves. If it has $p$ interior rooks, its loss relative to this value is
+\[
+ L=2p-2v+\sum_{\text{vacant endpoints}}d,
+\]
+where $d$ is the distance in steps to the nearest rook, or $n$ on an empty line. To check this, count every empty square twice, then subtract the empty run at each end. These corrections are exactly the distances $d$.
+
+To cover $av$ we must allow for a shortfall of $a+2-d$ at each vacant endpoint. This is positive only when the nearest rook is in the interior. Charge that rook the shortfall if positive. In particular, the charge on an interior rook is at most
+\[
+ C=\sum_{\text{four endpoints}}\max(0,a+2-\text{distance to endpoint}).
+\]
+Each interior rook contributes four through the $2p$ terms, two each on its row and column. Thus the claimed bound follows if $C\le4$ for every interior square.
+
+\newpage
+\section{The four distances}
+
+Reflect the board and exchange its axes so that the distances to the two nearer sides satisfy $1\le x\le y\le(n-1)/2$. Write $a_1=1$ and $a_j=2$ for $j\ge2$ in this range. At $n\ge8$ both farther endpoints are at distance at least four and incur no charge. Thus
+\[
+ C=\max(0,2+a_y-x)+\max(0,2+a_x-y).
+\]
+It equals four when $(x,y)=(1,1),(1,2),(2,2)$. For $y\ge3$, the sum is at most three, by considering $x=1$ and $x\ge2$ separately. At $n=7$ the two farther endpoints can contribute when the corresponding distance is three. Including those terms gives $C=4$ in all six cases $1\le x\le y\le3$, except $(1,3)$ where $C=3$. This proves the bound.
+
+\section{Counting all maximizers from order eight onward}
+
+Equality requires $C=4$ for every interior rook and every positive charge in $C$ to be realized. Thus each interior rook lies in one of the four $2\times2$ patches just inside the corners. Its two projections onto the adjacent sides must be empty, and it must be the first rook seen from each. No two rooks of the same patch can share a row or column.
+
+Only these projections can be empty among the noncorner border squares. Indeed, from any other vacant endpoint the first rook would be at distance at least $n-3>4$, leaving a strict surplus in the line estimate. In particular the central part of each side is occupied.
+
+\term{The corner itself.} If the corner is occupied, the next square along each side must be empty to attain the side bound. If the corner is empty, the next two squares on a side cannot both be empty, since the second must admit two moves along that side. These rules suffice because the central part of the side is occupied. They give the following complete list for one corner. Each dot is a rook.
+
+\begin{center}
+\patch{1/0,2/0,0/1,0/2}\quad
+\patch{1/1,2/0,0/2}\quad
+\patch{0/0,1/1,2/0,0/2}\quad
+\patch{1/2,2/0,0/1}\quad
+\patch{2/1,1/0,0/2}\quad
+\patch{2/2,1/0,0/1}\quad
+\patch{0/0,1/1,2/2}\quad
+\patch{0/0,1/2,2/1}
+\end{center}
+
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+Interior of this corner & Corner square & Choices\\
+\midrule
+Empty & empty & 1\\
+One rook at $(1,1)$ & either & 2\\
+One rook at $(1,2),(2,1)$ or $(2,2)$ & empty & 3\\
+Two rooks in different rows and columns & occupied & 2\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Opposite patches cannot interfere with the nearest rook from any required vacant endpoint. Hence all four choices are independent and every combination attains the bound. \hfill$\square$
+
+\newpage
+\section{How many remain after identifying symmetries?}
+
+\noindent Write $W_n$ for the number of maximizing placements and $B_n$ for their number up to rotations and reflections of the board. Count the empty board among the choices, which affects only $n=1$. The eight local patterns have a useful consequence.
+\[
+ \boxed{\quad W_n=4096,\qquad B_n=610\qquad(n\ge8).\quad}
+\]
+
+\term{Counting the fixed placements.}
+In the table on page 2, six of the eight corner patterns are unchanged when their two axes are exchanged. The remaining two, with a single interior rook at $(1,2)$ or $(2,1)$, are exchanged with each other.
+
+A quarter-turn fixes a board exactly when one corner determines the other three by rotation. A half-turn leaves two independent choices. A reflection about a horizontal or vertical axis pairs the corners, again leaving two independent choices. Each diagonal reflection fixes two corners and exchanges the other two. Its fixed corners must each use one of the six symmetric patterns. All of these operations preserve the fixed middle portions of the sides.
+
+Averaging the fixed counts over the eight symmetries by Burnside's lemma gives
+\[
+ B_n=\frac{8^4+2\cdot 8+8^2+2\cdot 8^2+2\cdot 6^2\cdot 8}{8}=610.
+\]
+This average counts each class once because the size of a class times the number of symmetries fixing any one of its members is eight.
+
+\term{How many rooks are used?}
+Each side has $n-6$ rooks outside the patches. Six patterns contain three rooks each, and the other two contain four. If $r(P)$ denotes the number of rooks in a maximizing placement $P$, then
+\[
+ \sum_P z^{r(P)}=z^{4(n-6)}(6z^3+2z^4)^4=z^{4n-12}(6+2z)^4
+ \qquad(n\ge8).
+\]
+In particular there are $6^4=1296$ ways to attain the maximum with as few rooks as possible.
+
+\term{The exceptional sizes.}
+The following table completes both counts at every positive order.
+\begin{center}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+$n$ &1&2&3&4&5&6&7&8\\
+\midrule
+Maximum moves &0&4&12&28&48&76&108&152\\
+Placements $W_n$ &2&2&12&2&31&32&19568&4096\\
+Classes $B_n$ &2&1&5&1&11&9&2771&610\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For $n\le7$, \texttt{rook\_search.cpp} chooses occupied or empty for every square. For each partly specified line it tries all completions of that line and uses the largest possible move count. Their sum is an upper bound because every full board completes each individual line. The search discards a branch only when this bound is strictly below a score already attained. At a leaf the bound is exact. Each symmetry class is counted at its smallest binary representation.
+
+The independent program \texttt{count\_rooks.py} imposes equality in every inequality on page 1. It recovers $19568$ and $4096$ at orders 7 and 8. The program \texttt{check\_rooks.py} scores all $4096$ constructions and verifies the symmetry and piece counts at four orders.
+
+\medskip\noindent{\small AI-assisted draft for independent review. No claim of priority is made.}
+\end{document}

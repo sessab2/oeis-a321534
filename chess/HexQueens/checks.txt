@@ -1,0 +1,12 @@
+Direct attack checks match A309746 and A309669 through side 8.
+Side 4, constructed 2 distinct placements in 1 classes.
+Side 25, constructed 512 distinct placements in 256 classes.
+Checked individual examples through 7^6 queens.
+t=0, exact partition count 1, S(1)=1.
+t=1, exact partition count 1, S(4)=2.
+t=4, exact partition count 0, S(13)=0.
+t=5, exact partition count 0, S(16)=0.
+t=8, exact partition count 5, S(25)=1280.
+t=9, exact partition count 4, S(28)=2048.
+Certified t = [1, 8, 9, 12, 13, 16, 17, 20, 21, 24, 25, 28, 29, 32, 33, 36, 37, 40, 41]
+Together with the proven parity obstruction this checks the conjecture through t=43.
