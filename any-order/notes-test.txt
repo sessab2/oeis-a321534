@@ -1,0 +1,29 @@
+notes/check_cyclic.py
+0.194297515548686 < C_cyc < 0.194297515548687
+Finite inequality passed for every permutation through order 8.
+n  score  repetitions  bound
+4 2 4 4
+10 19 16 21
+40 291 76 310
+100 1818 196 1948
+250 11368 496 12207
+502 45746 1000 49186
+notes/check_extensions.py
+4032 extensions agreed with the inclusion-exclusion count.
+Boundary count formula checked for orders 2 through 1000.
+46233 boards passed the two-step and edge-position checks.
+notes/check_strip.py
+Mass upper bound 0.00016758164831607734
+Tent area lower bound 1.0438731155426843e-06
+All strip checks passed.
+notes/check_translations.py
+Checked 18513 integral comparisons including 1240 required strict inequalities.
+notes/check_upper.py
+0.22361540095852 <= c <= 0.22361540095904
+notes/golomb_constant.py
+T=1  integral=143/240  coefficient~0.181111615760679
+T=2  integral=439441/737280  coefficient~0.181171395918671
+T=3  integral=227049854737/380936908800  coefficient~0.181171418387173
+Verified 3*integral/pi^2 > 0.181171418 exactly
+notes/uniform_check.py
+Certified 0.157975128 < L(1) < 0.157976241

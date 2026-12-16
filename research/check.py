@@ -23,7 +23,8 @@ def main():
         parser.error("Run with Python assertions enabled.")
     for script in ("finite_bounds", "check_upper", "check_parity_stronger",
                    "golomb_constant", "uniform_check", "projected_counts",
-                   "welch_check", "welch_constant"):
+                   "welch_check", "welch_constant", "check_cyclic", "check_extensions",
+                   "check_translations", "check_strip"):
         run(script + ".py")
     run("examples.py", *(["--large"] if args.large else []))
     # Concentration exponent, parity saving and the order-19 residue construction.

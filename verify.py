@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Recheck the A321534 proof and its supporting computations from source."""
+"""Recheck both rook proofs and their supporting computations from source."""
 import argparse
 import os
 from pathlib import Path
@@ -90,6 +90,7 @@ def main():
     require(not os.environ.get("PYTHONOPTIMIZE") and __debug__,
             "run Python without optimization to keep all assertions enabled")
     check_proof(os.path.abspath(lean), args.modules)
+    run(sys.executable, "-B", "any-order/verify.py", "--lean")
     run(sys.executable, "check_paper.py")
     run(sys.executable, "order19/check19.py")
     run(sys.executable, "lean/finite_lean_crosscheck.py")

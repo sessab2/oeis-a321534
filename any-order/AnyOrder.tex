@@ -1,0 +1,121 @@
+% Build twice with pdfLaTeX. Requires REVTeX 4.2 and TikZ.
+\documentclass[aps,pre,onecolumn,11pt,tightenlines,amsmath,amssymb,nofootinbib]{revtex4-2}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,booktabs,microtype,tikz}
+\definecolor{ink}{HTML}{1A4252}
+\definecolor{accent}{HTML}{006353}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent]{hyperref}
+\hypersetup{pdftitle={Counting directions and optimal rook placements}}
+\newcommand{\seq}[1]{\href{https://oeis.org/A#1}{\mathrm{A#1}}}
+\newcommand{\term}[1]{\par\smallskip\noindent\textbf{#1}\enspace}
+\newcommand{\pairs}[1]{\tbinom{#1}{2}}
+\raggedbottom
+\begin{document}
+\title{Counting directions and optimal rook placements}
+\date{16 December 2026}
+\maketitle
+
+On an $n\times n$ chessboard, place one rook in each row and column.
+How many different directions can the pairs of rooks determine? How many placements attain that maximum?
+Write $M_n=\seq{321531}(n)$ and $B_n=\seq{321532}(n)$ for these two numbers.
+Count different sets of occupied squares separately, even if a symmetry relates them.
+
+A \emph{direction} is the pair of absolute coordinate gaps, sorted and divided by their greatest common divisor.
+For example, $(2,1)$ and $(4,2)$ both give $(1,2)$.
+We give two exact methods for every $n\ge1$. The first counts completions of a partial board. The second uses one finite sum.
+
+\section{Count repeats instead of maximizing directions}
+
+\noindent\begin{minipage}[c]{.24\linewidth}
+\centering
+\begin{tikzpicture}[x=.60cm,y=.60cm]
+\foreach \i in {0,...,3} \foreach \j in {0,...,3} {
+  \ifodd\numexpr\i+\j\relax \fill[ink!8] (\i,\j) rectangle (\i+1,\j+1);\fi}
+\draw[step=0.60cm,ink!45,thin] (0,0) grid (4,4);
+\draw[ink] (0,0) rectangle (4,4);
+\draw[accent,line width=1pt] (.5,.5)--(1.5,2.5)--(3.5,1.5)--(2.5,3.5);
+\foreach \x/\y in {0/0,1/2,2/3,3/1}
+  \fill[ink] (\x+.5,\y+.5) circle[radius=3.5pt];
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[c]{.735\linewidth}
+\textbf{Four rooks give six pairs.} The three highlighted pairs all give $(1,2)$. One contributes a new direction and the other two are repeats. The remaining pairs give $(1,1)$, $(1,3)$ and $(2,3)$.
+So this board has six pairs, two repeats and four directions.
+
+\smallskip
+The key fact is that \emph{adding rooks can never undo a repeat}. A new rook forms $k$ pairs with the $k$ rooks already placed and can add at most $k$ directions.
+\end{minipage}
+
+\term{The recurrence.} Fill columns from left to right, starting at column zero. For a partial placement $P$ of $k$ rooks with $S(P)$ directions, the repeat count is $R(P)=\pairs k-S(P)$.
+Let $Y(P)$ be the unused rows. Allow at most $r$ repeats and compute
+\[
+ C_r(P)=\begin{cases}
+ 0 & R(P)>r,\\
+ 1 & k=n\ \text{and}\ R(P)\le r,\\
+ \displaystyle\sum_{y\in Y(P)} C_r\big(P\cup\{(k,y)\}\big)&\text{otherwise}.
+ \end{cases}
+\]
+The first case is safe because repeats cannot disappear. The second counts one complete board.
+In the third, every completion uses exactly one of the available rows in the next column. Thus the branches neither overlap nor miss a completion. Induction on $n-k$ proves that $C_r(P)$ counts all completions with at most $r$ repeats.
+
+\term{The answer.} Put $N=\pairs n$ and write $C_r=C_r(\varnothing)$. Start with $r=0$ and increase it until $C_r>0$. This must happen by $r=N$, when every board qualifies. If the first success is $r_*$, then
+\[
+ \boxed{\displaystyle M_n=N-r_*,\qquad B_n=C_{r_*}.}
+\]
+Indeed, every surviving board has exactly $r_*$ repeats. Fewer would have given an earlier success.
+Conversely, every optimal board survives. Keeping equality in the recurrence is essential for counting ties.
+
+\term{Example.} At $n=4$ the counts $C_0,C_1,C_2$ are $0,0,8$. Thus the board shown above is optimal, and seven other boards attain its score.
+
+\smallskip\noindent{\small
+\textit{Formal check.} See \texttt{repeat\_solution} and \texttt{repeat\_bin} in \texttt{AnyOrder.lean} (Lean 4.24.0, all $n$).}
+\newpage
+\section{A finite sum for both sequences}
+
+For $0\le s\le N$, the number of boards scoring exactly $s$ is $C_{N-s}-C_{N-s-1}$, where $C_{-1}=0$.
+We can obtain all of these counts at once by a direct formula. The idea is to mark some pairs of squares and let opposite signs cancel the extra ways of marking the same direction.
+
+\term{What to sum over.} Join two squares by an edge whenever they lie in different rows and different columns.
+Label the edge by the direction of that pair. Let $F$ be any set of these edges, including the empty set.
+Call $F$ \emph{compatible} if its distinct endpoints occupy distinct rows and distinct columns.
+Edges may share a square. Write $v(F)$ for the number of distinct endpoints and $d(F)$ for the number of different labels.
+
+\term{Theorem.} Form the polynomial
+\[
+ \boxed{\displaystyle H_n(z)=
+  \sum_{F\ {\rm compatible}} (-1)^{|F|}\,(n-v(F))!\,(1-z)^{d(F)}.}
+\]
+Then $[z^s]H_n(z)$ is the number of placements with exactly $s$ directions. Consequently,
+\[
+ M_n=\deg H_n,\qquad B_n=[z^{M_n}]H_n(z).
+\]
+All the terms in the sum are specified by $n$ alone. The empty set contributes $n!$.
+
+\term{Proof.} Fix $F$ and put a rook at each of its endpoints. We can match the remaining $n-v(F)$ columns with the remaining rows in exactly $(n-v(F))!$ ways. This explains the factorial.
+Equivalently, we can first choose a complete board, then choose any subset of its pairs to mark.
+
+Fix such a board and focus on a direction that occurs $m\ge1$ times. Marking none of those pairs contributes $1$. Marking $j>0$ of them contributes a sign $(-1)^j$ and a \emph{single} factor $1-z$ for that direction, with $\binom mj$ choices. The total for this direction is therefore
+\[
+ 1+(1-z)\sum_{j=1}^{m}(-1)^j\binom mj
+ =1+(1-z)\big((1-1)^m-1\big)=z.
+\]
+For example, the highlighted direction on page 1 contributes $1+(1-z)(-3+3-1)=z$.
+Since each pair has exactly one label, the choices for different directions are independent. A board of score $s$ contributes $z^s$. Summing over boards proves the theorem. \hfill$\square$
+
+\term{An integer form.} Put $b=n!+1$ and $W=H_n(b)$. Every coefficient is a nonnegative count smaller than $b$, so no carries occur in base $b$. The highest occupied position and its digit give
+\[
+ \boxed{\displaystyle M_n=\lfloor\log_b W\rfloor,\qquad
+ B_n=\left\lfloor W/b^{M_n}\right\rfloor.}
+\]
+One can read the digits by repeated integer division. For instance,
+\[
+ H_4(z)=2z+10z^2+4z^3+8z^4,\qquad H_4(25)=3\,193\,800.
+\]
+The coefficients sum to $24$ and the highest term is $8z^4$, in agreement with page 1.
+
+\term{Scope.} Both methods are exact and computationally expensive. For calculation, the search on page 1 is much faster than expanding this sum. The formula on this page is a separate written proof.
+Neither method determines the limit of $M_n/n^2$ or proves that it exists.
+
+\smallskip\noindent{\small Peter Kagey posed the two OEIS questions. This AI-assisted draft is for independent review.
+The companion programs \texttt{rook\_all.py} and \texttt{edge\_sum.py} implement the two approaches.}
+\end{document}
