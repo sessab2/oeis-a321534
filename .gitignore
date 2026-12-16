@@ -1,0 +1,12 @@
+.DS_Store
+__pycache__/
+*.pyc
+*.olean
+*.ilean
+*.olean.*
+.lake/
+*.aux
+*.log
+*.out
+/rooks
+/enumeration/rooks

@@ -1,0 +1,198 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.92in,top=0.95in,bottom=0.93in,headheight=15pt,headsep=18pt,footskip=29pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{newpxtext,newpxmath}
+\usepackage{inconsolata}
+\usepackage{microtype,xcolor,booktabs,fancyhdr,hyperref}
+\definecolor{ink}{HTML}{172939}
+\definecolor{teal}{HTML}{006B64}
+\definecolor{grayblue}{HTML}{466075}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,pdftitle={Asymmetry of direction-maximizing rook placements},pdfsubject={A proposed proof of OEIS A321534}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.5pt plus 1pt minus 1pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\footnotesize\bfseries\color{teal}COMBINATORICS\quad / \quad OEIS A321534}
+\fancyhead[R]{\sffamily\footnotesize\color{grayblue}16 December 2026}
+\fancyfoot[L]{\sffamily\footnotesize\color{grayblue}Asymmetry of direction-maximizing rook placements}
+\fancyfoot[R]{\sffamily\footnotesize\bfseries\color{teal}\thepage}
+\renewcommand{\headrulewidth}{.35pt}
+\newcommand{\head}[1]{\par\noindent{\sffamily\bfseries\color{ink}\fontsize{20}{24}\selectfont #1\par}\vspace{1pt}}
+\newcommand{\subh}[1]{\par\vspace{3pt}{\sffamily\large\bfseries\color{teal}#1\par}\nopagebreak}
+\newcommand{\lab}[1]{{\sffamily\bfseries\color{teal}#1}}
+\newcommand{\oeis}[1]{\href{https://oeis.org/A#1}{A#1}}
+\newcommand{\pos}[1]{\left[#1\right]_+}
+\newcommand{\ph}{\varphi}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\sfile}{\texttt{verify\_symmetry.py}}
+\newcommand{\efile}{\texttt{enumerate\_rooks.cpp}}
+\begin{document}
+\color{ink}
+{\sffamily\bfseries\fontsize{24}{27}\selectfont Asymmetry of direction-maximizing\\rook placements\par}
+{\sffamily\small\color{grayblue}AI-assisted research note \enspace / \enspace Proposed computer-assisted proof for review\par}
+
+\lab{Theorem.} For every $n\ge4$, a placement of $n$ nonattacking rooks on an $n\times n$ board that maximizes the number of distinct directions has trivial stabilizer under the symmetries of the square. Consequently, the two counting sequences satisfy
+\[
+ \boxed{\quad \mathrm{A321532}(n)=8\,\mathrm{A321534}(n)\qquad(n\ge4).\quad}
+\]
+Here \oeis{321532} counts optimal boards and \oeis{321534} counts their orbits. This is the conjecture recorded by Peter Kagey in the latter entry. The proof combines a local change of two rooks, a counting argument and explicit finite checks. Exact maxima through $n=18$ are reported separately on page 5.
+
+\subh{What counts as a direction}
+Number both coordinates from $0$ to $n-1$. A placement is a permutation $\pi$ with rooks at $(i,\pi(i))$. For two rooks, sort their absolute coordinate differences as $u\le v$ and divide both by $\gcd(u,v)$. The resulting pair $(a,q)$ is their direction. For instance, the displacements $(1,2)$ and $(2,-4)$ both yield $(1,2)$. This uses the equivalence in \oeis{321531}.
+
+Write $S$ for the number of different directions on the board. For a given $q$ there are $\ph(q)$ possible directions, with $\ph(1)=1$. The eight square symmetries preserve $S$. A reflection across a horizontal or vertical midline cannot preserve the board since a rook off the axis would share a column or a row with its image. A quarter-turn implies a half-turn. We need only exclude a half-turn and a diagonal reflection. We can take the latter to be transposition.
+
+\subh{Bounds from symmetry}
+For $2q\ge n$, a pair producing $(a,q)$ must have a coordinate gap of exactly $q$, since $2q$ does not fit. There are $n-q$ such column pairs and as many row pairs.
+
+\textbf{Half-turn.} Each axis contributes at most $\lceil(n-q)/2\rceil$ directions. Reversing the coordinates pairs up the gaps on that axis, with at most one gap fixed. Each pair of gaps gives the same direction.
+
+\textbf{Diagonal.} Transposition sends row gaps to column gaps, so column gaps alone suffice. Summing the resulting bounds gives, respectively,
+\[
+ U_H(n)=\sum_{q=1}^{n-1}\min\{\ph(q),2\lceil(n-q)/2\rceil\},\qquad
+ U_D(n)=\sum_{q=1}^{n-1}\min\{\ph(q),n-q\}.
+\]
+For $2q<n$ the trivial bound $\ph(q)\le q$ justifies both formulas. For example, $U_H(9)=16$ and $U_D(9)=15$, while the one-based permutation $(1,2,5,8,3,9,6,7,4)$ scores $18$.
+
+\subh{How the ranges fit together}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule
+\textbf{Method} & \textbf{Half-turn} & \textbf{Diagonal reflection}\\
+\midrule
+Exhaust all permutations & $4$--$8$ & $4$--$8$\\
+Beat the gap bound with explicit boards & $9$--$53$ & $9$--$149$\\
+Use the swap inequality & $54$ and above & $150$ and above\\
+\bottomrule
+\end{tabular*}
+
+\newpage
+\head{How a row swap rules out symmetry}
+Let $g$ be the half-turn or transposition preserving the board. Pick rooks $u,v$ in \emph{different two-element orbits} of $g$ and exchange their rows. All directions survive except possibly those of
+\[
+       \{u,gu\},\qquad \{v,gv\},\qquad \{u,gv\}.
+\]
+Indeed, pairs avoiding the two moved rooks stay in place. The direction between the two moved rooks is unchanged. Any other pair involving a moved rook has an unmoved image, except pairs joining a rook to its image and the two cross-pairs on the four named rooks. The two cross-pairs have the same direction. This argument requires both rooks to be off the fixed set of $g$.
+
+For a diagonal reflection and $n\ge6$, the first two directions are both $(1,1)$, which survives. Among the other $n-4$ rooks there is either a transposed pair or at least two fixed rooks. Thus the loss is at most \emph{one} direction in this case, and at most \emph{three} for a half-turn.
+
+\subh{Counting possible gains}
+Fix $u$ in column $c$. For a target row $y$ exchange $u$ with the rook currently in row $y$. Look at the rook $w$ in column $c+q$, say in row $s$. In any interval of $q$ consecutive board rows containing $s$, exactly $\ph(q)$ choices have $\gcd(|y-s|,q)=1$ for $q\ge2$. Each gives a primitive direction $(|y-s|,q)$ with $0<|y-s|<q$. The rook $w$ stays put because $y\ne s$.
+
+If the board already has at most $U$ directions with larger component $q$, at most $2U$ choices are ruled out by these directions. Each distance occurs at most twice. The original row of $u$ can never contribute a missing direction. For a fixed $y$, gains counted at distinct $q$ are distinct. We can therefore sum the numbers of eligible rows over $q$ and compare this sum with the total possible losses over all swaps. Write $[z]_+=\max(0,z)$.
+
+\subh{Half-turns for \boldmath$n\ge54$}
+Take $c=0$. We must exclude the row of $gu$ and the row of a possible central rook. Using $U\le n-q+1$, optimality would require
+\[
+ H(n):=\sum_{q=\lceil n/2\rceil}^{n-1}\pos{\ph(q)-2(n-q)-4}\ \le\ 3(n-1).
+ \tag{1}
+\]
+The finite check described on page 4 gives the opposite strict inequality for $54\le n\le4000$.
+
+For $B=n-1\ge4000$, use the four distinct primes $q_j$ from the lemma below, with $0\le B-q_j<jB/125$ for $1\le j\le4$. Each contributes at least $B-3(B-q_j)-7$. Hence $H(n)>4B-30B/125-28>3B$, again impossible.
+
+\lab{Prime interval lemma.} For $B\ge4000$ the four intervals
+\[
+       \big(B-jB/125,\ B-(j-1)B/125\big],\qquad 1\le j\le4,
+\]
+each contain a prime. Indeed, their left endpoints $x$ are at least $3872$. Dusart's theorem [2] gives a prime in $(x,x+x/(2\log^2 x)]$. Since $\log x>8$ and $x\le B$, this fits in the indicated interval.
+
+\newpage
+\head{Diagonal reflections and fixed rooks}
+Assume $n\ge150$ and $\pi=\pi^{-1}$. Let $J=\{i:\pi(i)\ne i\}$ and $r=|J|$, which is even. The case $r=0$ gives only one direction and is inferior even to a board extending a size-four optimum. If $r>0$, write $\ell=\min J$. Rotate the whole board by $180^\circ$ if necessary so that $\ell\le n-1-\max J$. Put $B=n-1-\ell$. Then $J\subseteq[\ell,B]$ and $r\le B+1$. As $r\ge2$, we have $B\ge\lceil n/2\rceil$.
+
+\subh{An upper bound on the number of moved indices}
+Take $u=(\ell,\pi(\ell))$. The possible target rows now form $J\setminus\{\ell,\pi(\ell)\}$, of size $r-2$. For $B/2<q\le B$, write $i=B-q$. Any direction with larger component $q$ must involve an off-diagonal rook, since $q>1$. Both coordinates of that rook lie in $[\ell,B]$, so both gaps are at most $B$. Hence the larger gap equals $q$.
+
+By transposition it suffices to count column pairs $(x,x+q)$ with an endpoint in $J$. If $x\in J$ then $\ell\le x\le\ell+i$. If $x+q\in J$ then $0\le x\le i$. Thus there are at most $2(i+1)$ such directions.
+
+The rook in column $\ell+q$ has row $s\in[\ell,n-1]$, whether fixed or moved. Pick $q$ consecutive rows inside this interval containing $s$. The interval $[\ell,n-1]$ has only $B+1-r$ rows outside $J$. Discard these, at most $4(i+1)$ rows for already present directions, and row $\ell$ for the partner of $u$. Row $\pi(\ell)$ cannot give a gain. By the one-direction loss bound on page 2, optimality requires
+\[
+ \sum_{B/2<q\le B}\pos{r-D_q}\le r-2,\qquad
+ D_q=B+2-\ph(q)+4(B-q+1). \tag{2}
+\]
+Sort the costs as $d_1\le d_2\le\cdots$. For every $k\ge2$ up to the number of costs,
+\[
+ (k-1)r\ \le\ \sum_{j=1}^k d_j-2.
+\]
+Let $L(B)$ be the largest even integer bounded by $B+1$ and by all these upper bounds on $r$. Set $R(n)=\max_{0\le B<n}L(B)$.
+
+\subh{Converting this to a score bound}
+Pairs of two fixed rooks and pairs interchanged by transposition give at most the one diagonal direction. All other unordered pairs occur in orbits of size two. Therefore
+\[
+ S\le 1+\tfrac12\left(\tbinom n2-\tbinom{n-r}2-r/2\right)
+ =1+\frac{r(2n-r-2)}4. \tag{3}
+\]
+For $150\le n<800$, the checker verifies $R(n)<n-1$ and supplies a board beating (3) with $r=R(n)$. The right side is increasing up to $n-1$.
+
+\subh{The closest finite comparison}
+At $n=257$ the finite calculation gives $R(257)=90$. Substitution in (3) gives $S\le9496$ for a hypothetical optimum with diagonal symmetry. The $245$-rook permutation in \sfile{} already gives $9497$ directions. Extending it with twelve diagonal rooks preserves all those directions. The comparison excludes diagonal symmetry without determining the true maximum at $257$.
+
+\newpage
+\head{Completing the proof}
+\lab{Lower bound.} For $n\ge800$ there is a board with $S>1+n^2/12$. Choose a uniformly random permutation. For $1\le a<q<n$ coprime, let $X$ count pairs with actual absolute gaps $a,q$ in either order. There are $4(n-a)(n-q)$ possible unordered cell pairs. Thus $\mu=\E X=4(n-a)(n-q)/(n(n-1))$.
+
+Condition on a particular cell pair being occupied. At most $16$ other pairs share one of its cells, each with conditional probability at most $1/(n-2)$. A disjoint pair has conditional probability at most $1/((n-2)(n-3))$. Summing over the conditioning pairs gives
+\[
+ \E X^2\le\mu\left(1+\frac{16}{n-2}+\frac{n(n-1)\mu}{(n-2)(n-3)}\right)
+ \le\tfrac{25}{24}\mu(1+\mu).
+\]
+Cauchy--Schwarz gives $\PP(X>0)\ge(24/25)f(a,q)$ where $f=\mu/(1+\mu)$.
+
+Extend the formula for $f$ to the entire square $1\le a,q<n$ and put $F=\sum f$. Since $f$ decreases in both arguments, the sum at pairs of multiples of a prime $p$ is at most $F/p^2$, by grouping into $p\times p$ blocks ending there. Each block has its smallest summand in its last row and last column. Also
+$\sum_p p^{-2}\le1/4+\sum_{j\ge1}((2j+1)^2-1)^{-1}=1/2$.
+The union bound over common prime factors shows that the coprime part is at least $F/2$. By symmetry, removing $(1,1)$ leaves at least $F/4-1/2$ on $a<q$. To bound $F$, sum over the full square. The elementary sums of first and second powers give $\sum\mu=n(n-1)$ and $\sum\mu^2=4(2n-1)^2/9$. Cauchy--Schwarz gives
+\[
+ F\ge\frac{(\sum\mu)^2}{\sum\mu+\sum\mu^2}
+ =\frac{n(n-1)}{1+4(2n-1)^2/(9n(n-1))}\ge\tfrac5{14}n(n-1).
+\]
+So $\E S\ge(24/25)(F/4-1/2)>1+n^2/12$, as claimed.
+
+\lab{Diagonal case for $n\ge800$.} By (3) an optimum would need $r>n/6$. For $B<4000$ the checker gives either $L(B)\le132$ or $6L(B)<B+1\le n$, both impossible. For $B\ge4000$ take the first two primes from page 2. Their costs are $5(B-q_j)+7$. By (2), $r<15B/125+12<n/6$.
+
+\lab{Finite checks.} Run \sfile{} with Python 3.9 or later. Exhaustion for $n=4,\ldots,8$ gives maxima $4,6,8,11,14$ versus symmetric maxima $3,4,7,8,12$. The script verifies 159 explicit permutations by computing the direction set from all unordered pairs. Its embedded data use one-based indexing. A smaller board embeds by adding diagonal rooks. The minimum margins over $U_H$ for $9$--$53$, over $U_D$ for $54$--$149$, and over (3) for $150$--$799$ are $2,15,1$, respectively. The minimum of $H(n)-3(n-1)$ for $54$--$4000$ is $8$. All cases are covered. Each optimum has eight distinct images, proving the theorem. \hfill$\square$
+\newpage
+\head{Exact counts through order 18}
+The following enumeration is independent of the asymmetry theorem. It computes all orbit sizes directly. The first column of results gives the maximum number of directions. The other two count optimal boards before and after identifying the eight symmetries.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.04}
+\begin{tabular*}{0.9\linewidth}{@{\extracolsep{\fill}}rrrr@{}}
+\toprule
+$n$ & \textbf{Directions} & \textbf{Boards} & \textbf{Orbits}\\[-1pt]
+& \oeis{321531} & \oeis{321532} & \oeis{321534}\\
+\midrule
+9 &18&712&89\\
+10&23&144&18\\
+11&28&24&3\\
+12&33&24&3\\
+13&38&48&6\\
+14&43&1816&227\\
+15&49&9472&1184\\
+16&57&48&6\\
+17&64&48&6\\
+18&71&1504&188\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+For example, this list gives the one-based row in each successive column of an optimal $18\times18$ board with $71$ directions.
+\[
+ (1,4,3,10,5,8,18,7,14,9,2,17,12,16,13,15,6,11)
+\]
+
+\subh{Reproducing the exhaustive search}
+Compile \efile{} with GCC or Clang supporting 128-bit integers. Run the executable without arguments for orders $4$ through $17$. A single order as argument also prints all optimal orbit representatives. Order $18$ is the slowest.
+\begin{quote}\small\ttfamily
+c++ -O3 -std=c++17 enumerate\_rooks.cpp -o rooks\\
+./rooks\\
+./rooks 18
+\end{quote}
+At each step the program chooses a free row or column and tries every free coordinate on the other axis, subject to a symmetry restriction. The lexicographically least image of each orbit has its first entry no larger than the first entry in any image. Those eight entries are the distances from the four edge rooks to the two ends of their respective edges. The restriction keeps at least this least image.
+
+For any selected set $G$ of gaps with $2q\ge n$, allow all directions outside $G$ and all seen directions inside it. Each additional direction inside $G$ needs a different row or column pair at a gap in $G$ with at least one unfilled endpoint. Adding the number of such pairs bounds the attainable score. Pruning uses strict inequality, preserving ties. A starting target is accepted only if attained or exceeded. At a leaf the program keeps the least image and later sums actual orbit sizes.
+
+\subh{References}
+{\small [1] Peter Kagey, OEIS entries \oeis{321531}, \oeis{321532} and \oeis{321534} (2018). The first entry credits William Blair for the maxima at $n=11,12,13$ and a lower bound of $43$ at $n=14$.\par
+[2] Pierre Dusart, \href{https://piyanit.nl/wp-content/uploads/2021/02/T1998_pierre_dussart.pdf}{doctoral thesis, Universit\'e de Limoges} (1998), Th\'eor\`eme 1.9, $x\ge3275$.\par}
+\end{document}

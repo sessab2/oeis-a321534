@@ -1,0 +1,61 @@
+Lean (version 4.24.0, arm64-apple-darwin23.6.0, commit 797c613eb9b6d4ec95db23e3e00af9ac6657f24b, Release)
+'RookSmall.mem_boards' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RookSmall.audit_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RookSmall.small_asymmetry' depends on axioms: [propext,
+ Classical.choice,
+ Lean.ofReduceBool,
+ Lean.trustCompiler,
+ Quot.sound]
+'RookSmall.small_counts' depends on axioms: [propext, Lean.ofReduceBool, Lean.trustCompiler, Quot.sound]
+'RookSmall.winners_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RookIntervals.short_intervals' depends on axioms: [propext,
+ Classical.choice,
+ Lean.ofReduceBool,
+ Lean.trustCompiler,
+ Quot.sound]
+'RookEven.moved_even' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RookSwap.ScoreCaps.half_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RookSwap.ScoreCaps.diag_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RookWitnesses.score_append' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RookWitnesses.optimum_gt' depends on axioms: [propext,
+ Classical.choice,
+ Lean.ofReduceBool,
+ Lean.trustCompiler,
+ Quot.sound]
+'RookFamily.good_list' depends on axioms: [propext, Quot.sound]
+'RookFamily.optimum_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RookSwap.Diagonal.half_excluded' depends on axioms: [propext,
+ Classical.choice,
+ Lean.ofReduceBool,
+ Lean.trustCompiler,
+ Quot.sound]
+'RookSwap.Diagonal.excluded' depends on axioms: [propext,
+ Classical.choice,
+ Lean.ofReduceBool,
+ Lean.trustCompiler,
+ Quot.sound]
+RookTheorem.eight_images (n : Nat) (hn : 4 ≤ n) (p : List Nat) (hp : Optimal n p) :
+  (images p).length = 8 ∧ (images p).Nodup ∧ ∀ (q : List Nat), q ∈ images p → Optimal n q
+RookTheorem.count_relation (n : Nat) (hn : 4 ≤ n) : A321532 n = 8 * A321534 n
+RookTheorem.oeis_A321534 (n : Nat) (hn : 4 ≤ n) : A321534 n = A321532 n / 8
+'RookTheorem.optimum_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RookTheorem.asymmetric' depends on axioms: [propext,
+ Classical.choice,
+ Lean.ofReduceBool,
+ Lean.trustCompiler,
+ Quot.sound]
+'RookTheorem.eight_images' depends on axioms: [propext,
+ Classical.choice,
+ Lean.ofReduceBool,
+ Lean.trustCompiler,
+ Quot.sound]
+'RookTheorem.count_relation' depends on axioms: [propext,
+ Classical.choice,
+ Lean.ofReduceBool,
+ Lean.trustCompiler,
+ Quot.sound]
+'RookTheorem.oeis_A321534' depends on axioms: [propext,
+ Classical.choice,
+ Lean.ofReduceBool,
+ Lean.trustCompiler,
+ Quot.sound]

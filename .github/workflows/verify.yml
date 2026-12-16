@@ -1,0 +1,51 @@
+name: Verify proof
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      exhaustive:
+        description: Repeat the C++ enumeration through order 18
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: Install Lean 4.24.0 from the official release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          archive=lean-4.24.0-linux.tar.zst
+          digest=$(gh api repos/leanprover/lean4/releases/tags/v4.24.0 \
+            --jq '.assets[] | select(.name == "lean-4.24.0-linux.tar.zst") | .digest')
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+          curl --fail --location --retry 3 -o "$archive" \
+            "https://github.com/leanprover/lean4/releases/download/v4.24.0/$archive"
+          printf '%s  %s\n' "${digest#sha256:}" "$archive" | sha256sum --check
+          tar --zstd -xf "$archive"
+          echo "$RUNNER_TEMP/lean-4.24.0-linux/bin" >> "$GITHUB_PATH"
+
+      - name: Check both Lean builds, independent computations and search
+        env:
+          EXHAUSTIVE: ${{ inputs.exhaustive }}
+        run: |
+          if [[ "$EXHAUSTIVE" == "true" ]]; then
+            python3 verify.py --modules --exhaustive
+          else
+            python3 verify.py --modules --smoke
+          fi
