@@ -1,9 +1,11 @@
 # Chessboard problems from the OEIS
 
-The [proof index](chess/README.md) links each result to its Lean source and verification instructions. The [eleven papers](chess/ChessProofs.pdf) have a clickable contents page. This repository began with the rook directions problem below.
+The [proof index](chess/README.md) links each result to its Lean source and verification instructions. The [twelve papers](chess/ChessProofs.pdf) have a clickable contents page. This repository began with the rook directions problem below.
 
 | Problem | Main result | Lean |
 |---|---|---|
+| [Nine short knight tours](chess/Tours/README.md) | Exact formulas and generating functions for nine entries. With $k\ge2$ moves, the quadratic begins precisely at side $2k$. | [Short tours](chess/lean/Tours/README.md) |
+| [A003192](problems/A003192.md) | A lower bound for uncrossed knight paths at every order. | [Construction](chess/lean/Uncrossed/README.md) |
 | [A275815](https://oeis.org/A275815) and [A278212](https://oeis.org/A278212) | For $n\ge6$ the unique maximizing placement fills the border. Queen and bishop maxima are $8(n-2)^2$ and $4(n-2)^2$. The bishop maximum is half the queen maximum rounded down at every positive order. | [Border](chess/lean/Border/README.md) |
 | [Second-highest queen score](chess/Moves/RunnerUp.pdf) | The gap below the maximum is $\min(n-5,5)$ for every $n\ge6$. | [Runner-up proof](chess/lean/Border/RunnerUp.md) |
 | [A278211](https://oeis.org/A278211) | Exact rook maximum for every order, with 4,096 optimal placements in 610 symmetry classes for $n\ge8$. | [Rook moves](chess/lean/RookMoves/README.md) |

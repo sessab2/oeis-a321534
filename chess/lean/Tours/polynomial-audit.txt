@@ -1,0 +1,4 @@
+'Knight.polynomial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Knight.third_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Knight.gf_of_quadratic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Knight.checkGF_sound' depends on axioms: [propext, Classical.choice, Quot.sound]

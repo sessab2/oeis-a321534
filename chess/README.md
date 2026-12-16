@@ -1,9 +1,11 @@
 # Chessboard proofs and conjectures
 
-Start with [ChessProofs.pdf](ChessProofs.pdf). Its opening page links to eleven short papers. The original PDFs and REVTeX sources are included in the topic folders. For each problem the Lean guide describes the board model, names the theorems and gives the commands to check them.
+Start with [ChessProofs.pdf](ChessProofs.pdf). Its opening page links to twelve short papers. The original PDFs and REVTeX sources are included in the topic folders. For each problem the Lean guide describes the board model, names the theorems and gives the commands to check them.
 
 | Papers and computations | What Lean verifies | Guide |
 |---|---|---|
+| [Short knight tours](Tours/README.md) | Nine exact formulas and generating functions. For both pieces with $k\ge2$ moves, the quadratic begins exactly at side $2k$. | [Five modules](lean/Tours/README.md) |
+| [Uncrossed knight paths](../problems/A003192.md) | A general lower bound for A003192. Optimality remains a separate question. | [Construction](lean/Uncrossed/README.md) |
 | [Bishops and queens](Moves/Border.pdf) | A275815 and A278212, including the small orders, the unique border optimum from order six, and the relation at every positive order. | [Border](lean/Border/README.md) |
 | [Second-highest queen score](Moves/RunnerUp.pdf) | For every $n\ge6$ the next distinct score is $8(n-2)^2-\min(n-5,5)$. | [Runner-up theorem](lean/Border/RunnerUp.md) |
 | [Rook moves](Moves/RookMoves.pdf) | A278211 at all orders. From order eight, all 4,096 optimal boards, their distribution by number of pieces and their 610 symmetry classes. | [Rooks](lean/RookMoves/README.md) |
@@ -24,9 +26,9 @@ From the repository root use Python 3.9 or newer and the full Lean 4.24.0 distri
 ~~~sh
 python3 -B chess/verify.py
 python3 -B chess/verify.py Border RookMoves SemiBishops
-python3 -B chess/verify.py BalancedKings RowKings Diagonal HexQueens computations
+python3 -B chess/verify.py BalancedKings RowKings Diagonal HexQueens Tours Uncrossed computations
 ~~~
 
-The root verification command also runs this suite. Lean builds go to temporary directories. All scripts require assertions enabled. Set LEAN to an absolute path if the executable is outside PATH. The small bishop and queen cases use SAT and line weight certificates, and the two-diagonal proof uses compiled finite checks. Those steps trust the Lean compiler. The hexagonal queen witnesses use kernel reduction. The guides list dependencies and the commands for the longer C++ searches.
+The root verification command also runs this suite. Lean builds go to temporary directories. All scripts require assertions enabled. Set LEAN to an absolute path if the executable is outside PATH. Three large tour enumerations use compiler evaluation. The small bishop and queen cases use SAT and line weight certificates, and the two-diagonal proof uses compiled finite checks. Those steps trust the Lean compiler. The hexagonal queen witnesses use kernel reduction. The guides list dependencies and the commands for the longer C++ searches.
 
 To assemble the collection, run pdfLaTeX twice on ChessProofs.tex in this directory with pdfpages installed. The individual papers retain their external links. This AI-assisted work is for independent review. No priority, peer review or OEIS acceptance is claimed. No OEIS entries have been edited.

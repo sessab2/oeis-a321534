@@ -1,0 +1,27 @@
+A187173  12 shapes  12 n^2 - 64 n + 80  for n >= 4
+  Earlier terms starting with n = 0 [0, 0, 0, 0]
+  Numerator starting with constant term [0, 0, 0, 0, 16, 12, -4]
+A187174  36 shapes  36 n^2 - 260 n + 440  for n >= 6
+  Earlier terms starting with n = 0 [0, 0, 0, 0, 8, 48]
+  Numerator starting with constant term [0, 0, 0, 0, 8, 24, 56, -8, -8]
+A187175  100 shapes  100 n^2 - 920 n + 1984  for n >= 8
+  Earlier terms starting with n = 0 [0, 0, 0, 0, 0, 16, 136, 456]
+  Numerator starting with constant term [0, 0, 0, 0, 0, 16, 88, 96, 48, -36, -12]
+A187176  284 shapes  284 n^2 - 3100 n + 7944  for n >= 10
+  Earlier terms starting with n = 0 [0, 0, 0, 0, 0, 0, 88, 496, 1440, 3064]
+  Numerator starting with constant term [0, 0, 0, 0, 0, 0, 88, 232, 216, 144, -24, -72, -16]
+A187177  780 shapes  780 n^2 - 9880 n + 29384  for n >= 12
+  Earlier terms starting with n = 0 [0, 0, 0, 0, 0, 0, 16, 368, 1600, 4284, 8760, 15104]
+  Numerator starting with constant term [0, 0, 0, 0, 0, 0, 16, 320, 544, 572, 340, 76, -172, -116, -20]
+A187851  240 shapes  240 n^2 - 904 n + 832  for n >= 4
+  Earlier terms starting with n = 0 [0, 0, 24, 304]
+  Numerator starting with constant term [0, 0, 24, 232, 216, 32, -24]
+A187852  3504 shapes  3504 n^2 - 17748 n + 21996  for n >= 6
+  Earlier terms starting with n = 0 [0, 0, 24, 1400, 7620, 20952]
+  Numerator starting with constant term [0, 0, 24, 1328, 3492, 2268, 256, -264, -96]
+A187853  50128 shapes  50128 n^2 - 312688 n + 476944  for n >= 8
+  Earlier terms starting with n = 0 [0, 0, 0, 5328, 49776, 177040, 408048, 744696]
+  Numerator starting with constant term [0, 0, 0, 5328, 33792, 43696, 20928, 1896, -3352, -1736, -296]
+A187854  706880 shapes  706880 n^2 - 5180252 n + 9274644  for n >= 10
+  Earlier terms starting with n = 0 [0, 0, 0, 16032, 292776, 1400168, 3807828, 7700944, 13082348, 19910456]
+  Numerator starting with constant term [0, 0, 0, 16032, 244680, 569936, 469620, 185188, 2832, -41584, -25144, -7000, -800]

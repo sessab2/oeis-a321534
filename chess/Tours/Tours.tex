@@ -1,0 +1,133 @@
+% Run pdfLaTeX twice. Requires REVTeX 4.2 and TikZ.
+\documentclass[aps,pre,onecolumn,10pt,tightenlines,amsmath,amssymb,nofootinbib]{revtex4-2}
+\usepackage[letterpaper,hmargin=.83in,vmargin=.77in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,booktabs,tikz}
+\usetikzlibrary{arrows.meta}
+\definecolor{ink}{HTML}{183A50}
+\definecolor{accent}{HTML}{006B60}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent]{hyperref}
+\hypersetup{pdftitle={When do short knight tours become quadratic?}}
+\newcommand{\term}[1]{\par\smallskip\noindent\textbf{#1}\enspace}
+\newcommand{\seq}[1]{\href{https://oeis.org/A#1}{A#1}}
+\newcommand{\pos}[1]{(#1)_{+}}
+\raggedbottom
+\begin{document}
+\title{When do short knight tours become quadratic?}
+\date{16 December 2026}
+\maketitle
+Count ordered paths on an $n\times n$ board that visit $k+1$ distinct squares in $k$ moves. Every start and orientation counts separately. R.~H.~Hardin's OEIS tables \seq{187172} and \seq{187850} use two pieces. The \emph{left-handed knight} can move by $(1,2)$ or any quarter-turn of it. The \emph{king-knight} can make any of the eight ordinary knight moves or any of the eight king moves.
+
+\term{Theorem.} For either piece and every $k\ge2$, the count $F_k(n)$ agrees with a quadratic for all $n\ge 2k$. No quadratic works from an earlier side length. We prove the proposed formulas for nine rows of Hardin's tables and their generating functions.
+
+\section{Count a path once, then translate it}
+
+\noindent\begin{minipage}[c]{.23\linewidth}
+\centering
+\begin{tikzpicture}[x=.49cm,y=.49cm]
+\fill[accent!9] (1,1) rectangle (5,5);
+\draw[ink!25,step=.49cm] (0,0) grid (6,6);
+\draw[ink!60] (0,0) rectangle (6,6);
+\draw[accent,dashed] (1,1) rectangle (5,5);
+\foreach \i/\j/\k/\l in {3/1/4/3,4/3/2/4,2/4/1/2}
+  \draw[ink,thick,-{Stealth[length=4pt]},shorten <=5.6pt,shorten >=6pt]
+    (\i+.5,\j+.5) -- (\k+.5,\l+.5);
+\foreach \i/\j/\s in {3/1/1,4/3/2,2/4/3,1/2/4}
+  \node[fill=accent,text=white,circle,minimum size=10pt,inner sep=0pt,font=\scriptsize\bfseries]
+    at (\i+.5,\j+.5) {\s};
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[c]{.74\linewidth}
+Start at the origin on the infinite lattice. Keep each ordered path $p$ with no repeated square. Write $w_p$ and $h_p$ for the differences between its largest and smallest coordinates on the two axes. The illustrated path has both spans equal to three. Its four-by-four box fits in a six-by-six board in nine ways.
+
+In general there are $\pos{n-w_p}$ horizontal choices and $\pos{n-h_p}$ vertical ones, where $t_+=\max(t,0)$. Each translated path has a unique start. Subtracting it recovers the original path, so
+\[
+       F_k(n)=\sum_p \pos{n-w_p}\pos{n-h_p}. \tag{1}
+\]
+\end{minipage}
+
+Each move changes either coordinate by at most two, so both spans are at most $2k$. From $n=2k$ onward the positive parts in (1) can be dropped. Expanding gives
+\[
+  Q_k(n)=An^2-Bn+C,\qquad
+  A=\sum_p1,\quad B=\sum_p(w_p+h_p),\quad C=\sum_p w_p h_p.
+\]
+To see why $2k$ is sharp, put $n=2k-1$. Each step has total absolute displacement at most three, so $w_p+h_p\le3k$. If a span exceeds $n$, it equals $2k$ and the other span is at most $k<n$. The corresponding product in $Q_k(n)$ is negative and the contribution in (1) is zero. At least one such path exists, by repeating $(1,2)$. Thus $F_k(2k-1)>Q_k(2k-1)$. Two quadratics agreeing at every larger integer coincide. \hfill$\square$
+
+\section{Nine exact rows}
+To generate the finite lists in (1), start with the single origin and append each allowed move whose destination is new. Deleting the last move gives a unique predecessor. The first five rows use the left-handed knight and the last four use the king-knight. The final column lists $F_k(s),\ldots,F_k(2k-1)$, with all values before $s$ zero.
+
+\begin{center}
+\normalsize
+\setlength{\tabcolsep}{7pt}
+\renewcommand{\arraystretch}{1.10}
+\begin{tabular}{@{}lrrrrrl@{}}
+\toprule
+OEIS & $k$ & $A$ & $B$ & $C$ & $s$ & Values before the quadratic\\
+\midrule
+\seq{187173}&2&12&64&80&4& --- \\
+\seq{187174}&3&36&260&440&4& $8,48$\\
+\seq{187175}&4&100&920&1984&5& $16,136,456$\\
+\seq{187176}&5&284&3100&7944&6& $88,496,1440,3064$\\
+\seq{187177}&6&780&9880&29384&6& $16,368,1600,4284,8760,15104$\\
+\midrule
+\seq{187851}&2&240&904&832&2& $24,304$\\
+\seq{187852}&3&3504&17748&21996&2& $24,1400,7620,20952$\\
+\seq{187853}&4&50128&312688&476944&3& $5328,49776,177040,408048,744696$\\
+\seq{187854}&5&706880&5180252&9274644&3& $16032,292776,1400168,3807828,7700944,$\\
+           &&&&&& $13082348,19910456$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\newpage
+\section{The generating functions}
+Colin Barker conjectured generating functions for these rows in April 2018. To obtain them, put $F_k(n)=0$ for negative indices and take third backward differences. With $P_k(x)=(1-x)^3\sum_{n\ge0}F_k(n)x^n$, we have
+\[
+ [x^n]P_k(x)=F_k(n)-3F_k(n-1)+3F_k(n-2)-F_k(n-3).
+\]
+For $n\ge 2k+3$, all four terms belong to the same quadratic, so the difference vanishes. This proves the recurrence $F_k(n)=3F_k(n-1)-3F_k(n-2)+F_k(n-3)$ for both pieces, including Barker's king-knight cases. At $n=2k+2$, only the last term differs from the quadratic, so
+\[
+   [x^{2k+2}]P_k(x)=Q_k(2k-1)-F_k(2k-1)<0. \tag{2}
+\]
+Consequently the numerator has degree exactly $2k+2$ for every $k\ge2$. In fact $P_k(1)=2A>0$, since multiplying the series of $An^2-Bn+C$ by $(1-x)^3$ gives $Ax(1+x)-Bx(1-x)+C(1-x)^2$, and the finite corrections vanish at $x=1$.
+
+\term{Example.} For \seq{187173}, each of the four initial moves leaves three choices. Going straight gives spans $2,4$ in either order. Turning gives spans $3,3$. Thus
+\[
+ F_2(n)=4\pos{n-2}\pos{n-4}+8\pos{n-3}^2,\qquad
+ \sum_{n\ge0}F_2(n)x^n=\frac{16x^4+12x^5-4x^6}{(1-x)^3}.
+\]
+The table gives every coefficient of $P_k(x)$ from degree $s$ to degree $2k+2$, in ascending order. Coefficients of lower degree vanish.
+\begin{center}
+\normalsize
+\setlength{\tabcolsep}{9pt}
+\begin{tabular}{@{}lrl@{}}
+\toprule
+OEIS & $s$ & Coefficients of $x^{-s}P_k(x)$\\
+\midrule
+\seq{187173}&4&$16,12,-4$\\
+\seq{187174}&4&$8,24,56,-8,-8$\\
+\seq{187175}&5&$16,88,96,48,-36,-12$\\
+\seq{187176}&6&$88,232,216,144,-24,-72,-16$\\
+\seq{187177}&6&$16,320,544,572,340,76,-172,-116,-20$\\
+\midrule
+\seq{187851}&2&$24,232,216,32,-24$\\
+\seq{187852}&2&$24,1328,3492,2268,256,-264,-96$\\
+\seq{187853}&3&$5328,33792,43696,20928,1896,-3352,-1736,-296$\\
+\seq{187854}&3&$16032,244680,569936,469620,185188,2832,-41584,-25144,-7000,-800$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{The last coefficient for an arbitrary length}
+
+To attain span $2k$ along one axis, all $k$ moves must advance by two in the same direction along that axis. There are four choices of directed axis. For the left-handed knight the transverse coordinate then changes by one in a fixed direction, so the other span equals $k$. Formula (2) gives the last coefficient $-4(k-1)$.
+
+For the king-knight each transverse step may independently be $+1$ or $-1$. Moving forward along the chosen axis prevents repeats. Write $S_k$ for the sum of the ranges (maximum minus minimum, including the start) over the $2^k$ sign strings. Each string contributes its range minus $2k-1$ in (2), so the coefficient is $-4((2k-1)2^k-S_k)$.
+
+A final step enlarges the range if it sets a new maximum or minimum. A new maximum occurs exactly when the reversed steps have strictly positive partial sums. Removing the initial $+1$ leaves a nonnegative walk of length $k-1$. By reflection there are $\binom{k-1}{\lfloor(k-1)/2\rfloor}$ such walks. Indeed, for each nonnegative endpoint, reflecting the prefix through the first visit to $-1$ counts the excluded paths by the adjacent binomial coefficient. The differences telescope. By symmetry the same count holds for minima. Thus
+\[
+ S_0=0,\qquad S_k=2S_{k-1}+2\binom{k-1}{\lfloor(k-1)/2\rfloor}.
+\]
+Substituting separately for even and odd $k$ gives $S_k=(2k+1+(k\bmod 2))\binom{k}{\lfloor k/2\rfloor}-2^k$.
+
+\smallskip\noindent{\small\textbf{Verification.} In Lean 4.24, \texttt{Walks.lean} proves (1), \texttt{Counts.lean} and \texttt{Series.lean} check the tables, and \texttt{Sharp.lean} proves the cutoff and numerator degree. The largest enumerations use Lean's native compiler. The closed expressions for the last coefficient in this section are proved here by hand. AI-assisted work for independent review.}
+\end{document}

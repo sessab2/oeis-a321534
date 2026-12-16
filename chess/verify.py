@@ -14,6 +14,10 @@ STANDARD = {"propext", "Classical.choice", "Quot.sound"}
 COMPILER = {"Lean.ofReduceBool", "Lean.trustCompiler"}
 # Ordered by imports. The file after the module name records its expected output.
 PROOFS = {
+    "Uncrossed": [("Uncrossed", "audit.txt")],
+    "Tours": [("Walks", "Walks.audit.txt"), ("Polynomial", "polynomial-audit.txt"),
+              ("Counts", "counts-axioms.txt"), ("Series", "series-audit.txt"),
+              ("Sharp", "sharp-audit.txt")],
     "Border": [("BorderFull", "full-audit.txt"), ("RunnerUp", "runnerup-audit.txt"),
                ("RunnerOne", "runnerone-audit.txt"), ("RunnerCert", "runnercert-audit.txt"),
                ("RunnerAll", "runnerall-audit.txt")],
@@ -27,6 +31,7 @@ PROOFS = {
                   ("HexWitness", None), ("Placements", None)],
 }
 CHECKS = [
+    ("lean/Tours", "check_counts.py", "count-values.txt"),
     ("lean/Border", "check_credits.py", None),
     ("Moves", "count_rooks.py", "rook_counts.txt"),
     ("Moves", "check_rooks.py", "rooks.txt"),
@@ -67,7 +72,7 @@ def prove(name, modules, env):
                       dict(env, LEAN_PATH=tmp), audit)
             if module.endswith("Examples"):
                 continue
-            allowed = STANDARD | (COMPILER if name in {"Border", "Diagonal"} else set())
+            allowed = STANDARD | (COMPILER if name in {"Border", "Diagonal", "Tours"} else set())
             audits = re.findall(r"depends on axioms:\s*\[([^\]]*)\]", out)
             if not audits or "sorryAx" in out:
                 raise SystemExit(f"Missing or invalid proof audit in {source}")
