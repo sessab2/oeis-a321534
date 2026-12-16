@@ -62,6 +62,10 @@ def check_enumeration(full):
     with tempfile.TemporaryDirectory(prefix="rook-enum-") as tmp:
         binary = str(Path(tmp) / "rooks")
         run(cxx, "-std=c++17", "-O3", "enumeration/enumerate_rooks.cpp", "-o", binary)
+        near = str(Path(tmp) / "near")
+        run(cxx, "-std=c++17", "-O3", "chess/Diagonals/near.cpp", "-o", near)
+        require(run(near).strip() == "All three arithmetic bounds passed for 32 <= n <= 262144.",
+                "near-diagonal inequality check failed")
         rows = (ENUM / "representatives.txt").read_text().splitlines(keepends=True)
         pos = 0
         last = 18 if full else 12

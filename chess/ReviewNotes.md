@@ -27,7 +27,7 @@ $$
 
 ## Three proposed conjectures
 
-1. **Minimum directions.** Place one rook in each row and column. Exclude collinear boards. Use the direction convention of [A321531](https://oeis.org/A321531). Is the least score always attained by interchanging just two rows of the main diagonal? The [restricted theorem](Diagonals/Diagonals.pdf) proves it on the two diagonals for $n\ge4$. Full searches agree through 29. The proposed sequence, starting at $n=3$, is
+1. **Minimum directions.** Place one rook in each row and column. Exclude collinear boards. Use the direction convention of [A321531](https://oeis.org/A321531). Is the least score always attained by interchanging just two rows of the main diagonal? The [restricted theorem](Diagonals/Diagonals.pdf) proves it on the two diagonals for $n\ge4$. The [near-diagonal theorem](Diagonals/NearDiagonal.pdf) with its [finite check](Diagonals/NearCheck.md) rules out any counterexample with at least $15n/16$ rooks on one long diagonal. Full searches agree through 29. The proposed sequence, starting at $n=3$, is
 
    2, 2, 2, 3, 3, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 10, 10, 11, 11, 12, 12.
 

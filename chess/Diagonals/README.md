@@ -7,7 +7,7 @@
 
 ## How close to one diagonal?
 
-[NearDiagonal.pdf](NearDiagonal.pdf) proves the proposed minimum when at least $15n/16$ rooks lie on the same long diagonal and $n\ge 2^{18}$. This is a written proof. Its [source](NearDiagonal.tex) builds with REVTeX 4.2.
+[NearDiagonal.pdf](NearDiagonal.pdf) proves the proposed minimum when at least $15n/16$ rooks lie on the same long diagonal and $n\ge32$. This is every order where such a noncollinear board exists. The written proof uses the [finite supplement](NearCheck.md) and [C++17 check](near.cpp) below order 262,144. Its [source](NearDiagonal.tex) builds with REVTeX 4.2.
 
 For every $n\ge4$ the [three-column theorem](../lean/Diagonal/Swaps.md) proves the minimum among nonidentity boards obtained by moving at most three columns. It also supplies a witness for the unrestricted upper bound. The [two-diagonal formalization](../lean/Diagonal/README.md) takes Ramanujan’s two-prime bound as a hypothesis at unbounded orders. Lean verifies a finite prime certificate separately.
 
@@ -25,7 +25,7 @@ The full check requires GCC or Clang with C++17. It compares the enumeration wit
 python3 -B check.py --full
 ```
 
-The column minimizers counts all configurations of minimum noncollinear score, including reflected placements. The columns n2 through n7 count placements at the indicated scores. Rebuilding the paper takes two passes of pdfLaTeX on [Diagonals.tex](Diagonals.tex), with REVTeX 4.2 and TikZ.
+The column named minimizers counts all configurations of minimum noncollinear score, including reflected placements. The columns n2 through n7 count placements at the indicated scores. Rebuilding the paper takes two passes of pdfLaTeX on [Diagonals.tex](Diagonals.tex), with REVTeX 4.2 and TikZ.
 
 ## A finite result about all board sizes
 

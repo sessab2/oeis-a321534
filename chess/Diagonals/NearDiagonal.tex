@@ -13,9 +13,9 @@
 \maketitle
 Number the rows and columns from $0$ to $n-1$. Place rooks at $(i,\pi(i))$ for a permutation $\pi$. As in \href{https://oeis.org/A321531}{A321531}, two directions agree if their gaps agree up to scale, sign changes and interchange of coordinates. We seek the \emph{fewest} directions on a noncollinear board. Let $B(n)$ be the best score obtained by swapping two rows of the identity board.
 
-\term{Theorem.} For $n\ge 2^{18}$, the minimum among noncollinear placements with at least $15n/16$ rooks on one long diagonal is $B(n)$.
+\term{Theorem.} For every $n\ge32$, the minimum among noncollinear placements with at least $15n/16$ rooks on one long diagonal is $B(n)$.
 
-A single swap qualifies once $n\ge32$. We prove the reverse inequality. Reflect the board if necessary, so $\ell\le n/16$ rooks are off the main diagonal. Call their columns moved. Write $m=\fl{n/2}$.
+A swap qualifies. Reflect the board so that $\ell\le n/16$ rooks are off the main diagonal. Call their columns moved. Write $m=\fl{n/2}$. The counting arguments apply at every order in the theorem. We use the numerical estimates below for $n\ge2^{18}$. For smaller orders the supplement \texttt{NearCheck.md} and the integer check \texttt{near.cpp} replace three estimates by finite bounds. They compare scores directly with $B(n)$ or an upper bound on it.
 
 \section{A way to count directions}
 
@@ -37,7 +37,7 @@ Indeed $a+1\le p^{a/4}$ for primes $p\ge16$. For $p=2,3,5,7,11,13$, successive r
 \]
 On the $N$-board interchange the two columns at radius $r$ from the middle, doubling the units for even $N$. The remaining radii give ratios with denominator $r$, in addition to the diagonal. Each counted $v$ saves one label. If $N=n+1$, delete an outer fixed column and its row. If $r$ is outermost there are no savings, and the bound follows instead from $B(n)\le m$ by taking $N=n$.
 
-\term{Two different jumps suffice.} Suppose $d>e$ occur. The $e$-rook already supplies at least $(n-\ell)/2-4.5\sqrt n$ labels. Write $d=gA,e=gC$ with $\gcd(A,C)=1$. For a direct coincidence $u/d=v/e$, we have $u=At,v=Ct$. The parities of $u,v$ are those of $d,e$, so $t\equiv g\pmod 2$ since at least one of $A,C$ is odd. Thus $|2x-i-j|\equiv d\pmod{2A}$ and $x\equiv i\pmod A$. Since $A\ge2$, at least $m-\ell$ fixed columns lie outside this class. After the reciprocal losses, the two rooks give at least $(n+m)/2-\ell-18\sqrt n>m$ directions since $\sqrt n\ge512$.
+\term{Two different jumps suffice.} Suppose $d>e$ occur. The $e$-rook already supplies at least $(n-\ell)/2-4.5\sqrt n$ labels. Write $d=gA,e=gC$ with $\gcd(A,C)=1$. For a direct coincidence $u/d=v/e$, we have $u=At,v=Ct$. The parities of $u,v$ are those of $d,e$, so $t\equiv g\pmod 2$ since at least one of $A,C$ is odd. Thus $|2x-i-j|\equiv d\pmod{2A}$ and $x\equiv i\pmod A$. Since $A\ge2$, at least $m-\ell$ fixed columns lie outside this class. For $n\ge2^{18}$ the two rooks therefore give at least $(n+m)/2-\ell-18\sqrt n>m$ directions since $\sqrt n\ge512$.
 
 \newpage
 \section{When all jumps have one length}
@@ -58,7 +58,7 @@ One extreme swap has midpoint at least $w/2$ from the board center. Along the lo
 \[
                     (n-1)/2+w/2-\ell-4.5\sqrt n>m
 \]
-directions, since $w/2>n/12$ and $\ell\le n/16$.
+directions for $n\ge2^{18}$, since $w/2>n/12$ and $\ell\le n/16$.
 
 \term{Disjoint strips, $M\le n/2$.} Color the $M$ positions according to membership in $I$. If every position is in $I$, the swap differences give all integers from $1$ to $M-1$. Those of parity opposite to $d$ are additional distinct short labels. Together with $\ce{d/2}$ they give at least $m$.
 
@@ -69,7 +69,7 @@ Otherwise both colors occur. Each distance $h$ between unlike colors gives a lon
 \newpage
 \section{Paying for reciprocal coincidences}
 
-The long values from the $K$ offsets are distinct directions from one another. Let $W$ count the coincidences with the short values of the same parity as $d$. We claim
+The long values from the $K$ offsets are distinct directions from one another. Let $W$ count the coincidences with the short values of the same parity as $d$. For $n\ge2^{18}$ we claim
 \[
                       W\le\max(0,M/6-2).
 \]
@@ -81,7 +81,7 @@ The expression is strictly increasing in $h$, so these integers are distinct. Fo
 
 If $p\ge3$ then $K\ge2M/3-2$. Indeed for $p\ge M/3$ the induction estimate above gives at least $M/2+p/2-2$. For smaller $p$, every $h\le M-p$ not divisible by $p$ is a nonperiod. Such a period would preserve the first block under a nontrivial cyclic shift, forcing a smaller period. Thus $K\ge (M-p)(1-1/p)\ge2M/3-2$ by $(p-3)(M/3-p)\ge0$. If $W=0$ we already have $\ce{d/2}+K\ge m$. Otherwise $K-W\ge M/2$, as required.
 
-\term{The alternating word.} Only $p=2$ remains. Exactly the odd offsets occur, so $K=\fl{M/2}$ and $M\le\ell+1$. For odd $d$, the swaps give at least $\fl{M/2}-1$ extra even short values by their mutual differences. These cannot collide with odd long numerators since $d^2$ is odd. The extra labels cover $W$.
+\term{The alternating word.} Only $p=2$ remains. Exactly the odd offsets occur, so $K=\fl{M/2}$ and $M\le\ell+1$. For odd $d$, the swaps give at least $\fl{M/2}-1$ extra even short values by their mutual differences. These cannot collide with odd long numerators since $d^2$ is odd. These cover $W$ for $n\ge2^{18}$.
 
 Write $d=2r$. The base count is $r+K=m$. Each loss pairs a long numerator $2(r+h)$ with a short numerator $2s$ satisfying $s(r+h)=r^2$. This gives a distinct $v=r+h>r$ dividing $r^2$, with $h$ odd. If $W=0$ we are done. Otherwise $r$ is even, for an even $v$ cannot divide an odd square. Write $r=2^a r_0$ with $r_0$ odd. All these $v$ are odd divisors of $r_0^2$ with $v\le r+M-1\le n-1$. In (1) choose the even $N$ and radius $r_0$. We have $W$ savings already. If $n$ is odd we need one more.
 
