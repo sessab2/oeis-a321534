@@ -8,11 +8,15 @@ On a 10 × 10 board, **the maximum of 61 moves was already known**. The separate
 
 | Question | Evidence |
 | --- | --- |
-| Can a knight make 61 moves without crossing its path? | Yes. [Robin Merson’s letter of 9 November 1990, page 4](https://mayhematics.com/t/t2/2n_merson1990.pdf#page=4) shows a route. [Jeff Sponaugle’s comment on OEIS](https://oeis.org/A003192) also reports an earlier attribution to Bernard Lemaire, dating to 1976–80, via Alex Chernov’s database. |
+| Can a knight make 61 moves without crossing its path? | Yes. [Alex Chernov’s archived record](https://web.archive.org/web/20210416192043/http://ukt.alex-black.ru/index.php?m=10&n=10&closed=0) credits Bernard Lemaire in 1976. [Robin Merson’s letter of 9 November 1990, page 4](https://mayhematics.com/t/t2/2n_merson1990.pdf#page=4) shows a route. |
 | Could it make 62? | No. [OEIS A003192](https://oeis.org/A003192) credits Jeff Sponaugle on 25 November 2026 with establishing the maxima for sides 10 through 14 by a row-by-row computation. His method uses a midpoint ordering idea from Derek Kisman. Our C++ search independently confirms side 10. |
 | How many routes tie? | Sponaugle gives [one example per size](https://oeis.org/A003192/a003192.txt). Our [classification](../chess/Uncrossed/classify.txt) finds **one shape**. Rotations and reflections give eight different paths on a fixed board. Starting at either end gives 16 directed paths. |
 
-You can compare the two examples square by square. Read Sponaugle’s list backward and change each pair $(r,c)$ to $(9-c,r)$. The last three squares $(5,7),(6,9),(4,8)$ become the first three pairs **14 06 25** in our list. All 62 agree.
+## Are these the same route?
+
+Yes. Chernov’s archive lists one route for this size. Its digits encode the eight possible jumps in circular order. Starting at $(2,5)$, let digit 1 mean one row up and two columns right, then number the remaining jumps counterclockwise with row zero at the top. The first two digits, 4 and 7, take the knight to $(1,3)$ and then $(3,4)$. All 61 jumps match Sponaugle’s list.
+
+Read Sponaugle’s list backward and change each pair $(r,c)$ to $(9-c,r)$. The last three squares $(5,7),(6,9),(4,8)$ become the first three pairs **14 06 25** in our list. All 62 agree. A database with one example does not tell us whether a different shape could tie it.
 
 [Lean checks the 61 moves](../chess/lean/Uncrossed/Ten.lean). Ruling out longer paths and counting every winner both depend on the C++ enumeration.
 
@@ -28,4 +32,4 @@ A weaker linear lower bound on misses also follows from [Besa, Johnson, Mamano a
 
 ## Scope of the search
 
-We searched for uncrossed, non-crossing and non-intersecting knight paths, optimum counts and general bounds, including French, German and Russian queries. [Kisman’s tables reported by Tanya Khovanova in 2023](https://blog.tanyakhovanova.com/2023/07/the-power-of-a-computational-proof-uncrossed-knights-tours-continued/) reach width 10 for closed tours and width 9 for open paths. [Jelliss’s symmetry tables](https://mayhematics.com/t/2nb.htm) restrict which paths qualify. Neither counts all optimal open paths at side 10. The [archived index of Chernov’s database](https://web.archive.org/web/20210416192956/http://ukt.alex-black.ru/) lists 61. We could not check every underlying record. Priority for the classification remains uncertain.
+We searched for uncrossed, non-crossing and non-intersecting knight paths, optimum counts and general bounds, including French, German and Russian queries. [Kisman’s tables reported by Tanya Khovanova in 2023](https://blog.tanyakhovanova.com/2023/07/the-power-of-a-computational-proof-uncrossed-knights-tours-continued/) reach width 10 for closed tours and width 9 for open paths. [Jelliss’s symmetry tables](https://mayhematics.com/t/2nb.htm) restrict which paths qualify. Neither counts all optimal open paths at side 10. Other historical records could still contain a count, so priority for the classification remains uncertain.

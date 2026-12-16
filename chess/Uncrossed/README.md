@@ -10,7 +10,7 @@
 
 A path visits each square at most once. Draw each move as a straight segment between square centers. Only consecutive segments may meet, at their shared endpoint. Count the jumps, so the picture with 62 numbered squares gives 61 moves.
 
-Robin Merson already achieved this length in 1990, as [G. P. Jelliss records](https://mayhematics.com/t/2n.htm). We found the example above independently using a beam search, which keeps the most promising partial paths at each length. Its coordinates are in [Ten.lean](../lean/Uncrossed/Ten.lean). Lean verifies the example by kernel reduction. The [drawing program](../../problems/generate_ten.py) reads those same coordinates and checks the moves and intersections independently.
+The [archived record](../../literature/knight.md) credits Bernard Lemaire in 1976. [G. P. Jelliss](https://mayhematics.com/t/2n.htm) describes Robin Merson’s 1990 route. We found the example above independently using a beam search, which keeps the most promising partial paths at each length. Its coordinates are in [Ten.lean](../lean/Uncrossed/Ten.lean). Lean verifies the example by kernel reduction. The [drawing program](../../problems/generate_ten.py) reads those same coordinates and checks the moves and intersections independently.
 
 ## Why 62 moves are impossible
 
