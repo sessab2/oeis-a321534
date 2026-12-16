@@ -1,0 +1,1 @@
+n=19 threshold=81 placements=0 orbits=0

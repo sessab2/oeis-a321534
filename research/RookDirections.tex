@@ -1,0 +1,666 @@
+% Research draft. Compile twice with pdflatex. No external art required.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=.92in,top=.92in,bottom=.87in,headheight=16pt,headsep=17pt,footskip=28pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{newpxtext,newpxmath,inconsolata}
+\usepackage{microtype,xcolor,booktabs,longtable,array,calc,fancyhdr,enumitem,needspace}
+\usepackage{tikz,titlesec}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{182F43}
+\definecolor{teal}{HTML}{00685E}
+\definecolor{warm}{HTML}{A4492A}
+\definecolor{steel}{HTML}{466175}
+\definecolor{hairline}{HTML}{BCCED5}
+\definecolor{light}{HTML}{EFF5F4}
+\hypersetup{colorlinks=true,linkcolor=teal,urlcolor=teal,pdftitle={How many directions can rooks determine?},pdfsubject={Bounds on OEIS A321531 and A321532}}
+\setlength\parindent{0pt}
+\setlength\parskip{5.5pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{1em}
+\setlist{leftmargin=1.4em,topsep=2pt,itemsep=2pt}
+\providecommand{\tightlist}{\setlength\itemsep{0pt}\setlength\parskip{0pt}}
+\newcommand{\currentnote}{Summary}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\footnotesize\bfseries\color{teal}OEIS\quad A321531\enspace/\enspace A321532}
+\fancyhead[R]{\sffamily\footnotesize\color{steel}\currentnote}
+\fancyfoot[L]{\sffamily\footnotesize\color{steel}Rook directions\enspace / \enspace Research draft \enspace / \enspace 16 December 2026}
+\fancyfoot[R]{\sffamily\footnotesize\bfseries\color{teal}\thepage}
+\renewcommand{\headrulewidth}{.35pt}
+\setcounter{secnumdepth}{0}
+\titleformat{\section}{\sffamily\bfseries\color{ink}\fontsize{19}{22}\selectfont}{}{0pt}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{teal}}{}{0pt}{}
+\titlespacing{\section}{0pt}{0pt}{5pt}
+\titlespacing{\subsection}{0pt}{7pt}{2pt}
+\newcommand{\partpage}[2]{\clearpage\renewcommand{\currentnote}{#1\quad #2}\phantomsection\label{start#1}%
+{\sffamily\bfseries\small\color{warm}NOTE\enspace #1\par}\vspace{2pt}}
+\newcommand{\board}[1]{%
+\begin{tikzpicture}[x=.091in,y=.091in,baseline=(current bounding box.center)]
+\fill[light] (0,0) rectangle (19,19);
+\draw[step=1,hairline,line width=.18pt] (0,0) grid (19,19);
+\draw[steel,line width=.5pt] (0,0) rectangle (19,19);
+\foreach \v [count=\u from 1] in {#1}{\fill[teal] (\u-.5,\v-.5) circle[radius=.373];}
+\end{tikzpicture}}
+\newcommand{\oeis}[1]{\href{https://oeis.org/A#1}{A#1}}
+\raggedbottom
+\clubpenalty=8000
+\widowpenalty=8000
+\begin{document}
+\color{ink}
+{\sffamily\bfseries\fontsize{24}{28}\selectfont How many directions can rooks determine?\par}
+\vspace{3pt}
+Place $n$ rooks, one per row and column. Reduce the absolute gaps between a pair by their gcd and
+sort the result. Thus $(6,4)$ and $(2,-3)$ both give $(2,3)$. Peter Kagey's \oeis{321531}
+asks for the maximum number $M(n)$ of different directions. \oeis{321532} counts the $B(n)$
+boards that reach it. \oeis{321534} counts their classes under the symmetries of the square.
+
+\subsection{The asymptotic question}
+Does $M(n)/n^2$ converge? These arguments leave that question open. We can bound every subsequential limit.
+\[
+\boxed{\displaystyle
+ 0.181171418<\liminf_{n\to\infty}\frac{M(n)}{n^2}
+ \le\limsup_{n\to\infty}\frac{M(n)}{n^2}\le 0.22361540085904 .}
+\]
+An explicit family gives the lower endpoint estimate. For the upper estimate, we count how many directions can use each large row or column gap. The optimized counting bound itself converges
+after normalization, but a parity obstruction keeps every board strictly below it in the limit.
+
+The score of a uniform random board has mean close to $0.157976n^2$. A concentration argument
+then gives $B(n)/n!\le e^{-n/3800}$ for all sufficiently large $n$. This bounds the fraction of
+optimal boards. Their absolute number can fluctuate sharply, even between consecutive orders.
+
+\subsection{Three classes of optimal boards at order 19}
+\begin{center}
+\board{1,12,3,18,5,19,11,17,9,15,14,13,6,4,16,8,10,7,2}\hspace{.31in}%
+\board{2,6,8,16,15,1,4,14,10,18,19,11,12,7,13,5,17,3,9}\hspace{.31in}%
+\board{3,6,5,16,9,15,10,18,12,4,1,19,14,11,7,17,2,13,8}
+\end{center}
+Each dot is a rook. Each of these boards scores \textbf{80} and has eight different images,
+giving \textbf{24} optimal boards. Two exhaustive searches found all ties. Lean checks the 24 examples.
+Completeness at order 19 relies on the searches. The separate symmetry theorem holds for all $n\ge4$.
+
+\subsection{Guide to the proofs}
+{\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrlr@{}}
+\toprule
+Topic & Page & Topic & Page\\
+\midrule
+What convergence requires & \pageref{start01} & A family with a known limit & \pageref{start04}\\
+Optimizing the upper bound & \pageref{start02} & The random benchmark & \pageref{start05}\\
+Why the bound has slack & \pageref{start03} & Rarity and exact counting & \pageref{start06}, \pageref{start07}\\
+\bottomrule
+\end{tabular*}\par}
+{\small\color{steel}These are AI-assisted research notes for independent review. The asymptotic arguments are
+written proofs with accompanying arithmetic checks. They have not been formalized in Lean or externally refereed.
+Each note defines its own notation.\par}
+\partpage{01}{Convergence}
+\section{Does the normalized maximum converge?}
+Let \(m_n=M(n)/n^2\) and write \(\alpha=\liminf m_n\) and \(\beta=\limsup m_n\). The results in these notes leave \(\alpha=\beta\) undecided. They prove convergence of two other quantities. The first is the best upper bound \(U_n\) obtained by choosing a set of large gaps. The second is the score of a specific sequence of boards. Both are divided by \(n^2\).
+
+\subsection{What a proof by extending boards would need}
+
+Every board extends from order \(k\) to order \(n\ge k\) by putting the extra rooks on the unused diagonal. Conversely, keep the first \(k\) rows and columns of an optimal board of order \(n\). This retains at least \(s=\max(0,2k-n)\) rooks, since each discarded row or column removes at most one. Complete the remaining partial board by matching unused rows to unused columns. Every direction lost must have had a witnessing pair outside the retained set of pairs. Hence
+
+\[0\le M(n)-M(k)\le \binom n2-\binom s2.\]
+
+In particular \(|m_{n+1}-m_n|=O(1/n)\). The set of subsequential limits is the entire interval \([\alpha,\beta]\). If a number lies strictly between the endpoints, there are arbitrarily late crossings of that number and the step size at those crossings tends to zero.
+
+There is a precise target for an extension argument. For any \(\varepsilon>0\), list the orders satisfying \(m_n>\beta-\varepsilon\) as \(k_1<k_2<\cdots\). For \(k_i\le n<k_{i+1}\) we have
+
+\[m_n\ge m_{k_i}(k_i/n)^2\ge (\beta-\varepsilon)(k_i/k_{i+1})^2\]
+
+when \(0<\varepsilon<\beta\). Thus convergence is equivalent to \(k_{i+1}/k_i\to1\) for every such \(\varepsilon\). Necessity follows because convergence makes every sufficiently large order qualify. The missing step is to control these gaps for near-optimal scores. The prime number theorem does this for the constructed family, whose optimality is unknown.
+
+\subsection{Exact data and the upper bound}
+The bound $U$ from Note 02 agrees with $M$ through order 16. The last column counts optima.
+\begin{center}\vspace{-3pt}
+\small\renewcommand{\arraystretch}{1.0}
+\begin{tabular*}{.93\linewidth}{@{\extracolsep{\fill}}rrrrlrrrr@{}}
+\toprule
+$n$&$M$&$U$&$B$&&$n$&$M$&$U$&$B$\\
+\cmidrule{1-4}\cmidrule{6-9}
+4&4&4&8&&12&33&33&24\\
+5&6&6&16&&13&38&38&48\\
+6&8&8&168&&14&43&43&1816\\
+7&11&11&88&&15&49&49&9472\\
+8&14&14&592&&16&57&57&48\\
+9&18&18&712&&17&64&65&48\\
+10&23&23&144&&18&71&73&1504\\
+11&28&28&24&&19&80&82&24\\
+\bottomrule
+\end{tabular*}
+\vspace{-4pt}\end{center}
+{\small The \href{https://github.com/sessab2/oeis-a321534/tree/2594743b8514bed4f60386d8523de7a524c946c7/enumeration}{earlier enumeration} covers orders 4 to 18. The companion files include the searches at 19 and \texttt{finite\_bounds.py}, which checks all eligible gap sets.}
+\clearpage
+\subsection{An obstruction to scaling an order-19 board}
+
+Consider a larger board of order \(N=19m\). A natural way to copy a permutation \(\pi\) of order 19 is to require its larger permutation \(\sigma\) to satisfy \(\sigma(i)\equiv\pi(i\bmod19)\pmod{19}\). Within each residue class the rows may be assigned in any order. For any such boards we have
+
+\[\limsup_{m\to\infty}\frac{\operatorname{score}(\sigma)}{N^2}
+ \le c-\frac{3}{20\pi^2}\left(\frac12-\frac1{19}\right)
+ <0.21683<\frac{80}{19^2},\]
+
+where \(c\) is the constant in the next note. In particular no such extension preserves the normalized order-19 optimum.
+
+To see this, choose positive integers \(a<N/2\) and \(N/19<b<N/2\) with \(19\mid a\) and \(\gcd(a,b)=1\). If a pair realizes this direction with gaps \(ta,tb\), one actual gap is divisible by 19. The residue condition and bijectivity of \(\pi\) force the other gap to be divisible by 19 as well. Since \(19\nmid b\), this requires \(19\mid t\), making \(tb>N\). The direction is missing. Both components are too small to be charged to the selected gaps in any \(U_N(H)\), so every such omission subtracts one from that upper bound.
+
+There is no double counting after sorting, since exactly one component is divisible by 19. Among all lattice points in the indicated rectangle the limiting density is \[\frac1{19}\left(1-\frac1{19}\right)\prod_{p\ne19}(1-p^{-2})
+ =\frac6{20\pi^2}.\] The product runs over primes. This follows by imposing the conditions up to a fixed prime cutoff by the Chinese remainder theorem, then bounding the discarded density by the sum of the omitted \(p^{-2}\). Multiplying by the rectangle's area gives the claimed loss. This obstruction concerns only extensions respecting the residue classes.
+
+\subsection{The same obstruction for any fixed modulus}
+Let $h\ge3$ be a fixed integer and require the larger board of order $N=hm$ to induce a permutation
+of residue classes modulo $h$. The same argument applies with $h\mid a$ and $\gcd(a,b)=1$.
+The coprimality condition implies $\gcd(b,h)=1$, so the scale must be a multiple of $h$.
+Again, $b>N/h$ then makes the actual gap too large. The density of excluded labels within
+the rectangle is
+\[
+ \frac1h\frac{\varphi(h)}{h}\prod_{p\nmid h}(1-p^{-2})
+ =\frac{6}{\pi^2 h}\prod_{p\mid h}\frac{p}{p+1}.
+\]
+Here the prime factors of $h$ have already been excluded from $b$. Thus the upper bound for
+the normalized score of this restricted family drops from $c$ by at least
+\[
+ \frac{3}{\pi^2 h}\left(\frac12-\frac1h\right)\prod_{p\mid h}\frac{p}{p+1}.
+\]
+The loss is positive for every fixed $h\ge3$. It tends to zero as $h$ grows. A construction in
+which the base order itself tends to infinity would therefore require a separate analysis.
+
+\partpage{02}{Upper bound}
+\section{Optimizing the choice of large gaps}
+Let \(M(n)\) be the maximum number of distinct directions between \(n\) nonattacking rooks on an \(n\) by \(n\) board, as in \href{https://oeis.org/A321531}{OEIS A321531}. A direction is the pair of positive coordinate gaps, divided by their greatest common divisor and sorted in increasing order. For instance, gaps \((6,4)\) give direction \((2,3)\).
+
+We prove
+
+\[\limsup_{n\to\infty}\frac{M(n)}{n^2}\le c,
+\qquad
+0.22361540095852\le c\le 0.22361540095904.\]
+
+The constant \(c\) is the exact asymptotic value of the \textbf{best single gap-set bound} defined below. The parity argument in the next note proves strict separation from this constant. The proof gives a rapidly converging series for \(c\) and a short verifier (check\_upper.py) for the decimal enclosure.
+
+\subsection{1. Counting gaps on either axis}
+
+Put
+
+\[\mathcal D_n=\{(a,q):1\le a\le q<n,\ \gcd(a,q)=1\}.\]
+
+Choose any set \(H\subseteq\{\lceil n/2\rceil,\ldots,n-1\}\). A direction with either component in \(H\) has to occur at its primitive scale. Doubling that component would take a pair of rooks off the board. Thus some pair of columns or some pair of rows at a gap in \(H\) must witness it. A particular pair of columns determines its two rooks, and the same holds for rows.
+
+For each such direction present, choose one witness and one qualifying axis. Distinct directions use distinct pairs on their chosen axes. For each gap \(h\) there are \(n-h\) pairs on each axis. Allowing all remaining directions gives
+
+\[M(n)\le U_n(H)
+=2\sum_{h\in H}(n-h)
++\#\{(a,q)\in\mathcal D_n:a\notin H,\ q\notin H\}.\]
+
+The smaller component matters. For example, with \(n=19\) and \(H=\{13,16,17,18\}\), there are \(12\) pairs per axis at the selected gaps and \(58\) directions avoiding both components of \(H\). The bound is \(82\). A direction like \((13,14)\) consumes a selected pair even though \(14\notin H\).
+
+Write \(U_n=\min_H U_n(H)\). We will prove \(U_n/n^2\to c\). As a baseline, if \(H\) consists of all integers at least \(tn\) with \(1/2\le t\le 1\), the limiting bound is \((1-t)^2+3t^2/\pi^2\) by the density of coprime pairs. Its minimum is \(3/(\pi^2+3)\), about \(0.2331074\). We can do better by varying the cutoff according to the prime divisors of the gap.
+
+\subsection{2. Truncate the coprimality test}
+
+Fix an integer \(P\ge2\). Replace the gcd test in \(U_n(H)\) by the requirement that no prime \(p\le P\) divides both components. Denote the relaxed expression by \(U_{n,P}(H)\) and its minimum by \(U_{n,P}\). Uniformly in \(H\),
+
+\[0\le U_{n,P}(H)-U_n(H)
+\le\sum_{p>P}\left\lfloor\frac{n-1}{p}\right\rfloor^2
+\le\frac{n^2}{P}.\]
+
+Indeed, each extra pair has a common prime factor above \(P\), and \(\sum_{k>P} k^{-2}\le 1/P\). The same error bounds the difference of the minima.
+
+Classify each positive integer by the set \(A\) of primes up to \(P\) that divide it. By periodicity and the Chinese remainder theorem, class \(A\) has density
+
+\[d_A=\prod_{p\in A}\frac1p
+\prod_{\substack{p\le P\\p\notin A}}\left(1-\frac1p\right),\]
+
+where products indexed by \(p\) run over primes. Its count in any interval differs from the interval length times \(d_A\) by \(O_P(1)\). Two classes pass the relaxed test exactly when they are disjoint.
+
+For a fixed number \(r_A\) of selected gaps in each class, the count of remaining directions depends only on those numbers. Hence we should select the \(r_A\) largest eligible gaps in each class to minimize the cost. Set \(w_A=r_A/(nd_A)\). The \(j\)th largest gap in class \(A\) below \(n\) is \(n-j/d_A+O_P(1)\). The normalized cost of the selected gaps in that class is therefore
+
+\[\frac{2}{n^2}\sum_{j=1}^{r_A}\left(\frac{j}{d_A}+O_P(1)\right)
+=d_Aw_A^2+O_P(1/n).\]
+
+The number of integers left in class \(A\) is \(nd_A(1-w_A)+O_P(1)\). We may count ordered pairs and divide by two, with only \(O(n)\) error from the diagonal. The feasible values of \(w_A\) have mesh \(1/(nd_A)\) and upper endpoint \(1/2+O_P(1/n)\). All errors here are uniform for fixed \(P\). The finite optimization thus tends to a minimum on a cube,
+
+\[\lim_{n\to\infty}\frac{U_{n,P}}{n^2}=c_P
+=\min_{0\le w_A\le1/2}
+\left(
+\sum_A d_Aw_A^2+
+\frac12\sum_{A\cap B=\varnothing}d_Ad_B(1-w_A)(1-w_B)
+\right).\]
+
+As \(P\) increases, \(c_P\) decreases weakly and is nonnegative. Let \(c=\lim_{P\to\infty}c_P\). The uniform truncation estimate puts both the lower and upper limits of \(U_n/n^2\) in \([c_P-1/P,c_P]\) for every \(P\). This proves convergence to \(c\).
+
+\subsection{3. Solve the cutoff problem by counting paths}
+
+For vectors indexed by the classes use the inner product \(\langle f,g\rangle=\sum_A d_A f_Ag_A\) and operator
+
+\[(Tf)_A=\sum_{B\cap A=\varnothing}d_B f_B.\]
+
+The operator is self-adjoint and has norm at most one in the maximum norm. Write \(\mathbf 1\) for the constant vector with value one. The map \(w\mapsto T(\mathbf 1-w)/2\) takes the cube into itself and is a contraction. Its unique fixed point satisfies
+
+\[2w=T(\mathbf 1-w).\]
+
+This point minimizes the quadratic in Section 2. Indeed, adding any vector \(v\) to that point changes the objective by
+
+\[\langle v,v\rangle+\tfrac12\langle v,Tv\rangle
+\ge\tfrac12\langle v,v\rangle,\]
+
+since \(2|v_Av_B|\le v_A^2+v_B^2\) and the row sums of \(T\) are at most one. Substituting the fixed-point equation into the objective gives \(c_P=\langle\mathbf 1,w\rangle\). Iterating the equation yields
+
+\[c_P=\sum_{m=1}^{\infty}\frac{(-1)^{m-1}}{2^m}
+\langle\mathbf 1,T^m\mathbf 1\rangle.\]
+
+Choose \(m+1\) independent classes with probabilities \(d_A\) and arrange them along a path. The inner product is the probability that adjacent classes are disjoint. For a prime \(p\), each vertex independently contains \(p\) with probability \(1/p\). Let \(e_{p,m}\) be the probability that no edge has \(p\) at both ends. Independence across primes gives
+
+\[\langle\mathbf 1,T^m\mathbf 1\rangle=\prod_{p\le P}e_{p,m}.\]
+
+Set \(t=1/p\). Conditioning on the last vertex gives
+
+\[e_{p,0}=1,\qquad e_{p,1}=1-t^2,\qquad
+e_{p,m}=(1-t)e_{p,m-1}+t(1-t)e_{p,m-2}\quad(m\ge2).\]
+
+The series tail after \(L\) edges has absolute value at most \(2^{-L}\), uniformly in \(P\). Taking the limit term by term proves
+
+\[\boxed{\displaystyle
+c=\sum_{m=1}^{\infty}\frac{(-1)^{m-1}}{2^m}
+\prod_p e_{p,m}.}\]
+
+This avoids constructing the exponentially many divisibility classes.
+
+\clearpage
+\subsection{4. Certifying the digits}
+
+The program computes the products up to a prime cutoff \(N\) and estimates the rest using a single common factor
+
+\[R=\prod_{p>N}(1-p^{-2})
+=\frac{1}{\zeta(2)\prod_{p\le N}(1-p^{-2})}.\]
+
+The identity follows by expanding the geometric series for each prime and using unique factorization. For each fixed \(p\), the ratios \(s_m=e_{p,m}/e_{p,m-1}\) start at \(1-t^2\) and satisfy \(s_m=(1-t)+t(1-t)/s_{m-1}\) for \(m\ge2\). Induction gives
+
+\[1-t^2\le s_m\le 1-\frac{t^2}{1+t}\le 1-t^2+t^3.\]
+
+The difference of two products of numbers in \([0,1]\) is bounded in absolute value by the sum of the absolute differences of corresponding factors. Applying this first to the ratios, then across primes, gives
+
+\[0\le\prod_{p>N}e_{p,m}-R^m
+\le(m-1)\sum_{p>N}p^{-3}\le\frac{m-1}{2N^2}.\]
+
+For \(\zeta(2)\) the program uses the first \(N\) terms and the telescoping sum
+
+\[\sum_{k>N}\frac1{k^2-1/4}=\frac2{2N+1}.\]
+
+This overestimates the omitted terms by at most \(1/(9N^3)\), since the excess at \(k\) is \(1/(k^2(4k^2-1))\le1/(3k^4)\).
+
+For the finite products the integers \(b_m=p^{m+1}e_{p,m}\) satisfy \(b_0=p\), \(b_1=p^2-1\) and \(b_m=(p-1)(b_{m-1}+b_{m-2})\). After each multiplication the program rounds down to a multiple of \(10^{-30}\). All factors lie in \([0,1]\), so at most \(N\) such roundings contribute a total error at most \(N\cdot10^{-30}\). The same estimate applies to the rounded sum of reciprocals of squares. All subsequent bounds use exact rational arithmetic.
+
+With \(N=10^6\) and \(L=48\) the program gives the enclosure stated at the beginning of this note.
+
+\partpage{03}{Parity}
+\section{Why the best gap bound cannot be attained}
+Write \(S_n\) for the maximum number of sorted primitive directions of a permutation on \(0,\ldots,n-1\). For any set \(D\subseteq\{\lceil n/2\rceil,\ldots,n-1\}\) put \[U_n(D)=2\sum_{d\in D}(n-d)
+ +\#\{1\le a\le q<n:(a,q)=1,\ a,q\notin D\}.\] Here \((a,q)\) denotes the gcd in the counting condition. A direction is outside \(D\) when both its coordinates are outside \(D\).
+
+\textbf{Theorem.} For all sufficiently large \(n\), \[S_n\le \min_D U_n(D)-10^{-10}n^2.\] The saving applies to odd and even boards. The numerical audit (check\_parity\_stronger.py) checks the finite products and the margins in this argument using exact fractions.
+
+\subsection{Counting slack}
+
+Fix a minimizing set \(D\) and any permutation of score \(S\). Each axis has \(n-d\) pairs of indices at gap \(d\). Call each such pair for \(d\in D\) a token, recording the axis as well. Each direction touching \(D\) must occur with its actual gaps equal to the primitive coordinates, since doubling a member of \(D\) exceeds the largest gap. Select one realizing pair for each such direction present and charge one of its eligible tokens. The charges are injective. No pair of rooks receives two charges. Thus the slack \(W=U_n(D)-S\) is exactly the number of unused tokens plus the number of missing primitive directions outside \(D\).
+
+In particular, every token with both actual gaps even is unused. Moreover the number of charged tokens whose other gap is also in \(D\) is bounded by the number of unused tokens, by matching each charge to its unused counterpart on the other axis.
+
+\subsection{Local optimality of the set of gaps}
+
+For \(1\le d<n\) write \(r_d=\varphi(d)/d\), \(h_d=1-d/n\) and \[N_d=\#\{1\le a<n:a\notin D,\ (a,d)=1\}.\] Toggling \(d\ge n/2\) in the minimizing set shows that \[d\in D\ \Rightarrow\ 2nh_d\le N_d,\qquad
+ d\notin D\ \Rightarrow\ 2nh_d\ge N_d.\] The second implication also holds for \(d<n/2\) by size. All error terms below are uniform. The count coprime to \(d\) in any interval of length \(L\) is \(Lr_d+O(\sqrt n)\) by inclusion-exclusion, since the divisor count is at most \(2\sqrt n\). For odd \(d\), restricting this count to either parity gives \(Lr_d/2+O(\sqrt n)\), by applying the count to the even numbers after division by two.
+
+Consequently \(d\in D\) implies \(h_d\le r_d/2+o(1)\). In particular all even numbers below \((3/4-o(1))n\) are outside \(D\). For odd \(d\notin D\), count the coprime even numbers below that threshold and the coprime odd numbers below \(n/2\). This gives \[h_d\ge (5/16)r_d-o(1). \tag{1}\]
+
+We need one sharper consequence of (1). For every odd \(d\), the number of odd \(a<n\) coprime to \(d\) and outside \(D\), divided by \(n\), is at most \[\frac{r_d}2\left(1-\frac5{16}\prod_{p>2,\ p\nmid d}(1-p^{-2})\right)+o(1), \tag{2}\] where \(p\) runs over primes. In fact (1) puts each such \(a\) below the threshold \(a/n\le1-(5/16)r_a+o(1)\). Truncate the product defining \(r_a\) at a fixed integer \(K\). The proportion of indices with error exceeding \(\eta>0\) is at most \(1/(K\eta)\), by summing the reciprocals of prime divisors above \(K\) over multiples. Increase the threshold for the truncated product by \((5/16)\eta+o(1)\). On odd indices coprime to \(d\), each odd prime \(p\le K\) not dividing \(d\) divides \(a\) with frequency \(1/p\), independently in the limiting count. More precisely for any subset of these primes with product \(b\), counting multiples of \(b\) up to \(tn\) by division by \(b\) gives \(tnr_d/(2b)+O(\sqrt n)\), uniformly in \(d\) and \(0\le t\le1\). Inclusion-exclusion thus counts every fixed pattern of small prime factors with error \(O_K(\sqrt n)\). The mean truncated product under these frequencies is \(\prod_{2<p\le K,\ p\nmid d}(1-p^{-2})\). Averaging the thresholds over the patterns and then taking \(K\to\infty\), \(\eta\downarrow0\) proves (2) uniformly.
+
+The product in (2) is at least \(3/4\), since \(\sum_{p>2}p^{-2}\le\sum_{j\ge1}1/((2j+1)^2-1)=1/4\). Adding at most \(nr_d/2+o(n)\) even labels to (2), local optimality gives, for odd \(d\in D\), \[h_d\le\tfrac12(1-\tfrac12\cdot\tfrac5{16}\cdot\tfrac34)r_d+o(1)
+ \le .442r_d+o(1). \tag{3}\]
+
+\subsection{A dense supply of charged gaps}
+
+For any positive integer \(z<n\) define \[T(z)=\sum_{p>100,\ p\mid z}1/p\] with \(p\) always prime. We will use the following elementary uniform estimate. For a fixed union of residue classes modulo a fixed integer with all prime factors at most 100, in an interval of length proportional to \(n\), the mean of \(T(|x-b|)\) over the allowed \(x\) is at most \[\sum_{p>100}p^{-2}+o(1)\le 1/200+o(1)\] whenever \(0<|x-b|<n\). Indeed the Chinese remainder theorem gives a proportion \(1/p+O(1/n)\) in each class, uniformly in the shift. Summing the errors contributes \(O(\log n/n)\). The displayed tail bound follows by summing \(1/((2j+1)^2-1)\) for \(j\ge50\).
+
+Suppose \(d>.8465n\) is even, has no odd prime factor up to 100, and satisfies \(T(d)\le .02\). Then \(d\in D\). To see this, put \[b(a)=\prod_{p\mid a,\ 3\le p\le13}(1-1/p).\] Every odd \(a\) with \(a/n<1-.442b(a)\) is outside \(D\) for large \(n\). Indeed \(r_a\le b(a)\), the initial coefficient in (3) is \(.44140625\), and \(b(a)\) is bounded away from zero. The number of these candidates divided by \(n\), up to \(o(1)\), is \[\frac12-\frac{.442}2\prod_{3\le p\le13}(1-p^{-2})>.3178,\] by averaging over the finitely many residue classes. At most \(.01n+o(n)\) of them share any odd prime with \(d\), since the number of odd multiples of \(p\) is at most \(n/(2p)+1\). Hence \(N_d/n>.3075\) for large \(n\), whereas \(2h_d<.307\).
+
+On each axis take the left and right strips of indices \(x<.15n\) and \(x\ge.85n\), respectively. Join indices in opposite strips if their gap is even and belongs to \(D\). Any two vertices of the same parity in the same strip, allowing repetition, have at least \(\gamma n\) common neighbors, where \(\gamma=32\cdot10^{-6}\). Indeed restrict the neighbor to the outermost \(.0035n\) positions of the opposite strip, using \(y>.9965n\) or \(y<.0035n\). Its parity must match the two given vertices. Avoid the at most two forbidden residue classes for every odd prime up to 100 so that neither gap is divisible by one of these primes. The allowed density is at least \[\frac12\prod_{3\le p\le100}(1-2/p)>.019.\] Among these candidates the mean of the sum of the two tails is at most \(.01+o(1)\). At least a proportion \(1/2-o(1)\) satisfy both tail tests. Their gaps exceed \(.8465n\), proving the common-neighbor claim.
+
+\subsection{Parity rigidity from small slack}
+
+Suppose now that \(W<10^{-10}n^2\). Color the vertices on the column axis by their row parity and those on the row axis by their column parity. Any monochromatic edge of the graphs just defined gives an unused token with both gaps even. Call a vertex exceptional if incident to at least \(\gamma n/3\) monochromatic edges. Across both graphs the number \(R\) of exceptional vertices is bounded by \[R\le 6W/(\gamma n)<.00002n.\] Any two nonexceptional vertices of the same parity in one strip have the same color, since they have a common neighbor with both edges bichromatic. The colors for a fixed parity on opposite strips are complementary. Indeed any nonexceptional vertex has at least \(\gamma n\) neighbors, so some neighbor is nonexceptional and joined by a bichromatic edge since \(R<2\gamma n/3\).
+
+On each axis the two colors in the left strip, indexed by the parity of the vertex, are therefore either equal or different. In the first case every odd gap crossing the strips with nonexceptional endpoints has an odd gap on the other axis. In the second case each such gap has an even gap on the other axis. Each axis has a single fixed outcome for these odd gaps, independently of their length.
+
+\subsection{An imbalance between even and odd available labels}
+
+Put \(M=3\cdot5\cdot7\cdot11=1155\) and \(r=\varphi(M)/M=480/1155\). Let \(Q\) consist of the odd multiples \(q\) of \(M\) satisfying \[.148\le h_q\le .150,\qquad
+ p\nmid q\ (11<p\le100),\qquad T(q)\le.02.\] The residue calculation and the mean-tail estimate above give \[|Q|/n\ge\frac{.002}{2M}
+ \prod_{11<p\le100}(1-1/p)(3/4-o(1))>3\cdot10^{-7}.\] Every \(q\in Q\) has \(r_q\ge .98r\). The following statements are uniform in this set.
+
+\begin{itemize}
+\tightlist
+\item
+  More than \(.1525n\) even labels \(a<q\) are coprime to \(q\) and outside \(D\), by counting up to \((.75-o(1))n\), since \(.375\cdot.98r>.1527\).
+\item
+  More than \(.09n\) odd labels \(a<q\) are coprime to \(q\) and outside \(D\), by counting up to \(n/2\).
+\item
+  Fewer than \(.208n\) labels of each parity in \([1,n)\) are coprime to \(q\), since \(r/2<.208\).
+\item
+  Fewer than \(.146n\) odd labels in \([1,n)\) are coprime to \(q\) and outside \(D\).
+\end{itemize}
+
+For the last assertion it suffices to count the odd labels outside \(D\) coprime to \(M\). By (2) with \(d=M\), their upper density among all indices is at most \[\frac r2\left(1-\frac5{16}\prod_{p>11}(1-p^{-2})\right)
+ \le\frac r2\left(1-\frac5{16}\frac{23}{24}\right)<.146.\] The inequality follows by summing \(1/((2j+1)^2-1)\) for \(j\ge6\).
+
+\subsection{Summing the forced losses}
+
+For a fixed \(q\in Q\), all \(n-q\) index pairs on either axis cross the strips. Across both axes at most \(R\) of these pairs meet an exceptional vertex, since \(q>n/2\). For all remaining pairs each axis permits just one parity of its other gap.
+
+If \(q\notin D\), every available label below \(q\) would require an actual gap \(q\), as \(2q>n\). If the axes permit opposite parities, at most \(.150n+R\) even labels can occur. If both axes permit the same parity, the opposite parity has at most \(R\) realizations. Either way at least \(.0015n-R\) directions outside \(D\) with larger coordinate \(q\) are missing.
+
+If \(q\in D\), count tokens at gap \(q\) which are either unused or charged with their other gap also in \(D\). If the axes permit opposite parities, the axis permitting odd labels has at least \(.148n\) tokens but fewer than \(.146n\) distinct eligible odd labels outside \(D\). If both axes permit the same parity, the two axes together have at least \(.296n\) tokens and fewer than \(.208n\) distinct labels of that parity. In either case at least \(.0015n-R\) tokens are of the counted types.
+
+The missing directions are disjoint for distinct larger coordinates. The counted tokens are disjoint for distinct gaps. Matching the charges with their unused counterparts as above now gives \[(.0015n-R)|Q|\le 2W.\] The left side exceeds \(.00148\cdot3\cdot10^{-7}n^2\), whereas the right side is less than \(2\cdot10^{-10}n^2\), a contradiction. This proves the theorem.
+
+\partpage{04}{Explicit construction}
+\section{A shifted Lempel array and its limiting score}
+For a permutation board of order \(n\), each column and each row contains one rook. Given two rooks, sort the absolute gaps between their coordinates and divide both gaps by their greatest common divisor. The resulting pair \((a,b)\), with \(1\le a\le b\) and \(\gcd(a,b)=1\), is their \textbf{direction}. Let \(M(n)\) be the maximum number of distinct directions on such a board, as in \href{https://oeis.org/A321531}{OEIS A321531}.
+
+\textbf{Theorem.} There are explicit permutation boards of every sufficiently large order whose number of directions divided by \(n^2\) tends to
+
+\[C=\frac{227049854737}{126978969600\,\pi^2}
+   \approx 0.181171418387173 .\]
+
+In particular \(\liminf_{n\to\infty}M(n)/n^2\ge C\). The result concerns a constructed family. The optimal asymptotic constant remains undetermined by this argument.
+
+The construction starts from the symmetric Lempel case of the Golomb Costas array {[}1{]}. A cyclic shift of half a period separates the two possible coordinate orders of a direction. The two signs of a displacement also obey a useful half-period identity. These two facts allow a direct count. Counting only primitive displacements already gives the constant \(143/(80\pi^2)\approx 0.181111615760679\). Multiples by two and three give the remaining improvement.
+
+\subsection{1. The board and its cyclic displacements}
+
+Let \(p\) be an odd prime, \(L=p-1\), and \(g\) any primitive root modulo \(p\). Use residues modulo \(L\), represented by \(0,\ldots,L-1\), as coordinates. First take the raw points \[\mathcal P=\{(i,j):g^i+g^j=1\text{ in }\mathbb F_p\}.\] Each nonzero exponent \(i\) has exactly one partner \(j\), also nonzero. The set is invariant under transposition. The physical board is \[\mathcal B_p=\{(i,(j+L/2)\bmod L):(i,j)\in\mathcal P\}
+                  \ \cup\ \{(0,L/2)\}.\] This fills every row and column once. We count ordinary gaps on this board. The added point affects at most \(L-1\) directions, so throughout the calculation we may omit it and keep the coordinate grid unchanged.
+
+Write \(x=a/L,\ y=b/L,\ A=g^a,\ B=g^b\). For an integer scale \(t\ge1\) and \(\epsilon\in\{+1,-1\}\), consider a raw ordered pair starting at \((i_\epsilon,j_\epsilon)\) with cyclic displacement \((ta,\epsilon tb)\). Suppressing \(t\) in the subscripts, the two linear equations for \(g^{i_\epsilon},g^{j_\epsilon}\) give \[g^{i_\epsilon}=\frac{1-B^{\epsilon t}}{A^t-B^{\epsilon t}},\qquad
+ g^{j_\epsilon}=\frac{A^t-1}{A^t-B^{\epsilon t}}.
+ \tag{1}\] The pair exists uniquely whenever \(A^t,B^t\ne1\) and \(A^t\ne B^{\epsilon t}\). For any fixed \(S\) we call a choice of \(a,b\) regular if these conditions hold for both signs and \(1\le t\le S\). Of the \(L^2\) choices \(1\le a,b\le L\), only \(O_S(L)\) are irregular. Indeed each forbidden equation excludes at most \(tL\) choices. We omit them when taking limits.
+
+Work on the circle \(\mathbb T=\mathbb R/\mathbb Z\). Normalize the raw lower left corners of the two displacement rectangles by \(L\), giving \[U_t=(i_+,j_+)/L,\qquad V_t=(i_-,j_--tb)/L
+ \quad\text{in }\mathbb T^2.\] The second corner combines the left endpoint's column and the right endpoint's row. Put \(D_t=U_{t,1}-U_{t,2}\). By (1), \[g^{i_+-j_+}=\frac{1-B^t}{A^t-1},\qquad
+ g^{i_--(j_--tb)}=-\frac{1-B^t}{A^t-1}.\] Since \(g^{L/2}=-1\), we have the exact identity \[V_{t,1}-V_{t,2}=D_t+\tfrac12 \quad\text{in }\mathbb T .
+ \tag{2}\]
+
+For \(0\le r\le1\) write \(I_r=[0,r)\) on the circle and \(J_r=I_r+1/2\). At scale \(t\) write \(r=(1-tx)_+\) and \(s=(1-ty)_+\), where \(z_+=\max(z,0)\). Ordinary gaps with horizontal size \(ta\) and vertical size \(tb\) occur precisely when the appropriate raw corner lies in \(I_r\times J_s\). The column must have room to increase by \(ta\), and the lower row after the half-period shift must have room to increase by \(tb\). By raw transposition the reversed coordinate order uses the transposed corner, reversing the endpoints too for the negative sign. Its test in the original coordinates is \(J_r\times I_s\). Thus the direction occurs at this scale if and only if \(U_t\) or \(V_t\) lies in \[R_{r,s}=(I_r\times J_s)\cup(J_r\times I_s).
+ \tag{3}\] This test applies to regular pairs. If either gap is at least \(L\), both rectangles are empty.
+
+\subsection{2. The limiting distribution on primitive gaps}
+
+For each fixed \(S\), as \(p\) tends to infinity through odd primes, the vectors \[\left(x,y,\ (D_t,U_{t,1},V_{t,1})_{1\le t\le S}\right)
+ \tag{4}\] over all regular \(1\le a,b\le L\) become uniformly distributed on the product torus. Thus all coordinates displayed in (4) have independent uniform limits. This assertion is uniform in the choice of primitive root.
+
+\textbf{Proof.} We apply the Weyl criterion. Let \(\chi(g)=\exp(2\pi i/L)\), defining a multiplicative character of order \(L\). For integer Fourier frequencies \(m,n\) and \(\ell_t,h_t,k_t\) the Fourier summand is \(\chi(F(A,B))\), with \[F(A,B)= A^m B^n \prod_{t=1}^S
+ \left(\frac{1-B^t}{A^t-1}\right)^{\ell_t}
+ \left(\frac{1-B^t}{A^t-B^t}\right)^{h_t}
+ \left(\frac{1-B^{-t}}{A^t-B^{-t}}\right)^{k_t}.
+ \tag{5}\] The exponents are fixed as \(p\) increases. If only \(m,n\) occur and at least one is nonzero, orthogonality on the full square gives zero for large \(p\). Deleting irregular pairs costs \(O_S(L)\).
+
+Otherwise fix \(B\) with \(B^j\ne1\) for \(1\le j\le 2S^2\), excluding \(O_S(1)\) values. Assume \(p>S\) and \(L\) exceeds the absolute values of all frequencies. In the algebraic closure choose a primitive \(t\)-th root \(\zeta_t\) for each \(t\).
+
+\begin{itemize}
+\tightlist
+\item
+  If any \(h_t,k_t\) is nonzero, choose the largest such \(t\) and one active sign \(\epsilon\) at that scale. The corresponding denominator has the simple root \(\alpha=\zeta_t B^\epsilon\) as a polynomial in \(A\). A smaller scale \(j<t\) of the same sign cannot share it, since \(t\nmid j\). A denominator of the other sign would give \(B^{2jt}=1\), and \(A^j-1\) would give \(B^{jt}=1\). Both are excluded. Hence the order at \(\alpha\) is \(-h_t\) or \(-k_t\), nonzero modulo \(L\).
+\item
+  Otherwise choose the largest \(t\) with \(\ell_t\ne0\). The simple root \(\zeta_t\) of \(A^t-1\) isolates the order \(-\ell_t\). In both cases the monomial \(A^m\) contributes no order at the chosen root.
+\end{itemize}
+
+For fixed \(B\), replace every exponent of an \(A\)-dependent polynomial factor by its least nonnegative residue modulo \(L\). On regular inputs this preserves the character. The resulting polynomial, up to a nonzero scalar, has \(O_S(1)\) distinct geometric roots and one root of multiplicity nonzero modulo \(L\). The distinct-root form of the multiplicative Weil bound {[}2{]} therefore bounds the complete character sum in \(A\) by \(O_S(\sqrt p)\). This form uses the number of distinct roots even when the degree increases with \(p\). Restricting to regular \(A\ne0\) removes only \(O_S(1)\) terms for each retained \(B\). Summing in \(B\), including the trivial estimate on the excluded values, gives \(O_S(p^{3/2})=o(L^2)\). This proves (4).
+
+For primitive pairs \(\gcd(a,b)=1\), the same limiting measure acquires the factor \(6/\pi^2\) when sums are normalized by \(L^2\). Here are details because the divisibility condition uses the integer representatives. Fix a scale cutoff \(T\) and a positive divisor \(d\). To sum over \(a=dc,\ b=de\), apply (4) to \(c,e\) with \(S=dT\). Restrict \(c/L,e/L\) to \([0,1/d]\), multiply these first two coordinates by \(d\), and retain the scales \(dt\), \(1\le t\le T\). These are precisely the variables for \(a,b\) at scale \(t\). The restriction contributes \(1/d^2\) times the uniform integral. Extra exclusions for regularity at other scales cost \(O_{d,T}(L)\). All test regions used here have boundaries of measure zero, so the same statements hold for their indicators. Möbius inversion over \(d\le H\) now gives the desired limit on letting \(H\to\infty\), since the normalized tail is at most \(\sum_{d>H}d^{-2}\) and \(\sum_{d\ge1}\mu(d)/d^2=6/\pi^2\).
+
+\subsection{3. The probability that all four possibilities miss at a given scale}
+
+Fix \(x,y,t\) in the limiting model. By (2) and (4), conditional on \(D_t=d\) the two raw corners are independent, each uniform along its corresponding diagonal of difference \(d\) or \(d+1/2\). For a diagonal of difference \(d\) write \[q(d)=\int_{\mathbb T} \mathbf 1_{R_{r,s}^{\,c}}(z,z-d)\,dz.\] Thus the probability that both signs and both coordinate orders miss is \[Q(r,s)=\int_{\mathbb T}q(d)q(d+1/2)\,dd.
+ \tag{6}\] The two signs need the common parameter \(d\) in this integral.
+
+Put \(u=\min(r,1-r)\), \(v=\min(s,1-s)\) and \[f(d)=|I_u\cap (I_v+d)|,\qquad w=(u+v-1/2)_+,\] where bars denote interval length. Each rectangle formed from translates of \(I_u,I_v\) cuts a diagonal in a segment of length \(f(d+\tau)\) for a fixed translation \(\tau\). Moving the rectangle by \((1/2,1/2)\) leaves these lengths unchanged. Since (6) is invariant under translation of \(q\), we can omit \(\tau\) in the following formulas.
+
+\begin{itemize}
+\tightlist
+\item
+  If \(r,s\le1/2\), the two rectangles in (3) are disjoint and \(q=1-2f\).
+\item
+  If \(r\le1/2\le s\), the two rectangles are still disjoint. In each, subtract the gap of length \(v\) on the row axis from a strip of width \(u\). This gives \(q=1-2u+2f\). If \(s\le1/2\le r\) the formula is \(q=1-2v+2f\).
+\item
+  If \(r,s\ge1/2\), the complement of (3) is the disjoint union of \(I_r^c\times I_s^c\) and \(J_r^c\times J_s^c\). Hence \(q=2f\).
+\end{itemize}
+
+We have \(\int f=uv\) by integration over the two intervals. Also \[\int_{\mathbb T} f(d)f(d+1/2)\,dd
+     =2\int_0^w z(w-z)\,dz=\frac{w^3}{3}.\] Indeed, \(f\) is supported on the arc from \(-v\) to \(u\). For \(u+v>1/2\) the two supports overlap on two arcs of length \(w\). On the arc \([-v,u-1/2]\) the lengths are \(d+v\) and \(u-1/2-d\), because each of \(u,v\) is at most \(1/2\). The other arc is a half-period translate.
+
+Let \(A_{r,s}=|R_{r,s}|=2rs-(2r-1)_+(2s-1)_+\), obtained by subtracting the intersection of the two rectangles. In all four cases the mean of \(q\) is \(1-A_{r,s}\) and the coefficient of the translated \(f\) has absolute value \(2\). Substitution into (6) gives \[\boxed{Q(r,s)=(1-A_{r,s})^2-4u^2v^2+\tfrac43 w^3.}
+ \tag{7}\] In particular \(Q(0,s)=Q(r,0)=1\).
+
+\subsection{4. Counting directions}
+
+Write \(Q_t(x,y)=Q((1-tx)_+,(1-ty)_+)\). For a fixed cutoff \(T\) the variables for distinct scales are independent in the limiting model. The number of directions obtained from scales \(1,\ldots,T\), divided by \(L^2\), tends to \[\frac{3}{\pi^2}\,P_T,\qquad
+ P_T=\int_0^1\int_0^1
+ \left(1-\prod_{t=1}^T Q_t(x,y)\right)\,dx\,dy .
+ \tag{8}\] The factor \(3/\pi^2\) is half the primitive density. The square counts each unordered primitive pair twice, apart from the single possible diagonal direction \((1,1)\).
+
+For the first scale, the change \(r=1-x,\ s=1-y\) preserves area. The polynomial part of (7) on \(r,s\le1/2\) is \(1-4rs\), with integral \(3/16\). On \(r\le1/2\le s\) it is \((1-2u)(1-2u+4uv)\), with integral \(5/48\), and the reflected mixed quadrant gives the same value. The polynomial part vanishes on \(r,s\ge1/2\). The cubic term integrates to \(1/480\) on each quadrant. Thus the first-scale miss integral is \(97/240\), and \(P_1=143/240\).
+
+\textbf{Three scales suffice.} For \(x+y\le1/2\), formula (7) gives \(Q_1(x,y)=0\). In fact the coverage here holds on each finite board for \(a<b\). The first scale is regular since \(0<a<b\) and \(a+b<L\). With \(r=1-x,\ s=1-y\) the complement in (3) consists of two rectangles of side lengths \(x,y\), related by a translation of \((1/2,1/2)\). Their coordinate differences lie in the same open arc of length \(x+y\le1/2\), because each coordinate interval is half open. This arc cannot contain both \(D_1\) and \(D_1+1/2\). Thus the first scale realizes the direction by (2)--(3).
+
+Any scale at least four requires \(x,y<1/4\), so all such scales together can add at most the diagonal direction \((1,1)\). The added rook contributes at most \(L-1\) directions, so the full board has limiting score \(3P_3/\pi^2\) after division by \(L^2\).
+
+\subsection{5. Rational evaluation and extension to all orders}
+
+Exact integration of (7)--(8) gives
+
+{\def\LTcaptype{table} % do not increment counter
+\begin{longtable}[]{@{}lrr@{}}
+\toprule\noalign{}
+Scales used & \(P_T\) & \(3P_T/\pi^2\), approximately \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1 & \(143/240\) & 0.181111615760679 \\
+1, 2 & \(439441/737280\) & 0.181171395918671 \\
+1, 2, 3 & \(227049854737/380936908800\) & 0.181171418387173 \\
+\end{longtable}
+}
+
+\clearpage
+\subsection{Computing the integrals}
+The companion program \texttt{golomb\_constant.py} verifies these integrals using only rational arithmetic. Here is a reproducible quadrature rule. Divide the unit square into \(12\times12\) equal squares and cut each along both diagonals, obtaining 576 triangles. All changes of formula for each \(t=1,2,3\) occur at vertical or horizontal lines through multiples of \(1/(2t)\), or along \(x\pm y=j/(2t)\) for integers \(j\). Thus each triangle has one polynomial formula of total degree at most \(4T\le12\) for the product in (8), continuous up to the boundary.
+
+For triangle vertices \(A,B,C\) use \[(x,y)=A+z(B-A)+(1-z)w(C-A),\qquad 0\le z,w\le1.\] The absolute Jacobian is \((1-z)/288\). Including it brings the degree to at most 13 in each variable separately. Integrate on the unit square by the product of two interpolatory rules with nodes \(i/13\) for \(0\le i\le13\). The program computes the weights by integrating the Lagrange basis and verifies every monomial moment from degree zero through 13. It bounds \(\pi\) separately using Machin's formula and the alternating arctangent series to certify the strict lower bound \(C>0.181171418\).
+
+For arbitrary \(n\), choose the largest prime \(p\le n+1\). By the \href{https://dlmf.nist.gov/27.12}{prime number theorem} \((p-1)/n\to1\). Embed \(\mathcal B_p\) in the first \(p-1\) rows and columns and place the remaining rooks on the unused diagonal. All previous directions survive, and the additional pairs number at most \(n(n-p+1)=o(n^2)\). This proves the stated limit for the padded boards and the lower bound on \(M(n)\).
+
+\subsection{Finite examples of the construction}
+For each prime the table uses the least primitive root $g$. These scores count directions directly
+from ordinary pairs on the completed board, including the added point. They are lower bounds on
+$M(L)$ and need not be optimal.
+\begin{center}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular*}{.88\linewidth}{@{\extracolsep{\fill}}rrrrr@{}}
+\toprule
+Prime $p$ & Root $g$ & Order $L$ & Score & Score divided by $L^2$\\
+\midrule
+41 &6&40&291&0.181875000\\
+101 &2&100&1,818&0.181800000\\
+251 &6&250&11,368&0.181888000\\
+503 &5&502&45,746&0.181528865\\
+1009 &11&1008&184,031&0.181121465\\
+2003 &5&2002&726,830&0.181344629\\
+4001 &3&4000&2,900,770&0.181298125\\
+\bottomrule
+\end{tabular*}
+\end{center}
+Run \texttt{python3 examples.py -{}-large} to regenerate every row. The convergence proof uses
+equidistribution and the integral in (8), independently of these examples.
+\subsection{References}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  S. W. Golomb, \href{https://doi.org/10.1016/0097-3165(84)90015-3}{Algebraic constructions for Costas arrays}, \emph{Journal of Combinatorial Theory, Series A} \textbf{37} (1984), 13--21. The symmetric raw array is the Lempel construction.
+\item
+  R. Lidl and H. Niederreiter, \emph{Finite Fields}, 2nd ed., Cambridge University Press (1997), Theorem 5.41. See also the explicit distinct-root formulation of Weil's bound in L. Babai, A. Gál and A. Wigderson, \href{https://people.cs.uchicago.edu/~laci/papers/span1.pdf}{Superpolynomial Lower Bounds for Monotone Span Programs}, Theorem 3.7.
+\end{enumerate}
+
+\partpage{05}{Random boards}
+\section{The mean score of a random board}
+A placement of \(n\) nonattacking rooks is a permutation of \(0,\ldots,n-1\). Its score \(S\) counts distinct ordered pairs of positive integers \((a,b)\) obtained by sorting the absolute coordinate differences of two rooks and dividing both by their gcd.
+
+\textbf{Theorem.} For a uniform random permutation,
+
+\[\frac{\mathbb E S}{n^2}\longrightarrow L(1)
+=\frac{3}{\pi^2}\int_0^1\int_0^1
+\left(1-\exp\left[-4\sum_{k\ge1}(1-ku)_+(1-kv)_+\right]\right)\,du\,dv,\]
+
+where \(z_+=\max(z,0)\). The constant lies strictly between \(0.157975128\) and \(0.157976241\).
+
+\subsection{A version for nonuniform placements}
+
+Let \(f\) be a nonnegative rational step function on an equal \(m\times m\) grid in the unit square, with both marginal densities identically one. Extend \(f\) by zero off the square. For each admissible \(n\) take the uniform random permutation with exactly \(n f_{ij}/m^2\) rooks in block \((i,j)\), where \(f_{ij}\) is the density on that block. Here \(m\) divides \(n\) and all counts are integers. Such sizes include every multiple of some fixed integer. These margins and counts are feasible by matching the prescribed numbers of columns and rows in each block.
+
+Define
+
+\[C_f(u,v)=\iint f(x,y)f(x+u,y+v)\,dx\,dy,\]
+
+\[\lambda_f(u,v)=\sum_{k\ge1}
+\big[C_f(ku,kv)+C_f(ku,-kv)+C_f(kv,ku)+C_f(kv,-ku)\big].\]
+
+Along the admissible sizes,
+
+\[\frac{\mathbb E S}{n^2}\longrightarrow
+L(f)=\frac{6}{\pi^2}\iint_{0<u<v<1}
+\big(1-e^{-\lambda_f(u,v)}\big)\,du\,dv.\]
+
+The resulting lower bound on the maximum score extends to all sizes by adding at most a bounded number of diagonal rooks. The choice \(m=1\) gives the uniform theorem by symmetry of the integrand.
+
+\subsection{Proof by factorial moments}
+
+For fixed \(s\) prescribed squares in distinct rows and columns let \(s_{ij}\) count those in each block, and let \(s_{i*},s_{*j}\) be their margins. With \((x)_r=x(x-1)\cdots(x-r+1)\), the probability of simultaneous occupancy is
+
+\[\frac{\prod_{i,j}(nf_{ij}/m^2)_{s_{ij}}}
+{\prod_i(n/m)_{s_{i*}}\prod_j(n/m)_{s_{*j}}}
+=n^{-s}\prod_{i,j} f_{ij}^{s_{ij}}+O_{s,f}(n^{-s-1}).\]
+
+Indeed, independently partition each group of columns and each group of rows according to the block counts, then choose uniform bijections within blocks. This gives every allowed permutation equal probability. A prescribed square in a zero-count block has probability zero.
+
+Fix \(\delta>0\) and coprime \(1\le a<b<n\) with \(b\ge\delta n\). Write \(u=a/n,v=b/n\). Join two squares by an edge if their difference, ordered from left to right, is \((ka,\pm kb)\) or \((kb,\pm ka)\) for some \(k\ge1\). This graph on \(n^2\) squares has degree bounded in terms of \(\delta\) alone. Let \(X\) count edges whose two endpoints are occupied.
+
+For an edge with endpoints \(z,w\), give it weight \(n^{-2} f(z/n) f(w/n)\), using half-open blocks. The sum of weights is exactly \(\lambda_f(u,v)\), since all block boundaries and translations align with the grid. For each fixed \(r\ge1\),
+
+\[\mathbb E(X)_r=\lambda_f(u,v)^r+O_{r,f,\delta}(n^{-1}).\]
+
+To see this, first count ordered tuples of \(r\) edges using \(2r\) distinct rows and \(2r\) distinct columns. Their probabilities agree with the weight products up to \(O(n^{-2r-1})\) per tuple. Removing tuples with a row or column collision from the unrestricted product sum costs \(O(n^{-1})\), since the later colliding edge has \(O(n)\) choices in place of \(O(n^2)\).
+
+In the factorial moment, a collision between distinct squares in a common row or column gives probability zero. For a tuple of distinct edges with a shared endpoint, let \(c\) count its connected components and \(s\) its distinct vertices. There are \(O(n^{2c})\) such tuples by bounded degree, starting with one vertex per component. Their probabilities are \(O(n^{-s})\) and \(s\ge2c+1\). This proves the estimate.
+
+The Bonferroni inequalities for \(\Pr(X>0)\) now give \(1-e^{-\lambda_f(u,v)}+o(1)\) uniformly in these \(a,b\). First take any fixed pair of successive even and odd truncations, then increase their orders. The exponential series converges uniformly because the intensities are bounded for \(v\ge\delta\).
+
+Finally, coprime lattice points have density \(1/\zeta(2)=6/\pi^2\) in the Riemann sum. This follows by inserting \(\sum_{d\mid a,\,d\mid b}\mu(d)\) and bounding the normalized tail beyond \(D\) by \(\sum_{d>D}d^{-2}\). The integrand is continuous away from the origin. The omitted pairs with \(b<\delta n\) contribute at most \(\delta^2 n^2\) and the diagonal gives at most one direction. Let \(\delta\) decrease to zero.
+
+\subsection{Checking the uniform constant}
+
+The companion \texttt{uniform\_check.py} uses integer and rational arithmetic. Keep the first seven terms of the intensity on the full square, subdivided into \(420^2\) cells. All breakpoints \(1/k\) for \(1\le k\le7\) lie on the grid. On each cell the truncated intensity is bilinear, so \(1-e^{-\lambda}\) is concave in each argument separately. Applying the one-dimensional chord and midpoint bounds in succession bounds its cell average below by the four-corner mean and above by the midpoint value. For the upper estimate replace the whole square \([0,1/7]^2\) by the bound one. Outside it all omitted terms vanish.
+
+To enclose \(e^{-z}\) for \(0\le z\le28\), evaluate the alternating Taylor sums of degrees 13 and 12 at \(-z/32\) with outward rounding, then square five times. Machin's identity \(\pi=16\arctan(1/5)-4\arctan(1/239)\) and alternating series bound the remaining factor. The script reports the two endpoints rounded outwards to nine decimal places.
+
+\partpage{06}{Counting optima}
+\section{How rare are optimal boards?}
+Let \(B(n)\) be the number of placements attaining \(M(n)\). A placement means a permutation, so there are \(n!\) possibilities. Let \(S\) be the score of a uniformly random placement, and put \(\mu_n=\mathbb E S\).
+
+\textbf{Theorem.} For \(n\ge3\), \[\frac{B(n)}{n!}\le
+ \exp\left(-\frac{(M(n)-\mu_n)^2}{2(n-1)(n-2)^2}\right).\] In particular, for every sufficiently large \(n\), \[\boxed{B(n)\le n!\,e^{-n/3800}.}\]
+
+The conclusion is about the fraction of all boards that are optimal. This bound gives no monotonicity or exact formula for \(B(n)\).
+
+\subsection{Why the score concentrates}
+
+Exchange the rows of two rooks. Their mutual direction stays the same. All pairs missing both rooks stay in place. Of the remaining \(2(n-2)\) pairs, each can introduce at most one direction and remove at most one. Hence the absolute change in the score is at most \(2(n-2)\).
+
+Reveal the permutation one column at a time, keeping track of the conditional expected score. Given the first \(j-1\) columns, completions assigning two different possible rows to column \(j\) correspond bijectively by swapping those rows. The two expected scores therefore differ by at most \(2(n-2)\). The range of the next conditional expectation has at most this width. The last column is forced.
+
+For clarity, a mean-zero variable \(Z\) in an interval of width \(w\) satisfies \(\mathbb E e^{tZ}\le e^{t^2w^2/8}\). Indeed, the logarithm of the left side and its first derivative vanish at zero. Its second derivative is the variance under weights proportional to \(e^{tZ}\), at most \(w^2/4\) by measuring squared distance to the midpoint. Apply this argument conditionally to each increment of the revealed expectation. Iterating for \(n-1\) increments gives \[\mathbb E e^{t(S-\mu_n)}\le
+ \exp\left(\frac{t^2}2(n-1)(n-2)^2\right).\] Markov's inequality and minimization over \(t\ge0\) give the first bound because \(\Pr(S\ge M(n))=B(n)/n!\).
+
+\subsection{A numerical consequence}
+
+The shifted Lempel construction gives \(M(n)>0.1811n^2\) eventually. The random-board calculation gives \(\mu_n<0.158n^2\) eventually. Their difference is greater than \(0.0231n^2\). Since \(0.0231^2/2>1/3800\), substitution proves the exponential estimate.
+
+The same calculation applies to all boards within \(\delta n^2\) of the optimum for any fixed \(0<\delta<0.0231\). Their fraction is eventually at most \(\exp[-(0.0231-\delta)^2n/2]\). The proof supplies no practical order at which these asymptotic estimates start to hold. The companion note `RookFluctuations.md' gives additional arguments for matching fluctuation scales on both sides of the mean.
+
+\partpage{07}{Counting completions}
+\section{Counting completions by selected directions}
+The recurrence below computes an exact histogram of the numbers of selected directions attained by completions of a partial permutation. Keeping all directions on the empty board gives A321531 as the largest occupied bin and A321532 as the size of that bin. Selecting only long directions gives a useful bound at internal search nodes.
+
+Let \(P\) be the fixed rooks, \(X,Y\) the free columns and rows, and \(W\) any chosen set of primitive directions. Set \(K=W\cap D(P)\), where \(D\) denotes the direction set. Label each free cell \(z\) by \[L(z)=\{d(z,p):p\in P\}\cap (W\setminus K).\] Join two compatible free cells by an edge labeled \(d\) whenever their direction \(d\) belongs to \(W\setminus K\) and neither endpoint already has that label.
+
+For a perfect matching of free columns to free rows, the desired set is \(K\) together with all labels on its selected cells and on edges between those cells. Use monomials \(e_A\) indexed by sets of labels, with \(e_A e_B=e_{A\cup B}\). The coefficient of \(e_A\) counts completions whose new labels are exactly \(A\).
+
+\textbf{Recurrence.} When no edges remain the polynomial is the ordinary permanent over these monomials with entries \(e_{L(z)}\) for allowed cells and zero otherwise. Evaluate it by the usual subset recurrence on remaining rows. Otherwise choose any cell \(z\) incident to an edge.
+
+\begin{itemize}
+\tightlist
+\item
+  In the exclusion branch delete \(z\) and its incident edges.
+\item
+  In the inclusion branch remove its row and column. Add each incident edge label to the other endpoint if retained. Forget edges whose labels are already supplied by \(z\) or by an endpoint. Multiply the resulting polynomial by \(e_{L(z)}\).
+\end{itemize}
+
+Add the two branches. This is exact since every completion follows precisely one branch and preserves its label union. Bin \(e_A\) at \(|K|+|A|\). Equivalently, if \(F(U)\) is the number of completions whose new labels are all in \(U\), the coefficient at \(e_A\) is \(\sum_{U\subseteq A}(-1)^{|A|-|U|}F(U)\) by inclusion-exclusion. When no edges remain, each \(F(U)\) is the ordinary zero-one permanent allowing only cells with \(L(z)\subseteq U\).
+
+\textbf{Structural constraint.} If all larger components in \(W\) exceed \(\max(\operatorname{diam}X,\operatorname{diam}Y)\), no two free rooks can supply such a direction. There are no edges. Choose numbers \(0\le w_d\le1\) for \(d\in W\setminus K\) and row and column potentials satisfying \[\alpha_x+\beta_y\ge \sum_{d\in L(x,y)}w_d.\] Every completion has at most \[|K|+\sum_{d\in W\setminus K}(1-w_d)+\sum_{x\in X}\alpha_x+\sum_{y\in Y}\beta_y\] directions in \(W\). Indeed, charge \(1-w_d\) once for each realized new label and charge its remaining weight to any one cell carrying it. The potentials sum independently of the chosen matching. Taking every weight equal to one already improves some gap bounds.
+
+For any valid outside bound \(U\) on directions not in \(W\), and any known score \(M\), the number of completions scoring at least \(M\) is at most the total of projected bins with index at least \(M-U\). In particular the count of optimal completions is bounded this way whenever \(M\) is an attained score.
+
+\subsection{A finite example at order 18}
+
+Fix columns \(0,\ldots,6\) to rows \((0,2,15,1,17,14,16)\). The free columns are \(7,\ldots,17\) and free rows \(3,\ldots,13\). Select larger components \(q\ge13\). There are 46 possible directions outside this selection and seven selected directions already present.
+
+For \(q\ge9\), each new direction requires a different unresolved row or column pair at gap \(q\). Capping by the number of possible directions for each \(q\), the separate upper bounds at \(q=13,14,15,16,17\) are \(10,6,4,3,2\). All smaller components retain their full allowances. This gives 71, so this test alone permits a tie with the known score 71.
+
+With all weights equal to one, the following potentials in increasing coordinate order satisfy the 121 inequalities. \[\alpha=(0,0,0,0,0,0,1,2,3,3,4),\qquad
+ \beta=(2,1,0,0,0,0,0,0,0,0,1).\] They give \(46+7+13+4=70\), excluding all \(11!\) completions. The exact projected histogram strengthens the upper bound to \(46+22=68\). Precisely 1,242 completions attain 22 selected directions. This last count concerns the projection alone.
+
+Run \texttt{python3\ projected\_counts.py} to verify the example. The program also checks the full score distributions for orders 3 through 7 against direct enumeration. For the example it computes one permanent using 2,048 subset states, with multiple label sets possible per state.
+
+\subsection{How the exhaustive check at order 19 works}
+The two order-19 searches use the simpler gap bound of Note 02. They do not depend on the
+permanent calculation above. With $H=\{13,16,17,18\}$ there are 58 primitive directions
+avoiding $H$ and 24 available pairs of rows or columns at gaps in $H$. This gives 82 before
+any rooks are installed.
+
+If a partial board has resolved $u$ of those axis pairs and realized $s$ distinct directions touching
+$H$, any completion scores at most $58+s+24-u$. Keep branches where this estimate equals the
+target, since they can still produce ties. Apply the same test with the other specified sets $H$.
+At a leaf count all directions directly.
+
+Both programs choose a free coordinate and branch over its available partners. They keep at least
+one orientation per symmetry class, using different rules for the boundary rooks. One tests
+distances to the nearest corner. The other uses distances to the midpoint of an edge. Their search
+orders and bookkeeping differ, but both rely on the same mathematical upper bound.
+
+\begin{center}
+\begin{tabular*}{.87\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+Search target & Placements & Symmetry classes\\
+\midrule
+At least 81 directions & 0 & 0\\
+At least 80 directions & 24 & 3\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+Both searches agree on all three representatives shown on page 1. Each program computes their
+orbit sizes directly. The code, boundary rules and reproduction commands are in the
+\texttt{order19} directory. Its independent Lean check verifies the scores,
+legality and distinctness of the 24 examples.
+
+\end{document}

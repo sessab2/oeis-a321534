@@ -30,6 +30,16 @@ def run(*args, show=True):
     return result.stdout
 
 
+def audit_axioms(log, namespace, theorems):
+    require("sorryAx" not in log, "an admitted proof was found")
+    for theorem in theorems:
+        name = f"{namespace}.{theorem}"
+        match = re.search(re.escape("'" + name + "' depends on axioms: ") + r"\[([^\]]*)\]", log)
+        require(match, "missing axiom audit for " + name)
+        found = {x.strip() for x in match[1].split(",")}
+        require(found == AXIOMS, f"unexpected axioms for {name} — {sorted(found)}")
+
+
 def check_proof(lean, modules):
     version = (ROOT / "lean-toolchain").read_text().strip().split(":v")[-1]
     require(f"version {version}," in run(lean, "--version"),
@@ -38,13 +48,9 @@ def check_proof(lean, modules):
     require(generated == (ROOT / "A321534.lean").read_text(encoding="utf-8"),
             "standalone source differs from the merged modules")
     log = run(lean, "-DwarningAsError=true", "A321534.lean")
-    for theorem in ("asymmetric", "eight_images", "count_relation", "oeis_A321534"):
-        name = "RookTheorem." + theorem
-        match = re.search(re.escape("'" + name + "' depends on axioms: ") + r"\[([^\]]*)\]", log)
-        require(match, "missing axiom audit for " + name)
-        found = {x.strip() for x in match[1].split(",")}
-        require(found == AXIOMS, f"unexpected axioms for {name} — {sorted(found)}")
-    require("sorryAx" not in log, "an admitted proof was found")
+    audit_axioms(log, "RookTheorem", ("asymmetric", "eight_images", "count_relation", "oeis_A321534"))
+    witnesses = run(lean, "-DwarningAsError=true", "order19/Witnesses19.lean")
+    audit_axioms(witnesses, "RookSmall", ("twenty_four", "lower_bound"))
     if modules:
         run(sys.executable, "lean/check_lean.py", "--lean", lean)
     print("Lean accepted the proof. Finite evaluations rely on the Lean compiler.")
@@ -84,11 +90,17 @@ def main():
     require(not os.environ.get("PYTHONOPTIMIZE") and __debug__,
             "run Python without optimization to keep all assertions enabled")
     check_proof(os.path.abspath(lean), args.modules)
+    run(sys.executable, "check_paper.py")
+    run(sys.executable, "order19/check19.py")
     run(sys.executable, "lean/finite_lean_crosscheck.py")
     run(sys.executable, "lean/cutoff_audit.py")
     run(sys.executable, "docs/verify_symmetry.py")
     report = run(sys.executable, "enumeration/check_representatives.py")
     require(report == (ENUM / "exact_counts.txt").read_text(), "count table mismatch")
+    summary = ["n,A321531,A321532,A321534"]
+    for line in report.splitlines() + [(ROOT / "order19/representatives19.txt").read_text().splitlines()[-1]]:
+        summary.append(",".join(part.split("=")[1] for part in line.split()))
+    require(summary == (ROOT / "order19/counts4-19.csv").read_text().splitlines(), "CSV mismatch")
     if args.exhaustive or args.smoke:
         check_enumeration(args.exhaustive)
     print("All requested checks passed.")

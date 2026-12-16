@@ -1,5 +1,7 @@
 # Every optimal rook placement has eight distinct images
 
+For a three-page introduction, read [Why an optimal rook placement has eight distinct images](docs/EightImages.pdf). The proof below follows the estimates in the Lean development.
+
 Place $n$ nonattacking rooks on an $n\times n$ board. For a pair of rooks, sort the absolute coordinate gaps as $x\le y$ and divide both by $\gcd(x,y)$. Call the resulting pair $(a,q)$ its **direction**. The score is the number of distinct directions. Let $S$ denote the maximum score at order $n$.
 
 **Theorem.** For every $n\ge4$, each placement attaining $S$ has eight distinct images under the symmetries of the square. All eight are optimal. Consequently, if A321532 counts optimal placements and A321534 counts their symmetry classes, then
@@ -8,7 +10,7 @@ Place $n$ nonattacking rooks on an $n\times n$ board. For a pair of rooks, sort 
 \mathrm{A321534}(n)=\frac{\mathrm{A321532}(n)}{8}.
 ```
 
-The Lean statements are `RookTheorem.eight_images`, `RookTheorem.count_relation` and `RookTheorem.oeis_A321534`. The proof uses two elementary arguments in place of the PDF's estimates. A finite table scaled by powers of $53$ supplies integers with many coprime residues. An explicit permutation gives a lower bound for all $n\ge800$.
+The Lean statements are `RookTheorem.eight_images`, `RookTheorem.count_relation` and `RookTheorem.oeis_A321534`. The proof uses two elementary arguments in place of the estimates in the [original paper](docs/rook_symmetry.pdf). A finite table scaled by powers of $53$ supplies integers with many coprime residues. An explicit permutation gives a lower bound for all $n\ge800$.
 
 ## Which symmetries need to be excluded?
 
