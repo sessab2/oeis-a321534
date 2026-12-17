@@ -10,3 +10,6 @@ __pycache__/
 *.out
 /rooks
 /enumeration/rooks
+/chess/Moves/rook_search
+/chess/Moves/runner_count
+/chess/Moves/small

@@ -1,0 +1,2 @@
+'RookMoves.Fixed.sparse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RookMoves.Fixed.dense' depends on axioms: [propext, Classical.choice, Quot.sound]

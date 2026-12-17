@@ -17,7 +17,7 @@ On a 10 × 10 board, can a knight make 61 uncrossed moves? Can it make 62? How m
 
 We searched by sequence number, description, formula and distinctive counts. We followed OEIS references into papers, preprints, puzzle archives, author pages, computation logs and proof repositories including [math0](https://github.com/Foundation-0/math0) and [Open Math Agents](https://github.com/lefttosolve2/open-math-agents). We checked definitions and ranges. Ordinary slopes and OEIS directions, for example, give different counts.
 
-We compared [this snapshot](https://github.com/sessab2/oeis-a321534/tree/4fb9116b9fee8899fbb781aa9c5e7ab5afc4b2b4) with the earliest proofs and largest exact counts we found, including work outside OEIS. We credit a prior proof even when OEIS still calls the result a conjecture.
+We compared [the original collection](https://github.com/sessab2/oeis-a321534/tree/4fb9116b9fee8899fbb781aa9c5e7ab5afc4b2b4) with the earliest proofs and largest exact counts we found, including work outside OEIS. We extended the [review of rooks and queens](moves.md) to cover fixed rook counts, second place for queens and queens confined to one color. We credit a prior proof even when OEIS still calls the result a conjecture.
 
 This AI-assisted review may miss private, inaccessible or unindexed work, especially under other names. We did not audit every proof or rerun every program. “Open” means unresolved here and in the sources we found.
 

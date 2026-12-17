@@ -1,0 +1,135 @@
+% Compile twice with pdfLaTeX and REVTeX 4.2.
+\documentclass[aps,pre,onecolumn,11pt,tightenlines,amsmath,amssymb,nofootinbib]{revtex4-2}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,booktabs,microtype,tikz}
+\usepackage[colorlinks=true,urlcolor=teal]{hyperref}
+\newcommand{\term}[1]{\par\medskip\noindent\textbf{#1}\enspace}
+\newcommand{\pp}[1]{(#1)_+}
+\raggedbottom
+\begin{document}
+\title{How many queens can share one square color?}
+\date{16 December 2026}
+\maketitle
+
+Place $m$ nonattacking queens on a board of side $n\ge1$. Use only black squares
+(\href{https://oeis.org/A352241}{A352241}) or only white squares
+(\href{https://oeis.org/A352426}{A352426}). For either choice,
+\[
+ \boxed{19nm\le 15n^2+5.}
+\]
+The constant five is best possible. In fact $m\le\lfloor15n/19\rfloor$ with just two exceptions, black at side one and white at side five. Together with a direct sum at side 133, this rules out the old black-square prediction at \emph{every} $n\ge129$. The exact maxima remain open in general.
+
+\section{Charging each queen for four lines}
+
+No queen shares a row, column or diagonal with another. Give each line a nonnegative weight. If the four lines through every square have total weight at least 76, then $76m$ cannot exceed the weight of all available lines.
+
+\begin{center}
+\begin{minipage}{.32\linewidth}\centering
+\begin{tikzpicture}[x=.445cm,y=.445cm]
+\foreach \i in {0,...,6}{
+ \foreach \j in {0,...,6}{
+   \ifodd\numexpr\i+\j\relax\else
+    \fill[teal!14] (\i,\j) rectangle +(1,1);
+   \fi
+ }}
+\draw[gray!50,thin] (0,0) grid[step=.445cm] (7,7);
+\draw[teal!60!black,thick] (0,0) rectangle (7,7);
+\foreach \i/\w in {0/20,1/6,2/0,3/0,4/0,5/6,6/20}{
+ \node[font=\small] at (\i+.5,-.5) {\w};
+ \node[font=\small] at (-.55,\i+.5) {\w};}
+\draw[orange!85!black,thick] (2.5,0)--(2.5,7) (0,6.5)--(7,6.5) (2,7)--(7,2) (0,4)--(3,7);
+\foreach \i/\j in {0/0,1/3,2/6,5/1,6/4}
+ \fill[teal!75!black] (\i+.5,\j+.5) circle[radius=3pt];
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}{.65\linewidth}
+\textbf{Five fit on a $7\times7$ board.} The dots show five queens on black squares.
+The labels give the row and column weights. In each diagonal direction the seven black lines, in order, weigh
+$0,20,36,44,36,20,0$. The four lines through the top queen give $20+0+36+20=76$.
+
+\smallskip
+Each family of rows or columns weighs 52 and each family of diagonals weighs 156. The total is $2(52+156)=416$, short of the $6\cdot76=456$ needed for six queens.
+\end{minipage}
+\end{center}
+
+\term{Weights for any side.} Number both axes from 0 to $n-1$, with $(0,0)$ black.
+For square $(i,j)$ set
+\[
+ x=2i-(n-1),\quad y=2j-(n-1),\quad d=i+j-(n-1),\quad e=i-j.
+\]
+Use $t=14|z|/n$ for each line coordinate $z$. Give the axes $x,y$ weight $F(t)$ and the diagonals $d,e$ weight $G(t)$. With $s_+=\max(0,s)$, $K=\{4,6,8,10,12\}$ and $J=\{1,3,8,10\}$, put
+\[
+ F(t)=\sum_{k\in K}\pp{t-k},\qquad
+ G(t)=8\pp{11-t}-2\sum_{j\in J}\pp{j-t}.
+\]
+Both are nonnegative since each $j<11$.
+
+\term{Why 76?} Let $u\ge v$ be the two scaled diagonal distances. The scaled axis distances are $u+v$ and $u-v$, since $x=d+e$ and $y=d-e$. For $0\le t\le14$,
+\[
+ F(t)\ge st-A_s\quad(0\le s\le 8),\qquad
+ G(t)\ge\min_{0\le r\le4}(B_r-2rt),
+\]
+where the indices are integers and
+\[
+ A=(0,4,10,18,28,40,54,68,82),\qquad B=(44,46,52,68,88).
+\]
+For $F$, sum the first $\min(s,5)$ terms without clipping at zero. For $s>5$, add $(s-5)(t-14)\le0$.
+For $G$, the five lines follow its successive slopes up to $t=11$.
+Choose minimizing indices $r,s$ at $u,v$. Apply the axis bounds with slopes $r+s$ and $|r-s|$.
+The remaining variable term is $(|r-s|-(r-s))(u-v)\ge0$. The four weights therefore sum to at least
+$B_r+B_s-A_{r+s}-A_{|r-s|}\ge76$, by substitution in the two short lists.
+
+\newpage
+\section{How much weight is available?}
+
+On each axis the line coordinates are spaced two apart. The same holds for each family of diagonals through the chosen color, since $i+j$ has fixed parity. Thus the intervals $[z-1,z+1]$ in each family have disjoint interiors.
+
+\term{Axes.} By convexity, $F(14|z|/n)$ is at most the average of $F(14|w|/n)$ over its interval. These intervals fill $[-n,n]$, so each axis contributes at most
+\[
+ \tfrac12\int_{-n}^n F(14|w|/n)\,dw
+ =\frac n{28}\sum_{k\in K}(14-k)^2=\frac{220n}{28}.
+\]
+
+\term{Diagonals.} Rewrite
+$G(t)=44-2\sum_{j\in J}\pp{t-j}+8\pp{t-11}$.
+Only the four negative terms can make the midpoint exceed the average. Each has two bends, at $w=\pm jn/14$. Each bend lies inside at most one interval and drops the slope by $28/n$.
+A drop of size $b$ at distance $a\le1$ from the midpoint contributes
+$b(1-a)^2/4\le b/4$ to the excess, by the area of a triangle.
+The eight bends therefore cost at most $56/n$ per family.
+Extending the integral over all real $w$ gives the bound
+\[
+ \tfrac12\int_{\mathbb R} G(14|w|/n)\,dw+\frac{56}n
+ =\frac n{28}\Big(8\cdot11^2-2\sum_{j\in J}j^2\Big)+\frac{56}n
+ =\frac{620n}{28}+\frac{56}n.
+\]
+Adding the four bounds gives $76m\le60n+112/n$, or $19nm\le15n^2+28$.
+
+\section{Where can rounding matter?}
+
+If $m>\lfloor15n/19\rfloor$, the integer $19m-15n$ is positive. Thus $n(19m-15n)\le28$ leaves only $n\le28$. Substituting $m=1+\lfloor15n/19\rfloor$ leaves just five possible sides.
+
+Here we can add the line weights directly. To keep the arithmetic integral, multiply each weight by $n$. For color $p$ (black $0$, white $1$), take both axes at $z=1-n,3-n,\ldots,n-1$. Use diagonal coordinates $|z|<n$ of parity $p$ for $e$ and $p+n-1$ for $d$. The table gives the resulting total $W$ over all four families. Each queen uses at least $76n$, so $m\le\lfloor W/(76n)\rfloor$.
+\begin{center}
+\setlength{\tabcolsep}{8pt}\begin{tabular}{rrrrrr}
+\toprule
+Side & $W$ black & $W$ white & Black bound & White bound & $\lfloor15n/19\rfloor$\\
+\midrule
+1 & 88 & 0 & 1 & 0 & 0\\
+2 & 216 & 216 & 1 & 1 & 1\\
+5 & 1400 & 1528 & 3 & 4 & 3\\
+10 & 5968 & 5968 & 7 & 7 & 7\\
+24 & 34528 & 34528 & 18 & 18 & 18\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\term{Two genuine exceptions.} One black queen fits on a one-square board, giving $19nm-15n^2=4$. On a $5\times5$ board, put four queens at $(0,1),(1,4),(3,0),(4,3)$. All four coordinate sums are odd. The rows, columns, sums and differences are distinct within each family. Here $19nm-15n^2=5$, proving sharpness.\hfill$\square$
+
+\term{The five-part prediction.} The old formula in A352241 gives $(4n-\delta)/5$ with
+$\delta=5,4,3,7,6$ for residues $0,1,2,3,4$ modulo five. To fit under $15n/19$ requires $n\le19\delta$. From side 129 onward only $n=133$ survives this test. There, summing the same black-square weights gives $W=1{,}061{,}312$, which falls 28 short of $76\cdot133\cdot105$. The predicted 105 queens cannot fit.
+
+Andy Huchala reported counterexamples at 52 and 57. An earlier
+\href{https://github.com/lefttosolve2/open-math-agents/pull/10074}{Lean proof by physbuzz}
+gave $m^2+3nm\le3n^2+1$ and ruled out the prediction from 159 onward.
+Our \href{https://github.com/sessab2/oeis-a321534/tree/main/chess/lean/MonoQueens}{Lean proof} checks the weighted bound, both exceptions and the failure from 129 onward.
+\end{document}

@@ -21,6 +21,20 @@ The math0 [paper](https://github.com/Foundation-0/math0/blob/main/results/oeis-a
 - **[Rooks](../problems/A278211.md).** On 20 November 2016, Chai Wah Wu gave a construction scoring $4(n-2)^2+8$. Christian Sievers extended [A278211](https://oeis.org/A278211) through side 50 on 31 October 2023. [Our proof](../chess/lean/RookMoves/README.md) shows Wu’s score is optimal for every $n\ge7$.
 - **[All winning rook placements](../chess/lean/RookMoves/Orbits.md).** From side eight, each corner independently allows eight patterns. This gives 4,096 placements, or 610 after rotations and reflections. The proof also counts winners by number of rooks. [Counts below side eight](../chess/Moves/rook_search.txt) come from exhaustive search.
 - **[Uniqueness](../chess/Moves/Border.pdf).** From side six, only the filled border maximizes the moves of either queens or bishops.
-- **[Second place for queens](../problems/QueenRunnerUp.md).** For $n\ge6$ the gap to the next distinct score is $\min(n-5,5)$. On the eight-by-eight board that means **285** moves.
+- **[Second place for queens](../problems/QueenRunnerUp.md).** For $n\ge6$ the gap to the next distinct score is $\min(n-5,5)$. Four placements tie for second, except at side 10 where both constructions work and eight tie. The [count](../chess/Moves/RunnerUp.pdf) uses a written proof with C++ checks.
 
 We searched by sequence, formula, count and problem description. The tables for [bishops](https://oeis.org/A278213), [queens](https://oeis.org/A278214) and [rooks](https://oeis.org/A278215) give scores for fixed piece counts. They leave the number of winners undetermined. Sievers’s rook table reaches side 16.
+
+## Specifying the number of rooks
+
+Peter Kagey’s [A278215](https://oeis.org/A278215) asks for the best score with **exactly** $k$ friendly rooks. [Christian Sievers’s table](https://oeis.org/A278215/b278215.txt) gives every count on boards through side 16. The [formula](../chess/Moves/FixedRooks.pdf) reproduces all 1,512 entries. [Lean](../chess/lean/RookMoves/Fixed.md) proves the upper bound and constructs a winner for each pair $(n,k)$. Our search by sequence number, fixed rook count, mobility and maximum moves found no earlier general formula. Priority is uncertain.
+
+## Queens confined to one color
+
+[George Baloglou’s question](https://math.stackexchange.com/questions/4397136/black-queens-on-n-times-n-board) asks about the color of the squares. All queens must avoid one another. The related entries are [A352241](https://oeis.org/A352241) for black squares and [A352426](https://oeis.org/A352426) for white squares.
+
+- Andy Huchala reported that the five-part prediction for black squares failed at sides 52 and 57. In November 2026 [physbuzz](https://github.com/lefttosolve2/open-math-agents/pull/10074) formalized these cases and proved $m^2+3nm\le3n^2+1$, ruling out the prediction at all sides from 159 onward.
+- [Alexander Richard Towell](https://queelius.github.io/research/oeis-contributions/) used weights on rows, columns and diagonals to prove the black-square maximum of 49 at side 63. The method of assigning weights to lines has clear precedents.
+- Our [family of weights](../chess/Moves/MonoQueens.pdf) proves $19nm\le15n^2+5$ at every size for both colors. An exact sum at side 133 helps rule out the old prediction for every $n\ge129$. We found no matching all-size bound in searches by sequence, ratio or same-color queen terminology.
+
+The entries reviewed on 16 December 2026 gave black-square counts through side 60 and at 63, and white-square counts [through side 92](https://oeis.org/A352426/b352426.txt). Our [eleven exact counts](../chess/lean/MonoQueens/README.md#exact-values) are isolated results beyond those tables. The gaps between them remain. A search of public sources cannot establish priority.

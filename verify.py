@@ -61,6 +61,9 @@ def check_enumeration(full):
     require(shutil.which(cxx), "install GCC or Clang, or set CXX to its executable")
     with tempfile.TemporaryDirectory(prefix="rook-enum-") as tmp:
         binary = str(Path(tmp) / "rooks")
+        runners = str(Path(tmp) / "runners")
+        run(cxx, "-std=c++17", "-O3", "chess/Moves/runner_count.cpp", "-o", runners)
+        run(runners)
         ten = str(Path(tmp) / "ten")
         run(cxx, "-std=c++17", "-O3", "chess/Uncrossed/ten.cpp", "-o", ten)
         require(run(ten) + run(ten, "--late") + run(ten, "--control")

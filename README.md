@@ -1,6 +1,6 @@
 # Chessboard problems from the OEIS
 
-**[Research scoreboard](SCOREBOARD.md)** · [Earlier work](literature/README.md) · [16 papers](chess/ChessProofs.pdf) · [Lean proofs](chess/README.md) · [Run the checks](VERIFICATION.md)
+**[Research scoreboard](SCOREBOARD.md)** · [Earlier work](literature/README.md) · [18 papers](chess/ChessProofs.pdf) · [Lean proofs](chess/README.md) · [Run the checks](VERIFICATION.md)
 
 Four rooks make six pairs. How many different directions can those pairs point?
 
@@ -43,10 +43,11 @@ Count the start as a visit. Order matters, and no square repeats. For a **left-h
 
 ## Most moves in one position
 
-Use any number of identical pieces. Two moves to the same square count separately.
+Count each start and destination separately. Only the first question fixes the number of pieces.
 
 | Piece | Result |
 | --- | --- |
+| [A278215 · Exactly $k$ rooks](problems/A278215.md) | A formula for every board size and piece count. Fourteen rooks on a 6 × 6 board can make 73 moves. |
 | [A278211 · Rooks](problems/A278211.md) | For $n\ge8$, eight choices per corner give $8^4=4{,}096$ winners. |
 | [A275815 · Queens](problems/A275815.md) | For $n\ge6$, only the filled border wins. |
 | [A278212 · Bishops](problems/A278212.md) | Halve the queen maximum and round down, at every size. |
@@ -57,6 +58,8 @@ Use any number of identical pieces. Two moves to the same square count separatel
 | Question | Result |
 | --- | --- |
 | [A187235 · How do semi-bishops encode permutations?](problems/A187235.md) | Each occupied diagonal inserts a number into a cycle of the same parity. |
+| [A352241 · Queens on black squares](problems/A352241.md) | At most $\lfloor15n/19\rfloor$ fit for $n\ge2$. Five fit on a 7 × 7 board. |
+| [A352426 · Queens on white squares](problems/A352426.md) | The same bound holds except on the 5 × 5 board, where four fit. |
 | [A387098 · Two kings in every row and column?](problems/A387098.md) | Exactly two arrangements fit on an 8 × 8 board. |
 | [A390419 · Two kings per row only?](problems/A390419.md) | Six arrangements fit on a 7 × 7 board and 1,550 on an 8 × 8. |
 | [A309746 · A queen in every row of a hexagon?](problems/A309746.md) | Yes for sides 12–60 and infinitely many more. For every $n\ge12$ we can fill all but at most six rows. The full conjecture remains open. |
@@ -87,6 +90,6 @@ python3 -B verify.py --modules --smoke
 
 ## About
 
-[Peter Kagey’s 2018 conjecture](problems/A321534.md) grew into a collection covering 21 [OEIS](https://oeis.org/) entries and two companion puzzles. Under the owner’s direction, OpenAI ChatGPT (Codex) developed the arguments, Lean proofs, programs and figures. We welcome independent review and claim neither priority nor OEIS approval.
+[Peter Kagey’s 2018 conjecture](problems/A321534.md) grew into a collection covering 24 [OEIS](https://oeis.org/) entries and two companion puzzles. Under the owner’s direction, OpenAI ChatGPT (Codex) developed the arguments, Lean proofs, programs and figures. We welcome independent review and claim neither priority nor OEIS approval.
 
 [Research scoreboard](SCOREBOARD.md) · [Sources](literature/README.md) · [Open questions](chess/ReviewNotes.md)

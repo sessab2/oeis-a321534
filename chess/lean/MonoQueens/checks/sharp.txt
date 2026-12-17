@@ -1,0 +1,4 @@
+'MonoQueens.refute_129' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MonoQueens.queen_floor_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MonoQueens.queen_tight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MonoQueens.exceptions' does not depend on any axioms

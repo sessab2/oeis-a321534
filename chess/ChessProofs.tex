@@ -9,10 +9,10 @@
 \usepackage[colorlinks=true,linkcolor=green,urlcolor=green,bookmarksopen=true,pdftitle={Chessboard problems from the OEIS}]{hyperref}
 \setlength\parindent{0pt}
 \pagestyle{empty}
-\newcommand{\itemline}[4]{\par\vspace{4pt}
+\newcommand{\itemline}[4]{\par\vspace{3pt}
 \noindent\makebox[.065\linewidth][l]{\color{green}\sffamily\bfseries #1}%
 \textbf{\hyperlink{#2.1}{#3}}\hfill{\small\color{grayink}#4}\par}
-\newcommand{\parthead}[1]{\par\vspace{13pt}{\color{navy}\sffamily\small\bfseries #1}\par\vspace{-3pt}{\color{green!40}\rule{\linewidth}{.6pt}}\par}
+\newcommand{\parthead}[1]{\par\vspace{10pt}{\color{navy}\sffamily\small\bfseries #1}\par\vspace{-3pt}{\color{green!40}\rule{\linewidth}{.6pt}}\par}
 \newcommand{\paper}[3]{\includepdf[pages=-,link=true,linkname=#1,addtotoc={1,section,1,{#3},#1}]{#2.pdf}}
 \begin{document}
 \pdfbookmark[1]{Reading guide}{start}
@@ -30,23 +30,25 @@ Select a title to open a paper. The numbers at left give its starting page in th
 
 \parthead{02 \quad MOVES AND PLACEMENTS}
 \itemline{12}{rooks}{The 4,096 winning rook boards from side eight onward}{A278211}
-\itemline{15}{border}{Where to put bishops and queens for the most moves}{A278212 and A275815}
-\itemline{18}{next}{The second-highest number of queen moves}{The gap from first place}
-\itemline{20}{semi}{From semi-bishops to permutation cycles}{A187235}
+\itemline{15}{fixed}{The most moves with exactly $k$ rooks}{A278215}
+\itemline{18}{border}{Where to put bishops and queens for the most moves}{A278212 and A275815}
+\itemline{21}{next}{Which queen placements come second?}{Scores and ties}
+\itemline{23}{mono}{How many queens can share one square color?}{A352241 and A352426}
+\itemline{25}{semi}{From semi-bishops to permutation cycles}{A187235}
 
 \parthead{03 \quad KINGS THAT NEVER TOUCH}
-\itemline{21}{king}{Why exactly two placements fit on the smallest board}{A387098}
-\itemline{22}{all}{Which larger boards work, and how fast does the count grow?}{A387098}
-\itemline{27}{row}{What changes when only the row counts matter?}{A390419}
-\itemline{29}{rate}{A sharper estimate for the number of placements}{A390419}
+\itemline{26}{king}{Why exactly two placements fit on the smallest board}{A387098}
+\itemline{27}{all}{Which larger boards work, and how fast does the count grow?}{A387098}
+\itemline{32}{row}{What changes when only the row counts matter?}{A390419}
+\itemline{34}{rate}{A sharper estimate for the number of placements}{A390419}
 
 \parthead{04 \quad QUEENS ON A HEXAGON}
-\itemline{31}{hex}{Seven queens at a time}{A309746 and A309669}
-\itemline{33}{strips}{Six queens short at worst}{A bound for all $n\ge12$}
+\itemline{36}{hex}{Seven queens at a time}{A309746 and A309669}
+\itemline{38}{strips}{Six queens short at worst}{A bound for all $n\ge12$}
 
 \parthead{05 \quad KNIGHT PATHS}
-\itemline{34}{tours}{When do short knight tours become quadratic?}{Nine sequences}
-\itemline{36}{ten}{Why 61 knight jumps on a $10\times10$ board is the limit}{A003192}
+\itemline{39}{tours}{When do short knight tours become quadratic?}{Nine sequences}
+\itemline{41}{ten}{Why 61 knight jumps on a $10\times10$ board is the limit}{A003192}
 
 \vfill
 {\small\color{grayink}See the \href{https://github.com/sessab2/oeis-a321534/blob/main/SCOREBOARD.md}{research scoreboard} for earlier proofs, possible contributions and open questions. The \href{https://github.com/sessab2/oeis-a321534}{repository} includes illustrations, Lean proofs and checks. These AI-assisted papers are offered for independent review.}
@@ -56,8 +58,10 @@ Select a title to open a paper. The numbers at left give its starting page in th
 \paper{diag}{Diagonals/Diagonals}{Minimum directions for noncollinear rooks}
 \paper{near}{Diagonals/NearDiagonal}{Boards near one diagonal}
 \paper{rooks}{Moves/RookMoves}{Exactly 4096 ways to maximize rook moves}
+\paper{fixed}{Moves/FixedRooks}{The most moves with a fixed number of rooks}
 \paper{border}{Moves/Border}{Bishops and queens with the most moves}
-\paper{next}{Moves/RunnerUp}{The second-highest queen score}
+\paper{next}{Moves/RunnerUp}{Which queen placements come second?}
+\paper{mono}{Moves/MonoQueens}{Queens on squares of one color}
 \paper{semi}{Moves/Semibishops}{From semi-bishops to permutation cycles}
 \paper{king}{BalancedKings/Kings}{Two ways to pack nonattacking kings}
 \paper{all}{BalancedKings/BalancedKings}{Balanced kings on a square board}

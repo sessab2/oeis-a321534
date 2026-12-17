@@ -56,6 +56,15 @@ pdflatex -halt-on-error EightImages.tex
 
 The [earlier paper](docs/rook_symmetry.pdf) and its [source](docs/rook_symmetry.tex) use a probabilistic bound and a prime-interval theorem. Page 5 explains the original search.
 
+## Fixed rook counts and queens on one color
+
+```sh
+python3 -B chess/verify.py RookMoves MonoQueens
+python3 -B chess/Moves/fixed_rooks.py
+```
+
+[Fixed.lean](chess/lean/RookMoves/Fixed.lean) proves the maximum with any prescribed number of rooks and gives a matching placement. [Sharp.lean](chess/lean/MonoQueens/Sharp.lean) bounds nonattacking queens on either color. Both use only the three standard Lean axioms. The second command tests the separate Python implementation by tracing moves.
+
 ## Reproduce the checks
 
 Use Python 3.9 or newer from the repository root. The scripts need only its standard library. Install Lean with CaDiCaL and use GCC or Clang with C++17 and 128-bit integers for searches.
@@ -64,7 +73,7 @@ Use Python 3.9 or newer from the repository root. The scripts need only its stan
 | --- | --- |
 | `python3 verify.py` | Rebuild the [chess proofs](chess/README.md), audit axioms and check links, figures, the merged source, finite calculations, representatives and CSV through side 19. |
 | `python3 verify.py --modules` | Also build all 25 rook modules separately. |
-| `python3 verify.py --modules --smoke` | Add three [knight searches](chess/Uncrossed/README.md), the near-diagonal checks for 32–262,144 and rook enumeration for 4–12. |
+| `python3 verify.py --modules --smoke` | Add the [queen runner-up counts](chess/Moves/runner_count.cpp), three [knight searches](chess/Uncrossed/README.md), the near-diagonal checks for 32–262,144 and rook enumeration for 4–12. |
 | `python3 verify.py --modules --exhaustive` | Extend the search through side 18 and classify all winning 10 × 10 knight paths. |
 | `python3 order19/check19.py --full` | Compile both order-19 searches and compare their complete results at thresholds 81 and 80. |
 | `python3 any-order/verify.py --lean --long` | Compare the solvers through order 14, the interpolation calculation through order 7 and the signed sum through order 5. Check the Lean proof and examples. |

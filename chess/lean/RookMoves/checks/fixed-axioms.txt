@@ -1,0 +1,3 @@
+'RookMoves.Fixed.short_bound' depends on axioms: [propext, Quot.sound]
+'RookMoves.Fixed.axes_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RookMoves.Fixed.bound' depends on axioms: [propext, Classical.choice, Quot.sound]

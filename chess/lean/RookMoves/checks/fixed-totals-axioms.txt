@@ -1,0 +1,2 @@
+'RookMoves.Fixed.counted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RookMoves.Fixed.cornerLoss' depends on axioms: [propext, Classical.choice, Quot.sound]

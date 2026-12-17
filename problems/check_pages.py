@@ -15,7 +15,7 @@ REVIEWS = ROOT / "literature"
 FIGURES = HERE / "figures"
 INPUTS = ["chess/HexQueens/witnesses.txt", "chess/lean/Tours/count-values.txt",
           "chess/lean/HexQueens/NearFull.lean", "chess/lean/Uncrossed/Ten.lean",
-          "chess/Uncrossed/classify.txt"]
+          "chess/Uncrossed/classify.txt", "chess/lean/MonoQueens/Witnesses.lean"]
 
 
 def check_links(pages):
@@ -44,8 +44,10 @@ def regenerate():
         for data in INPUTS:
             (root / data).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / data, root / data)
-        for script in sorted(HERE.glob("generate_*.py")):
+        scripts = sorted(HERE.glob("generate_*.py"))
+        for script in scripts:
             shutil.copyfile(script, out / script.name)
+        for script in scripts:
             subprocess.run([sys.executable, "-B", "-X", "utf8", script.name], cwd=out, check=True)
         assert {p.name for p in (out / "figures").glob("*.svg")} == {
             p.name for p in FIGURES.glob("*.svg")

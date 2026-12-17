@@ -1,0 +1,4 @@
+'MonoQueens.queen_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MonoQueens.queen_floor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MonoQueens.refute_by_residue' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MonoQueens.refute_formula' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,5 +1,7 @@
 # Rook moves in Lean
 
+For a prescribed number of rooks, see [A278215 and its all-size proof](Fixed.md). The results below let the number of rooks vary.
+
 For $n\ge7$, rooks of one color can make at most **$4(n-2)^2+8$ moves** ([A278211](https://oeis.org/A278211)). Fill the border except the corners to attain the bound. For $n\ge8$, each corner allows eight independent choices. [RooksComplete.lean](RooksComplete.lean) proves that these give all $4096$ optimal placements.
 
 ## Check the proof

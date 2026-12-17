@@ -1,0 +1,144 @@
+% Compile twice using pdfLaTeX and REVTeX 4.2.
+\documentclass[aps,pre,onecolumn,11pt,tightenlines,amsmath,amssymb,nofootinbib]{revtex4-2}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,booktabs,microtype,xcolor,tikz}
+\usepackage[colorlinks=true,urlcolor=teal]{hyperref}
+\newcommand{\term}[1]{\par\medskip\noindent\textbf{#1}\enspace}
+\definecolor{ink}{HTML}{183C4A}
+\definecolor{sea}{HTML}{006558}
+\definecolor{rust}{HTML}{BA4E1E}
+\newcommand{\grid}[1]{%
+  \foreach \i in {0,...,5}\foreach \j in {0,...,5}{
+    \ifodd\numexpr\i+\j\relax\fill[sea!12] (\i,\j) rectangle ++(1,1);\fi}
+  \draw[step=1,ink!25,thin] (0,0) grid (6,6);
+  \foreach \i/\j in {#1}\fill[ink] (\i+.5,\j+.5) circle[radius=.235];}
+\raggedbottom
+\begin{document}
+\title{The most moves with exactly $k$ rooks}
+\date{16 December 2026}
+\maketitle
+
+Fourteen friendly rooks on a $6\times6$ board can make 73 moves. Why an odd number?
+The two boards below differ by one move, and it is the less symmetric board that wins.
+\begin{center}
+\begin{tikzpicture}[x=.46cm,y=-.46cm]
+\grid{2/0,3/0,4/0,1/1,5/1,0/2,5/2,0/3,5/3,0/4,4/4,1/5,2/5,3/5}
+\node[below,ink] at (3,6.1) {\small $88-8-8=72$};
+\begin{scope}[xshift=4.3cm]
+\grid{1/0,3/0,4/0,0/1,5/1,0/3,5/3,0/4,5/4,1/5,3/5,4/5}
+\foreach \j in {2,5}\fill[rust] (2.5,\j+.5) circle[radius=.235];
+\node[below,ink] at (3,6.1) {\small $88-9-6=73$};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+
+\term{Count what is missing.}
+Each of the 22 vacant squares could receive a rook from four directions. That makes 88 possible arrivals. In the top row on the left, two empty squares precede the first rook and one follows the last. Each costs one horizontal arrival. Between rooks, both arrivals are possible. The rows lose eight moves altogether and the columns lose another eight. The right board sacrifices one horizontal move and gains two vertical ones.
+
+\term{Theorem.}
+Write $T(n,k)$ for the maximum with $k$ rooks of one color on an $n\times n$ board, as in Peter Kagey's \href{https://oeis.org/A278215}{A278215}. Count each start and destination separately. For $n\ge1$ and $0\le k\le n^2$, two ranges are immediate.
+\[
+\begin{array}{ll}
+T(n,k)=2k(n-1)&(k\le n),\\
+T(n,k)=4(n^2-k)&(n\ge2,\ k\ge4n-4).
+\end{array}
+\]
+In the first range use one diagonal, so each rook keeps all its moves. In the second fill the border, then place the remaining rooks anywhere. Every vacancy now receives four moves.
+
+For $n<k<4n-4$, set
+\[
+ c=4+\left\lfloor\frac{4(n-1)}3\right\rfloor,\qquad
+ l=\max\left(0,2n-k,\left\lceil\frac{4n-k-c}3\right\rceil\right),
+ \quad t=4n-k-3l=4q+u,\, 0\le u<4.
+\]
+Then, writing $F(t)=2q(q-1)+uq$, we have
+\[
+\boxed{\displaystyle T(n,k)=4(n^2-k)-2\big((n-1)l+F(t)\big)+
+\begin{cases}1&n=3q,\ u=2,\\0&\text{otherwise}.\end{cases}}
+\]
+For $(n,k)=(6,14)$ we get $l=0$, $t=10$ and $q=u=2$. This is the extra move in the picture.
+
+\term{Why these parameters?}
+Usually we start with $l$ isolated rooks, each alone on its row and column. Each costs $n-1$ moves on each axis. The remaining losses come from four short corner diagonals whose sizes sum to $t$. Sharing $t$ as evenly as possible gives $F(t)$ per axis. Page 2 bounds every board. Page 3 builds the winners.
+
+\newpage
+\section{Why no placement can do better}
+
+Write $D$ for the loss from $4(n^2-k)$. A line with one rook loses $n-1$ moves. An empty line loses $2n$. For a line with $m$ rooks call $(2-m)_+$ its shortage, where $x_+=\max(x,0)$. Let $a,b$ be the total shortages of rows and columns, respectively. Each is at least $L=\max(0,2n-k)$.
+
+\term{Count endpoints twice.}
+In every row with at least two rooks mark the first and last. There are at least $2n-2a$ marks. The number of rooks strictly between two others in their column is $\sum_{\rm columns}(m-2)_+=k-2n+b$. Discard these from the marks. The surviving set $A$ has
+\[
+ |A|\ge4n-k-2a-b.
+\]
+Each survivor is at an end of its column, possibly alone, so at most two survive per column. Let $B$ be the analogous set with the axes exchanged.
+
+A mark in column $j$, numbered from zero, costs at least its depth $\min(j,n-1-j)$ in horizontal losses. At most four survivors have any given depth. Thus for any integer $d\ge0$ their cost is at least $d|A|-4(1+2+\cdots+d)$. Indeed, pricing each mark at $d$ overcharges by at most $d$ per mark at depth zero, $d-1$ at depth one, and so forth. Add the singleton and empty rows, then do the same for columns. With $E=a+b$ this gives
+\[
+ D\ge (n-1)E+d(8n-2k-3E)-4d(d+1).
+ \tag{1}
+\]
+
+\term{Only three depths matter.}
+Let $D_0=2((n-1)l+F(t))$, $e=E-2l$ and $h=n-1-3q$. Substitution in (1) gives
+\[
+\begin{array}{c|c}
+d&\text{lower bound on }D-D_0\\ \hline
+q & he\\
+q-1 &(h+3)e-2u\\
+q+1 &(h-3)e-2(4-u)
+\end{array}
+\]
+Omit $q-1$ if $q=0$. Only $he<0$ needs attention.
+
+\term{If $e<0$.} Since $E\ge2L$, we have $l>L$. Minimality of $l$ gives $t+3>c$, or $4h<3(u-1)$. With $h>0$ this forces $h=1,u=3$. The last row gives $-2e-2\ge0$.
+
+\term{If $e>0$.} Since $t\le c$, we have $4h\ge3(u-4)$. Thus $h=-3,-2,-1$ allow $u\le0,1,2$ respectively. The middle row is nonnegative except when $e=1$ and $(h,u)=(-2,1)$ or $(-1,2)$. Taking the better of the first two rows gives $D\ge D_0-1$ in both cases. The case $(h,u)=(-1,2)$ gives the extra move in the theorem.
+
+\term{Why $(-2,1)$ cannot save a move.}
+Put $p=q-1$, so $n=3p+2$, $t=4p+5$ and $E=2l+1$. Here $p\ge1$ since $l\ge2n-k$ gives $t\le2(n-l)$. If $D=D_0-1$, every inequality at depth $d=p$ is tight. Exchange axes so $a>b$, whence $b\le l$. Thus
+\[
+ |B|\ge4n-k-a-2b\ge4p+4,\qquad |A|=4n-k-2a-b\le4p+3 .
+\]
+No survivor of $B$ can lie deeper than $p$ in the rows, since that would make the depth bound strict. There are at most two per row and only $2(p+1)$ such rows. Each must contain two. Every member of $B$ is therefore a row endpoint in a row with at least two rooks. It belongs to $A$, contradicting $|B|>|A|$.
+
+\newpage
+\section{Building a winning board}
+
+Number rows and columns $0,\ldots,n-1$. A corner of size $r$ has one rook at each pair of local distances $(i,j)$ from the two adjacent edges satisfying $i+j=r-1$. Size zero means an empty corner. A corner of size three, for instance, puts rooks two steps along each edge and one step in from both.
+
+\term{The usual construction.}
+Take sizes $a,b,b,d$ at the top left, top right, bottom left and bottom right, respectively. Their sum is $t$.
+\[
+\begin{array}{c|cccc|c}
+ u&\text{top left}&\text{top right}&\text{bottom left}&\text{bottom right}&
+ \text{width needed}\\ \hline
+0&q&q&q&q&2q\\
+1&q+1&q&q&q&2q+1\\
+2&q+1&q&q&q+1&2q+2\\
+3&q&q+1&q+1&q+1&2q+2
+\end{array}
+\]
+The width is $\max(a,b)+\max(b,d)$. Since $l\ge2n-k$, we have $t\le2(n-l)$. The sizes therefore fit in $n-l$ lines except possibly when $u=2$ and $n-l=2q+1$. We treat that case and the extra move below. Otherwise $q\ge1$. Indeed, $l=L$ gives $t=\min(4n-k,2(k-n))$, while $l>L$ gives $t\ge c-2$. Only $k=n+1$ gives $t<4$, and then $t=2$ and the sizes do not fit.
+
+Fill the stretches of border between neighboring corner diagonals. Reserve $l$ consecutive rows and the same columns starting at $\max(a,b)$. In each reserved row and column remove its two border rooks and put one rook at their diagonal intersection $(i,i)$.
+
+\term{Count the rooks.}
+Before reserving lines there are $t$ corner rooks and $4n-2t$ others on the border. Each reserved index removes four and adds one, leaving $4n-t-3l=k$. The vacant ends at a corner of size $r$ cost $0+1+\cdots+(r-1)$ moves per axis. Summing over the four corners gives
+\[
+ (4-u)\binom q2+u\binom{q+1}2=F(t).
+\]
+The reserved lines add $l(n-1)$ on each axis. This attains loss $D_0$.
+
+\term{When $u=2$ and $n-l=2q+1$.}
+First exclude the extra-move case below. Then $l\ge1$, since $l=0$ and $4q+2\le c$ would give $q\le1$ and only $n=3$ is possible in our range. Use four corners of size $q$ with no additional border runs. In the middle square on indices $q,\ldots,n-1-q$, fill three vertices, omitting the bottom right. Fill $(i,i)$ for $q<i<n-1-q$. There are $4q+3+(l-1)=k$ rooks. Each axis has $l$ singleton lines and one middle line losing $2q$ moves. Together with the four corners this gives $D_0$.
+
+\term{The extra move when $n=3q$ and $u=2$.}
+Use four corners of size $q$, fill the intervening border and reserve $l+1$ lines starting at $q$. This fits because $2q+1+l\le n$. There are now $k-1$ rooks. Put the last rook at $(n-1,q)$, the bottom of the first reserved column. The bottom row keeps its two ends. The column loss drops from $n-1$ to $q$. The total loss is
+\[
+ 2\left((l+1)(n-1)+4\binom q2\right)-(n-1-q)=D_0-1.
+\]
+This proves attainment in every case. \hfill$\square$
+
+\medskip\noindent{\small The \href{https://github.com/sessab2/oeis-a321534/blob/main/chess/lean/RookMoves/Fixed.lean}{Lean proof} verifies the theorem for every admissible pair. The separate \href{https://github.com/sessab2/oeis-a321534/blob/main/chess/Moves/fixed_rooks.py}{Python construction} reproduces all 1,512 entries of \href{https://oeis.org/A278215/b278215.txt}{Christian Sievers's table}. AI-assisted work for independent review.}
+\end{document}

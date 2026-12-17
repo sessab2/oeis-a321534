@@ -1,0 +1,4 @@
+'RookMoves.Fixed.total_band' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RookMoves.Fixed.pop_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RookMoves.Fixed.line_of_ends' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RookMoves.Fixed.score_of_ends' depends on axioms: [propext, Classical.choice, Quot.sound]

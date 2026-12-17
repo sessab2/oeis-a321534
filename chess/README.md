@@ -2,7 +2,7 @@
 
 [Illustrated index](../README.md) · [Research scoreboard](../SCOREBOARD.md) · [Earlier work](../literature/README.md) · [Rook directions](../RookDirections.md)
 
-[ChessProofs.pdf](ChessProofs.pdf) opens with a clickable guide to sixteen papers. Each topic folder contains the PDF and REVTeX source. The Lean guides identify the definitions, theorems and checks.
+[ChessProofs.pdf](ChessProofs.pdf) opens with a clickable guide to eighteen papers. Each topic folder contains the PDF and REVTeX source. The Lean guides identify the definitions, theorems and checks.
 
 | Papers and computations | What the proofs establish | Guide |
 |---|---|---|
@@ -11,7 +11,9 @@
 | [A003192 on larger boards](../problems/A003192.md) | General lower and upper bounds. An optimal path misses a number of squares that grows linearly with the side length. | [Proofs of both bounds](lean/Uncrossed/Dense.md) |
 | [Rook directions](../RookDirections.md) | An exact recurrence for A321531 and A321532. Division by eight for A321534 from side four onward. | [Counting](../any-order/README.md) and [symmetry](../VERIFICATION.md) |
 | [Bishops and queens](Moves/Border.pdf) | A275815 and A278212, including the small orders, the unique border optimum from order six, and the relation at every positive order. | [Border](lean/Border/README.md) |
-| [Second-highest queen score](Moves/RunnerUp.pdf) | For every $n\ge6$ the next distinct score is $8(n-2)^2-\min(n-5,5)$. | [Runner-up theorem](lean/Border/RunnerUp.md) |
+| [Second-highest queen score](Moves/RunnerUp.pdf) | For every $n\ge6$ the next distinct score is $8(n-2)^2-\min(n-5,5)$. Counts of ties use [C++](Moves/runner_count.cpp) for the small boards. | [Runner-up theorem](lean/Border/RunnerUp.md) |
+| [Fixed rook count](Moves/FixedRooks.pdf) | Exact maximum with any prescribed number of rooks (A278215). | [Proof and algorithm](lean/RookMoves/Fixed.md) |
+| [Queens on one color](Moves/MonoQueens.pdf) | At most $\lfloor15n/19\rfloor$ on black or white, with just two exceptions. | [Bounds](lean/MonoQueens/README.md) |
 | [Rook moves](Moves/RookMoves.pdf) | A278211 at all orders. From order eight, all 4,096 optimal boards, their distribution by number of pieces and their 610 symmetry classes. | [Rooks](lean/RookMoves/README.md) |
 | [Semi-bishops](Moves/Semibishops.pdf) | A187235 via a bijection for every piece count and a verified counting algorithm. | [Semi-bishops](lean/SemiBishops/README.md) |
 | [Balanced kings](BalancedKings/BalancedKings.pdf) | A387098 has positive counts exactly at $n\ge4k$ and $(1,1)$ for positive $k$. There are two boards at $n=4k$. | [Balanced kings](BalancedKings/README.md) |
@@ -30,7 +32,7 @@ From the repository root, use Python 3.9+ with assertions enabled and Lean 4.24.
 
 ~~~sh
 python3 -B chess/verify.py
-python3 -B chess/verify.py Border RookMoves SemiBishops
+python3 -B chess/verify.py Border RookMoves MonoQueens SemiBishops
 python3 -B chess/verify.py BalancedKings RowKings Diagonal HexQueens Tours Uncrossed computations
 ~~~
 

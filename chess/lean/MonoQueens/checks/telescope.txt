@@ -1,0 +1,2 @@
+'MonoQueens.telescope' depends on axioms: [propext, Quot.sound]
+'MonoQueens.hinge_estimate' depends on axioms: [propext, Classical.choice, Quot.sound]
