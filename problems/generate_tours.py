@@ -210,8 +210,7 @@ $$
 
 One side earlier, at {bound-1}, the formula gives {near:,}. It falls short by {early[-1]-near:,}, so the [cutoff](../chess/Tours/README.md) is exact.
 
-<details>
-<summary>Generating function and recurrence</summary>
+## Generating function and recurrence
 
 The coefficient of $x^n$ counts routes on side $n$. The [proof](../chess/Tours/README.md) gives
 
@@ -228,8 +227,6 @@ For $n\\ge{bound+3}$, the last three counts determine the next.
 $$
 a(n)=3a(n-1)-3a(n-2)+a(n-3).
 $$
-
-</details>
 
 [OEIS {name}](https://oeis.org/{name}) · [Two-page proof](../chess/Tours/Tours.pdf) · [Lean verification](../chess/lean/Tours/README.md) · [All nine identities](../chess/lean/Tours/Series.lean)
 

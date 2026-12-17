@@ -84,9 +84,11 @@ def main():
                 f"{review.name} needs an OEIS reference for {article.stem}"
             )
         text = article.read_text(encoding="utf-8")
-        # GitHub shows fenced math as raw TeX inside expandable sections.
+        # GitHub leaves display math unrendered inside expandable sections.
         for detail in re.findall(r"<details.*?>(.*?)</details>", text, re.S):
-            assert "```math" not in detail, f"Use $$ for math in <details> in {article.name}"
+            assert "```math" not in detail and "$$" not in detail, (
+                f"Move display math outside <details> in {article.name}"
+            )
         assert INDEX in links[article], f"Missing return link: {article.name}"
         assert re.search(r"!\[[^\]]+\]\(figures/[^)]+\.svg\)", text), article.name
     targets = set().union(*links.values())
