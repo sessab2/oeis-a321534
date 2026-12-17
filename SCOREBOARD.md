@@ -2,7 +2,7 @@
 
 [Illustrated problems](README.md) · [Literature and sources](literature/README.md) · [Proofs and checks](chess/README.md) · Reviewed 16 December 2026
 
-Start with [exactly $k$ rooks](problems/A278215.md), [queens on one color](problems/A352241.md) or [rook symmetry](problems/A321534.md). Each has an illustrated example and a Lean proof covering every size in the statement.
+Start with [fourteen rooks on a 6 × 6 board](problems/A278215.md), [queens on one color](problems/A352241.md) or [rook symmetry](problems/A321534.md). Each has an illustrated example and a Lean proof covering every size in the statement.
 
 **Candidate** means our [search](literature/README.md) found no earlier proof of that claim. Priority remains uncertain. **Known** includes direct consequences of earlier results. **Open** marks what remains unresolved.
 
@@ -24,7 +24,7 @@ Start with [exactly $k$ rooks](problems/A278215.md), [queens on one color](probl
 
 | Question | Result and prior work | Verification |
 | --- | --- | --- |
-| [A278215 · Exactly $k$ rooks](problems/A278215.md) | **Candidate.** A formula and matching placement for every $n$ and $0\le k\le n^2$. All 1,512 values in Sievers’s table agree. | [Lean](chess/lean/RookMoves/Fixed.lean) · [Proof](chess/Moves/FixedRooks.pdf) · [Compute](chess/Moves/fixed_rooks.py) |
+| [A278215 · Fixed rook count](problems/A278215.md) | **Candidate.** A formula and matching placement for every $n$ and $0\le k\le n^2$. All 1,512 values in Sievers’s table agree. | [Lean](chess/lean/RookMoves/Fixed.lean) · [Proof](chess/Moves/FixedRooks.pdf) · [Compute](chess/Moves/fixed_rooks.py) |
 | [A278211 · Rooks](problems/A278211.md) | **Candidate.** Wu’s $4(n-2)^2+8$ moves are optimal for $n\ge7$. For $n\ge8$ there are 4,096 winners in 610 classes. | [Lean](chess/lean/RookMoves/README.md) · [Classification](chess/lean/RookMoves/Orbits.md) |
 | [A275815 · Queens](problems/A275815.md) and [A278212 · Bishops](problems/A278212.md) | **Known.** math0 proved both maxima and the halving rule. **Candidate.** Only the filled border wins for $n\ge6$. | [Lean](chess/lean/Border/README.md) |
 | [Second place for queens](problems/QueenRunnerUp.md) | **Candidate.** The gap is $\min(n-5,5)$ for $n\ge6$. Four boards tie for second except at side 10, where eight tie. | [Lean for the score](chess/lean/Border/RunnerUp.md) · [Proof](chess/Moves/RunnerUp.pdf) and [C++ for the count](chess/Moves/runner_count.cpp) |

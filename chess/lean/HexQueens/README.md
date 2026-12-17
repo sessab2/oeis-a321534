@@ -14,7 +14,7 @@ On a Gliński hexagon of side $n\ge1$, a full placement has $2n-1$ nonattacking 
 | `half_turn` and `third_turn` | A half-turn symmetry requires $n\equiv0,1\pmod4$. A third-turn requires $n\equiv1\pmod3$. |
 | `twelve_distinct`, `twelvefold` | For $n\equiv2,3,6,11\pmod{12}$, each solution has twelve distinct images and $A(n)=12B(n)$. |
 
-**Scope.** Whether $A(n)>0$ for every $n\ge12$ remains open here. The exact count $S(25)=1280$ and [conjecture about $S$](../../HexQueens/README.md) lie outside these Lean proofs.
+**Scope.** Whether $A(n)>0$ for every $n\ge12$ remains open here. The exact count $S(25)=1280$ and [conjecture about this count](../../HexQueens/README.md) lie outside these Lean proofs.
 
 ## Checking the proofs
 

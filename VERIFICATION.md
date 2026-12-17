@@ -9,8 +9,8 @@ For A321534, one Lean file suffices. For the recurrence and polynomial formulas,
 Install [Lean 4.24.0](https://github.com/leanprover/lean4/releases/tag/v4.24.0). [Elan](https://github.com/leanprover/elan) reads the version from `lean-toolchain`.
 
 ```sh
-git clone https://github.com/sessab2/oeis-a321534.git
-cd oeis-a321534
+git clone https://github.com/sessab2/oeis-chess.git
+cd oeis-chess
 lean --version
 lean A321534.lean
 ```

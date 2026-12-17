@@ -12,7 +12,7 @@ Count moves by destination. On this board, each of the 25 empty squares can rece
 | --- | --- | --- | --- |
 | [Queens](https://oeis.org/A275815) and [bishops](https://oeis.org/A278212) | For $n\ge6$, only the filled border wins. For all $n\ge1$, the bishop maximum is half the queen maximum rounded down. | [Border](Border.pdf) | [Maxima](../lean/Border/README.md) |
 | Second place for queens | For $n\ge6$, the next distinct score falls short by $\min(n-5,5)$ moves. Four boards tie for second except at side 10, where eight tie. | [Runner-up](RunnerUp.pdf) | [Gap](../lean/Border/RunnerUp.md) |
-| [Exactly $k$ rooks](../../problems/A278215.md) | A closed formula and a matching board for every count. | [Fixed count](FixedRooks.pdf) | [All cases](../lean/RookMoves/Fixed.md) |
+| [Fixed rook count](../../problems/A278215.md) | A closed formula and a matching board for every count. | [Fixed count](FixedRooks.pdf) | [All cases](../lean/RookMoves/Fixed.md) |
 | [Black](../../problems/A352241.md) or [white](../../problems/A352426.md) squares | At most $\lfloor15n/19\rfloor$ nonattacking queens, except on black at side 1 and white at side 5. | [Line weights](MonoQueens.pdf) | [Both colors](../lean/MonoQueens/README.md) |
 | [Rooks](https://oeis.org/A278211) | For $n\ge7$, filling the border except the corners wins. For $n\ge8$, eight choices at each corner give all $8^4=4096$ winners. | [Rooks](RookMoves.pdf) | [Placements](../lean/RookMoves/README.md) |
 | [Semi-bishops](https://oeis.org/A187235) | This problem counts nonattacking placements. Each corresponds to a unique parity-preserving permutation with a prescribed number of cycles. | [Semi-bishops](Semibishops.pdf) | [Bijection](../lean/SemiBishops/README.md) |

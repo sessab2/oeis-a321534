@@ -47,7 +47,7 @@ Count each start and destination separately. Only the first question fixes the n
 
 | Piece | Result |
 | --- | --- |
-| [A278215 · Exactly $k$ rooks](problems/A278215.md) | A formula for every board size and piece count. Fourteen rooks on a 6 × 6 board can make 73 moves. |
+| [A278215 · Fixed rook count](problems/A278215.md) | A formula for every board size and piece count. Fourteen rooks on a 6 × 6 board can make 73 moves. |
 | [A278211 · Rooks](problems/A278211.md) | For $n\ge8$, eight choices per corner give $8^4=4{,}096$ winners. |
 | [A275815 · Queens](problems/A275815.md) | For $n\ge6$, only the filled border wins. |
 | [A278212 · Bishops](problems/A278212.md) | Halve the queen maximum and round down, at every size. |

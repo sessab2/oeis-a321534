@@ -5,7 +5,7 @@ import Std
 
 This small file uses the same Board, direction, directionList, score,
 Optimal, flipRows and images definitions as the all-orders symmetry project.
-https://github.com/sessab2/oeis-a321534/blob/2594743/lean/RookSmall.lean
+https://github.com/sessab2/oeis-chess/blob/2594743/lean/RookSmall.lean
 
 It certifies 24 different legal boards with score 80, using native_decide.
 The upper bound and completeness of the list are separate C++ computations.

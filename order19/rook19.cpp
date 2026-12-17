@@ -4,7 +4,7 @@
 // ./rook19 --higher # faster test of whether any score above 80 is possible
 //
 // The threshold is validated by the search. No asymmetry theorem is assumed.
-// Method adapted from github.com/sessab2/oeis-a321534, enumeration directory.
+// Method adapted from github.com/sessab2/oeis-chess, enumeration directory.
 // Developed with OpenAI ChatGPT (Codex).
 #include <algorithm>
 #include <array>
